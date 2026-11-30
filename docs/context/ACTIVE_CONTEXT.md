@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-11-25, by `claude-2026-11-24-paper-e`: session end, Paper E AAIR revision 1 submitted.
+**Last updated:** 2026-11-30, by `antigravity-sakana`: Sakana AI Scientist v3 integrated on `pubs/sakana-integration` (ADR-0024).
 
 ## Current objective
 
@@ -187,38 +187,36 @@ The full list as it stood, with the reason for each: archive `undated-state-sect
   URL and at least 80% date from 2024 or later (`.aceconfig`).
 - **Permissions.** Pushing or merging `main` may be refused to the assistant: try once; if refused, leave it to the author.
 
-## Latest handoff - 2026-11-25, SESSION END (Paper E AAIR revision 1 submitted)
+## Latest handoff - 2026-11-30, SESSION END (Sakana AI Scientist v3 integration committed, ADR-0024)
 
-Session `claude-2026-11-24-paper-e` (documentation laptop). Lane `paper-e`; lock released at
-the end of this handoff. Previous handoff: archive `2026-11-24.md`.
+Session `antigravity-sakana` (experiment laptop, Windows). Lane `substrate`, branch
+`pubs/sakana-integration`; lock released at the end of this handoff. Previous handoff: archive
+`2026-11-25.md`.
 
 - **Completed:**
-  - AAIR decision (major revision, 2026-11-24) analysed: 21 items (`REVIEW_ANALYSIS.md`), plan
-    WP0–WP7 and decisions D-1..D-5 agreed (`REVISION_PLAN.md`), changes C-000..C-010.
-  - RCA-007: pandoc wrote each LaTeX minus as a one-character Word equation; signs are now text
-    and `build_paper_e_aair_docx.py` checks every table row and negative number (`--edition rev1`
-    default; the submitted edition is refused).
-  - New post hoc analyses: Adult held-out, same-class permutation, leave-one-seed-out
-    (`paper_e_revision1_analyses.py`), LIME settings (`paper_e_lime_settings.py`); ANALYSIS_PLAN
-    deviations of 2026-11-24 recorded.
-  - Manuscript, changes-marked file (Word compare), response letter (each item: heading, verbatim
-    comment, "Response."; overview items list the changes; justified), supplement (S1–S8).
-  - Zenodo 0.16.0 (`10.5281/zenodo.24518192`, release `paper-e-aair-2026-11-24-r1`).
-  - PRs #152–#158 merged. **Revision uploaded by the author 2026-11-25.**
-  - Publication table: E revised; F "to be published in Vol. 41 (2026)" (author, 2026-11-25).
-- **Current State:** `check_revision.py` READY (21 items). Papers B, C, D, E, F (in press), G
-  wait for the journals. Thesis state as in archive `2026-11-24.md`.
+  - Integrated Sakana AI Scientist v3 as an unmodified Git submodule at `tools/sakana/` pinned to
+    `f8ae47d324edcb6c0d430552f1c7729748c0d411`, with isolated `tools/sakana/.venv` via
+    `uv sync --frozen` (`uv run agsci --help` passed; root `.venv` and `requirements*.txt` untouched).
+  - Installed `@google/gemini-cli` v0.71.1 globally and added cross-platform project-local bridge
+    skills (`.gemini/skills/setup-task/SKILL.md`, `.gemini/skills/run-campaign/SKILL.md`) so
+    Windows (`core.symlinks=false`) and Linux hosts share the same skills without Git symlinks.
+  - Added minimal Sakana governance (10 rules, ACE authority, Docker isolation, PI approval gate)
+    in `AGENTS.md` and `GEMINI.md`, security `.gitignore` rules (preserving RCA-004 Paper G log
+    negation), and `docs/adr/0024-sakana-ai-scientist-v3-integration.md`.
+  - Fast-forward merged `main` (`860e39514`), re-verified all 9 `pubs-sync` checks, 25 RCA-004/005
+    `pytest` tests, `ruff check src/`, and `check_lane.py --staged`; committed `ee41a3267`.
+- **Current State:** `pubs/sakana-integration` holds the integration commits ahead of `main`
+  (`860e39514`) ready for PR/merge. Papers B, C, D, E, F (in press), G still await journals.
 - **Next Steps:**
-  1. Sync: `git fetch origin`, `git switch main`, `git pull --ff-only`; `check_lane.py claim`.
-  2. Act only on a journal's decision; record it in the table above and the paper's README.
-  3. Thesis items still open from 2026-11-24: refresh the table of contents in Word; E4/E5 in the
-     tutor record; prior-publication policy of each journal before deposit.
-- **Blockers/Issues:** none. Working tree clean: the duplicate Paper G template
-  (`ISRTIC_Plantilla_Articulo-EN.docx`, identical to the tracked `IyS_article_template.docx`)
-  was deleted and `paper_a_rimi.pdf` moved to the author's Downloads folder (2026-11-25).
-- **Notes:** Paper E revision build: `.venv/Scripts/python.exe
-  docs/reports/paper_e/aair_journal/revision_1/scripts/build_revision.py` then
-  `check_revision.py`; it also rebuilds the manuscript and changes-marked files (restore them
-  with `git checkout` if only the letter changed). German Credit and Breast Cancer analyses need
-  the EXP3 binaries (`scripts/train_exp3_models.py --model-root <dir>`). The lane guard refuses
-  branch names outside `scripts/pubs/lanes.toml` (use `paper/e-*` for Paper E).
+  1. Author: trust `D:\Github\xai-eval-framework` interactively in `gemini` CLI and verify
+     `/skills list` shows `setup-task` and `run-campaign`.
+  2. Push `pubs/sakana-integration` and open/merge PR into `main`.
+  3. On Ubuntu run host (`jonnabio-Latitude-5450`) or WSL2 (with Docker running):
+     `git submodule update --init --recursive`, `cd tools/sakana && uv sync --frozen`, build
+     `agentic-scientist/agent-cli:latest`, and run `uv run agsci doctor`,
+     `uv run agsci doctor examples/circpack`, and `uv run agsci run examples/circpack --dry-run`.
+- **Blockers/Issues:** Upstream Sakana (`f8ae47d3`) imports POSIX-only `fcntl` at module load
+  (`src/orchestrator/state.py:6`, `src/final_evaluation/runner.py:6`), so `agsci doctor` and
+  `agsci run` require Linux/WSL2 (documented in ADR-0024). Docker Desktop was offline on this
+  laptop. Untracked planning/review files (`docs/planning/research_ideas.md`, five 2026-11-23
+  reconciliation files) left untouched.
