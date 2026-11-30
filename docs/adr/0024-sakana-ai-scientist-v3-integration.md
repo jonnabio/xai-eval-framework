@@ -83,25 +83,30 @@ integrate Sakana AI's **AI Scientist v3** (`The Agentic Scientist`,
 
 ## Computational, Portability, and Financial Resource Requirements
 
-- **Docker image build:** `agentic-scientist/agent-cli:latest` installs Python 3.12, Node 22,
-  TeX Live, Chromium, Draw.io desktop + Xvfb, Autoillustrate `0.4.8`, `headless-cli` (`93cd9b06b85f`),
-  and all supported agent CLIs. Expect ~3–5 GB disk and 10–20 minutes on initial build.
+- **Docker image build (verified locally 2026-11-30):** `agentic-scientist/agent-cli:latest`
+  (built cleanly on Docker Desktop 27.5.1, image ID `074af3fec1c5`, `7.16 GB`) bundles Python
+  3.12.16, Node v22.23.5, TeX Live 2025 (`pdflatex`), Chromium, Draw.io desktop + Xvfb,
+  Autoillustrate `0.4.8`, `headless-cli` `0.6.1` (`93cd9b06b85f`), and all supported agent CLIs
+  (including `@google/gemini-cli` `0.71.1`). Expect ~7–8 GB disk and ~10–15 minutes on initial
+  build.
 - **CPU vs. GPU:** CPU-only tasks (e.g., `examples/circpack`) run on CPU without NVIDIA hardware.
   GPU task presets (e.g., `preset=grpo`) require `nvidia-smi`-visible GPUs matching
   `container.gpu_count`.
-- **Cross-device portability (3 project hosts):**
-  - *Windows laptops* (`D:\Github\xai-eval-framework`, `C:\Users\jonna\Github`): Submodule init,
-    isolated `uv sync --frozen`, Gemini CLI project-local skills, and `uv run agsci --help` work
-    natively. **Verified OS boundary:** upstream Sakana (`f8ae47d3`) imports POSIX-only `fcntl`
-    at module load (`src/orchestrator/state.py:6`, `src/final_evaluation/runner.py:6`) and calls
-    `os.killpg` (`src/investigation/runtime.py`), so `agsci doctor` and `agsci run` (including
-    `--dry-run`) fail on native Windows with `ModuleNotFoundError: No module named 'fcntl'`.
-    Running `agsci doctor` or `agsci run` on Windows therefore requires **WSL2** (with Docker
-    Desktop WSL integration enabled) rather than native PowerShell/Win32 Python.
-  - *Ubuntu 26.04.1 Linux run host* (`jonnabio-Latitude-5450`, i5-1335U, 14 GiB): Primary target
-    for `agsci doctor`, `--dry-run`, and live containerized CPU campaigns
-    (`git submodule update --init --recursive`, `cd tools/sakana && uv sync --frozen`,
-    `docker build -t agentic-scientist/agent-cli:latest -f src/docker/agent-cli/Dockerfile .`).
+- **Windows + WSL2 / Docker Desktop execution boundary (verified 2026-11-26 & 2026-11-30):**
+  - *Native Windows (PowerShell / Win32 Python):* Submodule init, isolated `uv sync --frozen`,
+    Gemini CLI project-local skills, Docker image build, and `uv run agsci --help` work natively.
+    However, upstream Sakana (`f8ae47d3`) imports POSIX-only `fcntl` at module load
+    (`src/orchestrator/state.py:6`, `src/final_evaluation/runner.py:6`) and calls `os.killpg`
+    (`src/investigation/runtime.py`), so `agsci doctor` and `agsci run` (including `--dry-run`)
+    fail under native Win32 Python with `ModuleNotFoundError: No module named 'fcntl'`.
+  - *Local WSL2 + Docker Desktop on Windows (recommended local workflow):* Running `agsci` inside
+    a local WSL2 Linux distro (e.g., `wsl --install -d Ubuntu`) with Docker Desktop WSL2
+    integration enabled keeps the entire workflow on the local Windows workstation — no external
+    Linux server is required. Phase F POSIX validation (`uv run agsci --help` `exit 0`,
+    `agsci doctor` 15 ok, `agsci doctor examples/circpack` 22 ok / scaffold ready, and
+    `agsci run examples/circpack --dry-run` `exit 0` across all 6 containerized phases) was
+    verified locally inside an ephemeral Linux container on Docker Desktop mounting
+    `tools/sakana` read-only.
 - **Financial controls:** API token spend scales with
   `max_idea_cycles × max_program_evals_per_attempt × workers × phases` (default `agsci run` uses
   3 cycles; `preset=paper` uses 20 cycles; ablations default to 5 replications; optional `review`
