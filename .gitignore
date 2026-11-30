@@ -99,6 +99,15 @@ docs/reports/paper_bc/_bundle_stage/
 # the journal asks that the work is not available online). Author decision 2026-10-04.
 docs/reports/paper_e/submission/*.pdf
 
+# Sakana AI Scientist v3 local credentials, isolated venv, and exploratory campaign outputs
+# (defense-in-depth alongside tools/sakana/.gitignore; never commit secrets or run artifacts).
+tools/sakana/.env
+tools/sakana/.env.*
+tools/sakana/.venv/
+tools/sakana/results/
+tools/sakana/.agentic_runtime.json
+sakana_runs/
+
 # Paper G run logs (RCA-004): the publisher commits them on paper/g-runs. Kept last so that
 # neither `logs/` nor `*.log` above can override it; only this one directory is re-included.
 !outputs/analysis/paper_g/logs/
