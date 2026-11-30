@@ -35,14 +35,18 @@ integrate Sakana AI's **AI Scientist v3** (`The Agentic Scientist`,
    `.venv`, `requirements.txt`, `requirements-frozen.txt`, `environment.yml`, and `Dockerfile` are
    completely untouched.
 
-3. **Portable Gemini CLI project-local skills (`.gemini/skills/`).**
-   Sakana's native research skills (`setup-task` and `run-campaign`) are exposed to Gemini CLI via
-   thin project-local bridge skills in `.gemini/skills/setup-task/SKILL.md` and
-   `.gemini/skills/run-campaign/SKILL.md` that delegate to `tools/sakana/skills/<name>/SKILL.md`
+3. **Portable project-local skills (`.agents/skills/`).**
+   Sakana's native research skills (`setup-task` and `run-campaign`) are exposed via thin
+   project-local bridge skills in `.agents/skills/setup-task/SKILL.md` and
+   `.agents/skills/run-campaign/SKILL.md` that delegate to `tools/sakana/skills/<name>/SKILL.md`
    with `$AGSCI = tools/sakana`.
+   - **Why `.agents/skills/`:** `.agents/skills/` is the unified workspace skill path
+     auto-discovered natively by **Antigravity**, **Gemini CLI**, and **Codex**, keeping all
+     project skills alongside `scientific-book-editor` and `scientific-data-visualization` without
+     requiring standalone `gemini-cli` personal Google OAuth (deprecated for individual accounts).
    - **Why thin bridges instead of Git symlinks:** This repository is actively worked on across
-     two Windows laptops (`git config core.symlinks = false`) and one Ubuntu 26.04.1 Linux host.
-     Git symlinks check out as plain text files on Windows clones without Developer Mode/admin
+     Windows laptops (`git config core.symlinks = false`) and Linux/WSL2 environments. Git
+     symlinks check out as plain text files on Windows clones without Developer Mode/admin
      privileges, breaking skill discovery and `realpath`-based harness resolution. Thin bridge
      files work identically on Windows and Linux without duplicating or modifying upstream code.
    - Existing ACE skills (`.ace/skills/`) and project skills (`.agents/skills/`) remain untouched.
@@ -72,11 +76,11 @@ integrate Sakana AI's **AI Scientist v3** (`The Agentic Scientist`,
 
 ---
 
-## Separation of Gemini CLI Roles
+## Separation of Agent Roles
 
 | Role | Where it runs | How it authenticates | Scope |
 |---|---|---|---|
-| **Interactive project coding agent** | Host workstation (`gemini` CLI) | Interactive Google OAuth (`gemini` login in `~/.gemini/`) or host env var | Reads `GEMINI.md`/`AGENTS.md`, discovers `.gemini/skills/` (`setup-task`, `run-campaign`) and `.agents/skills/`, assists with ACE-governed setup & preflight |
+| **Interactive project coding agent** | Antigravity (or standalone `gemini` CLI via API key) | Antigravity account login (standalone `gemini-cli` personal OAuth is retired) | Reads `GEMINI.md`/`AGENTS.md`, auto-discovers `.agents/skills/` (`setup-task`, `run-campaign`, `scientific-book-editor`, `scientific-data-visualization`), assists with ACE-governed setup & preflight |
 | **Sakana internal research agent** | Inside Docker image `agentic-scientist/agent-cli:latest` (`@google/gemini-cli` driven by `headless-cli` with `agent.name=gemini`) | `GEMINI_API_KEY` or `GOOGLE_API_KEY` mounted from untracked `tools/sakana/.env` (`container.env_file=.env`) | Scoped strictly to one isolated run snapshot (`results/<task>/<agent>/<run_id>/`) |
 
 ---

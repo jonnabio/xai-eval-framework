@@ -7,8 +7,8 @@ description: Turn a research problem, benchmark, or existing code repository int
 
 This project integrates **Sakana AI Scientist v3** as a pinned Git submodule at `tools/sakana/`.
 Because this repository spans Windows (where `core.symlinks=false`) and Linux hosts, this
-project-local Gemini CLI skill bridges directly to the unmodified upstream skill without relying
-on fragile Git symlinks.
+project-local bridge skill under `.agents/skills/` works identically in **Antigravity**,
+**Gemini CLI**, and **Codex** without relying on fragile Git symlinks.
 
 ## Required Governance Pre-Check
 
@@ -25,7 +25,7 @@ Scientist v3 Governance) and `.aceconfig`:
 ## Canonical Upstream Skill
 
 Set `$AGSCI` to the repository's submodule root `tools/sakana` (do **not** compute
-`realpath <skill_dir>/../..` from `.gemini/skills/`).
+`realpath <skill_dir>/../..` from `.agents/skills/`).
 
 Read and follow the complete upstream instructions, scripts, and references verbatim:
 

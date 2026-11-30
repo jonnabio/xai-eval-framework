@@ -51,8 +51,9 @@ is integrated strictly as an optional exploratory research engine under the foll
 
 ### Execution Isolation & Agent Roles
 
-- **Interactive coding agent (Gemini CLI):** Operates at the repository level using project-local
-  skills in `.gemini/skills/` (`setup-task`, `run-campaign`) and `.agents/skills/` while following
+- **Interactive coding agent (Antigravity / Gemini CLI):** Operates at the repository level using
+  project-local skills in `.agents/skills/` (`setup-task`, `run-campaign`,
+  `scientific-book-editor`, `scientific-data-visualization`) and `.ace/skills/` while following
   ACE governance.
 - **Internal Sakana execution agents:** Run inside Sakana's Docker sandbox
   (`container.enabled=true`, image `agentic-scientist/agent-cli:latest`) via `headless-cli`
