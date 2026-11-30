@@ -197,29 +197,29 @@ Session `antigravity-sakana` (experiment laptop, Windows). Lane `substrate`, bra
   - Integrated Sakana AI Scientist v3 as an unmodified Git submodule at `tools/sakana/` pinned to
     `f8ae47d324edcb6c0d430552f1c7729748c0d411`, with isolated `tools/sakana/.venv` via
     `uv sync --frozen` (`uv run agsci --help` passed; root `.venv` and `requirements*.txt` untouched).
-  - Installed `@google/gemini-cli` v0.71.1 globally and added cross-platform project-local bridge
-    skills (`.gemini/skills/setup-task/SKILL.md`, `.gemini/skills/run-campaign/SKILL.md`) so
-    Windows (`core.symlinks=false`) and Linux hosts share the same skills without Git symlinks.
+  - Added cross-platform project-local bridge skills under `.agents/skills/` (`setup-task`,
+    `run-campaign`), auto-discovered natively by Antigravity, Gemini CLI, and Codex without Git
+    symlinks (Windows `core.symlinks=false` safe) and without requiring standalone `gemini-cli`
+    personal Google OAuth.
   - Added minimal Sakana governance (10 rules, ACE authority, Docker isolation, PI approval gate)
     in `AGENTS.md` and `GEMINI.md`, security `.gitignore` rules (preserving RCA-004 Paper G log
     negation), and `docs/adr/0024-sakana-ai-scientist-v3-integration.md`.
   - Fast-forward merged `main` (`860e39514`), re-verified all 9 `pubs-sync` checks, 25 RCA-004/005
-    `pytest` tests, `ruff check src/`, and `check_lane.py --staged`; committed `ee41a3267`.
+    `pytest` tests, `ruff check src/`, and `check_lane.py --staged`; pushed `pubs/sakana-integration`.
   - Built `agentic-scientist/agent-cli:latest` locally on Docker Desktop 27.5.1 (`074af3fec1c5`,
     7.16 GB; Python 3.12.16, Node v22.23.5, Gemini CLI 0.71.1, Headless 0.6.1, Autoillustrate
-    0.4.8, TeX Live 2025) and verified POSIX `agsci --help` (exit 0), `agsci doctor` (15 ok),
-    `agsci doctor examples/circpack` (22 ok, scaffold ready), and
-    `agsci run examples/circpack --dry-run` (exit 0 across all 6 containerized phases).
-- **Current State:** `pubs/sakana-integration` holds the integration commits ahead of `main`
-  (`860e39514`) ready for PR/merge. Papers B, C, D, E, F (in press), G still await journals.
+    0.4.8, TeX Live 2025), verified POSIX `agsci --help` / `agsci doctor` / `agsci run
+    examples/circpack --dry-run` (exit 0 across all 6 containerized phases), installed local WSL2
+    `Ubuntu`, and created untracked `tools/sakana/.env` template.
+- **Current State:** `pubs/sakana-integration` is pushed and ready for PR/merge into `main`.
+  Papers B, C, D, E, F (in press), G still await journals.
 - **Next Steps:**
-  1. Author: trust `D:\Github\xai-eval-framework` interactively in `gemini` CLI and verify
-     `/skills list` shows `setup-task` and `run-campaign`.
-  2. Push `pubs/sakana-integration` and open/merge PR into `main`.
-  3. For live local `agsci` runs on this Windows laptop (no external Linux server needed):
-     install a local WSL2 distro (`wsl --install -d Ubuntu`) with Docker Desktop WSL2 integration
-     enabled, run `uv sync --frozen` inside `/mnt/d/Github/xai-eval-framework/tools/sakana`, and
-     confirm `uv run agsci doctor examples/circpack` sees the local Docker daemon and image.
+  1. Open and merge PR `pubs/sakana-integration` → `main` on GitHub.
+  2. Complete local WSL2 `Ubuntu` first-run (`wsl -d Ubuntu`), enable Docker Desktop WSL
+     Integration for `Ubuntu`, and sync Sakana's Linux venv (`UV_PROJECT_ENVIRONMENT="$HOME/.venvs/sakana"
+     uv sync --frozen` + `uv run agsci doctor examples/circpack`).
+  3. Paste `GEMINI_API_KEY` locally into untracked `tools/sakana/.env` and select the first
+     exploratory pilot from `docs/planning/research_ideas.md` (e.g., RI-006 or RI-005).
 - **Blockers/Issues:** Upstream Sakana (`f8ae47d3`) imports POSIX-only `fcntl` at module load
   (`src/orchestrator/state.py:6`, `src/final_evaluation/runner.py:6`), so `agsci doctor` and
   `agsci run` require WSL2 on Windows rather than native PowerShell Python (documented in
