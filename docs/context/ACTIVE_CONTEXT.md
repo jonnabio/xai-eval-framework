@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-01, by `claude-2026-12-01-research-ideas`: research ideas RI-001 to RI-020 in the paper ideas document; Sakana (ADR-0024) on `main`.
+**Last updated:** 2026-12-01, by `claude-2026-12-01-research-ideas`: research ideas RI-001 to RI-020 in the paper ideas document; Sakana (ADR-0024) on `main`; GitHub branches cleaned.
 
 ## Current objective
 
@@ -98,13 +98,17 @@ Standing task **Task 3 / RCA-001 Phase 2**:
   is Paper G's only recorded host. On it, `~/xai-eval-framework` is the run clone (branch
   `paper/g-runs`, lock `paper-g-run-host`, never edited by hand) and
   `~/Documents/GitHub/xai-eval-framework` is a documentation clone.
-- **Paper G branches:** `paper/g-runs` frozen at `04c6dfd84` (merged, PR #123; publisher timer stopped); `paper/g-manuscript-completion` and `pubs/paper-g-claims` merged (#139, #140); no Paper G work is unmerged.
-- `main` holds everything up to pull request #164 and the clean-up of 2026-12-01. `paper/b-ci-revision-1` is
+- **Paper G branches:** `paper/g-runs` frozen at `04c6dfd84` (merged, PR #123; publisher timer stopped) and kept as the run record; the other Paper G branches were merged and deleted from GitHub on 2026-12-01.
+- `main` holds everything up to pull request #165 and this handoff. `paper/b-ci-revision-1` is
   merged and behind `main`; kept until the editor confirms receipt, then deleted. `paper/b-rev1-runs` (raw cohort B2 rows and
-  logs, 6,716 files, about 169 MB; merges cleanly) is ahead of `main` and **not merged**: the
-  author decides whether it goes to `main` (see Open with the author). `thesis/rca-001-phase-2`
+  logs, 6,716 files, about 169 MB; merges cleanly) is ahead of `main`, **not merged**, and
+  kept as a branch (author, 2026-12-01); the analyses it feeds are on `main`
+  (`outputs/analysis/paper_b_rev1/`, `revision_1/results/`). `thesis/rca-001-phase-2`
   is behind `main` with no commit of its own and takes `main` when the thesis lane resumes.
-  `pubs/paper-b-rev1-lane` and `pubs/sakana-integration` are merged.
+- **Branches on GitHub:** `main`, `pubs/research-ideas-backlog`, `thesis/rca-001-phase-2`,
+  `paper/b-ci-revision-1`, `paper/b-rev1-runs`, `paper/g-runs`. Eighteen merged branches were
+  deleted on 2026-12-01 (author). On the other machines: `git fetch --prune`, and do not push an
+  old local copy of a deleted branch.
 - **Research ideas:** the full list (RI-001 to RI-020, with G1 to G12) is in
   `docs/planning/paper_ideas_g2_g6_2026-11-13.md`; `docs/planning/research_ideas.md` only points
   to it. The branch `pubs/research-ideas-backlog` is kept on GitHub (author, 2026-11-30) and takes
@@ -139,9 +143,8 @@ Standing task **Task 3 / RCA-001 Phase 2**:
    review (B at C&I, C, D, E, F), since the thesis now carries their results. Paper F's
    comments to the editor state that the thesis is not deposited.
 7. The table of contents is refreshed by the author in Word after every render.
-8. **Paper B runs branch:** whether `paper/b-rev1-runs` (169 MB of raw rows) is merged into
-   `main`, kept as a branch, or deposited elsewhere (e.g. Zenodo). The analyses it feeds are
-   already on `main` (`outputs/analysis/paper_b_rev1/`, `revision_1/results/`).
+8. **GitHub:** whether issue #118 ("Paper G run") is closed, and whether `paper/b-rev1-runs`
+   gets a rule against deletion and force-push (it holds 369 commits that are not on `main`).
 9. **Paper G:** the author actions of the latest handoff (review, declarations, AI-content
    limit, double-blind risk of the public repository, Word check, OJS submission components);
    `docs/reports/paper_g/AUTHOR_REVIEW_CHECKLIST.md`. Submission is the author's.
@@ -202,7 +205,7 @@ The full list as it stood, with the reason for each: archive `undated-state-sect
   URL and at least 80% date from 2024 or later (`.aceconfig`).
 - **Permissions.** Pushing or merging `main` may be refused to the assistant: try once; if refused, leave it to the author.
 
-## Latest handoff - 2026-12-01, SESSION END (research ideas documented; PRs #161 to #163 merged)
+## Latest handoff - 2026-12-01, SESSION END (research ideas documented; GitHub cleaned; PRs #161 to #165 merged)
 
 Session `claude-2026-12-01-research-ideas` (experiment laptop, Windows; begun 2026-11-30). Lane
 `substrate`; lock released at the end of this handoff. Previous handoff: archive `2026-11-30.md`.
@@ -215,6 +218,10 @@ Session `claude-2026-12-01-research-ideas` (experiment laptop, Windows; begun 20
     and RI-010; RI-017, RI-019 and RI-020 added to the priority sequence. PR #163 (`c672b6037`),
     CI passed before and after the merge.
   - The Sakana integration of the previous handoff was merged by PR #162.
+  - The five planning files of 2026-11-23 checked against PRs #148 to #151 and committed, each
+    marked as superseded (PR #165); the one gap found is item 13 of "Open with the author".
+  - GitHub cleaned: 18 merged branches deleted on the author's instruction;
+    `paper/b-rev1-runs` kept (author).
   - GitHub CLI 2.106.0 installed and authenticated by the author on this laptop; pull requests
     can be opened, checked and merged from a session, on the author's instruction.
 - **Current State:** no manuscript, claim, experiment or thesis file changed. Papers B, C, D, E,
@@ -222,7 +229,7 @@ Session `claude-2026-12-01-research-ideas` (experiment laptop, Windows; begun 20
 - **Next Steps:**
   1. Sync: `git fetch origin`, `git switch main`, `git pull --ff-only`; switch to the lane branch,
      merge `main`, then `check_lane.py claim` (the claim fails before `main` is taken).
-  2. Author: items 12 and 13 of "Open with the author".
+  2. Author: items 5, 8, 12 and 13 of "Open with the author".
   3. Sakana setup still open: Docker Desktop WSL integration for Ubuntu and the Linux venv (not
      verified), then the API key (archive `2026-11-30.md`).
   4. Act only on a journal's decision; record it in the table above and the paper's README.
