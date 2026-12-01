@@ -99,7 +99,7 @@ Standing task **Task 3 / RCA-001 Phase 2**:
   `paper/g-runs`, lock `paper-g-run-host`, never edited by hand) and
   `~/Documents/GitHub/xai-eval-framework` is a documentation clone.
 - **Paper G branches:** `paper/g-runs` frozen at `04c6dfd84` (merged, PR #123; publisher timer stopped); `paper/g-manuscript-completion` and `pubs/paper-g-claims` merged (#139, #140); no Paper G work is unmerged.
-- `main` holds everything up to pull request #163 and this handoff. `paper/b-ci-revision-1` is
+- `main` holds everything up to pull request #164 and the clean-up of 2026-12-01. `paper/b-ci-revision-1` is
   merged and behind `main`; kept until the editor confirms receipt, then deleted. `paper/b-rev1-runs` (raw cohort B2 rows and
   logs, 6,716 files, about 169 MB; merges cleanly) is ahead of `main` and **not merged**: the
   author decides whether it goes to `main` (see Open with the author). `thesis/rca-001-phase-2`
@@ -156,9 +156,10 @@ Standing task **Task 3 / RCA-001 Phase 2**:
     for the random-forest cells (sweep log 2026-11-24). No rewording made.
 12. **Research ideas:** the priority of RI-017, RI-019 and RI-020 (item 11 of the priority
     sequence, not yet ranked).
-13. **Thesis-reconciliation documents of 2026-11-23:** five files, untracked, only on the
-    experiment laptop (three in `docs/planning/`, two in `docs/review/`). PRs #148 to #150 may
-    have superseded them; not checked. The author decides whether they are committed.
+13. **Chapter 5 and the Anchors/DiCE format:** the limit (judges saw them without thresholds or
+    direction) is stated in Ch. 6 `sec-seg-jueces` but not in the Ch. 5 paragraph "Controles
+    posteriores". Whether to add one sentence there is the author's decision. Found on 2026-12-01
+    while checking the five superseded planning files of 2026-11-23 (now committed, marked).
 
 ## Active constraints
 
