@@ -207,3 +207,24 @@ Las cuatro decisiones siguientes se acordaron con usted el 12 de octubre de
 Queda pendiente, antes del depósito, comprobar la política de publicación previa
 de cada revista con un artículo en revisión, dado que la tesis incluirá sus
 resultados.
+
+# Cambios posteriores a este registro (noviembre y diciembre de 2026)
+
+Después del 12 de octubre se revisó la tesis frente a los artículos enviados.
+Los cambios siguientes añaden precisiones y corrigen descripciones. Ninguno
+modifica un resultado, un objetivo, una hipótesis ni una proposición. Con ellos,
+la tabla de amenazas a la validez cambia en dos filas, y no en una como se indica
+al comienzo de este documento: a la de validez externa se suma la de validez
+interna.
+
+| Lugar | Cambio |
+|:--|:--|
+| Capítulo 3, muestreo | Se declara que los modelos se ajustaron una sola vez, con la partición de la semilla canónica, y que en las otras cuatro semillas la mayor parte de las instancias evaluadas pertenece al conjunto de entrenamiento. |
+| Capítulo 3, cobertura | Se declara que en diez de las quince celdas de SVM SHAP completó solo parte de las instancias que explicó LIME; en ellas, el emparejamiento es por celda y no por instancia. |
+| Capítulo 3, trazabilidad | Se declara que el bosque aleatorio usado en las ejecuciones de SHAP y LIME, y en la primera tanda de Anchors y DiCE, no se conserva y no puede reconstruirse, y que el monitor de recursos eleva el coste absoluto de las ejecuciones rápidas afectadas. |
+| Capítulo 3, amenazas a la validez | Fila de validez interna: el riesgo residual recoge el muestreo y el bosque aleatorio. |
+| Capítulo 5, «Controles posteriores» | Una frase señala que el formato entregado a los jueces no contenía las explicaciones de Anchors y DiCE en su forma propia, y remite al Capítulo 6, que ya lo reportaba. |
+| Capítulo 6, transferencia entre conjuntos de datos | Se explica por qué la estabilidad se define con cinco características y se añade, marcada como *post hoc* y sin cifras, la comparación entre conjuntos numéricos y mixtos. |
+| Capítulo 7, limitaciones | Se añade, sin cifras, el mecanismo que acompaña a la inestabilidad de LIME: el ruido sobre columnas *one-hot* y la varianza de su propio muestreo. |
+| Capítulo 7 y Apéndice C | El ancho codificado de Adult es 108 y no 103 (siete menciones), y procede de ocho variables categóricas y no de trece. |
+| Capítulos 2 y 7, bibliografía | Se corrige el DOI y el nombre de Abdul Kadir et al. (2023) y se elimina una entrada duplicada. |

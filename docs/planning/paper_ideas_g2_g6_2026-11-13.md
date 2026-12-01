@@ -211,7 +211,7 @@ Scope: research ideas after Paper F and open directions from Papers C-G and the 
 This section is the full version of the list. It was transcribed on 2026-11-30 from
 `docs/planning/research_ideas.md` (last updated 2026-11-26), which now only points here. Corrected
 on 2026-12-01: the sources of RI-004, RI-005, RI-009 and RI-010 in the source map, and RI-017,
-RI-019 and RI-020 added to the priority sequence.
+RI-019 and RI-020 added to the priority sequence (places confirmed by the author the same day).
 
 ### Correspondence with G1 to G12
 
@@ -468,22 +468,15 @@ Add a new financial-risk domain, if the existing placeholder is developed into a
 
 1. RI-002: retraining stability.
 2. RI-003: group-conditional explanation quality.
-3. RI-004: human calibration.
+3. RI-004: human calibration, with RI-017 (rubric formalization) as its first phase.
 4. RI-005: distribution-aware faithfulness.
 5. RI-006: SHAP/LIME compute budget.
 6. RI-007: complete cross-dataset stability.
-7. RI-008: recover infrastructure gaps.
+7. RI-008: recover infrastructure gaps; then RI-019 (SVM and MLP hyperparameter sensitivity).
 8. RI-011-RI-016: confirmatory and methodological extensions from Paper G.
 9. RI-009 and RI-018: broader model and domain transfer when resources allow.
 10. RI-010: adversarial detection, as a high-risk/high-complexity study.
-
-Places proposed by the assistant on 2026-12-01 for the three ideas that had none (the author asked
-to proceed; to confirm). Items 1 to 10 are unchanged.
-
-- RI-017: with RI-004 (item 3), as its first phase; RI-004 begins by preparing an explicit rubric.
-- RI-019: directly after RI-008 (item 7); it needs KernelSHAP to work for SVM and MLP, and it
-  continues the budget question of RI-006.
-- RI-020: last, after RI-010; it depends on a placeholder with no experiment design yet.
+11. RI-020: credit-card-fraud benchmark, once its placeholder has an experiment design.
 
 ### Source map
 

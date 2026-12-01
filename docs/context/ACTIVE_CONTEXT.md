@@ -99,12 +99,12 @@ Standing task **Task 3 / RCA-001 Phase 2**:
   `paper/g-runs`, lock `paper-g-run-host`, never edited by hand) and
   `~/Documents/GitHub/xai-eval-framework` is a documentation clone.
 - **Paper G branches:** `paper/g-runs` frozen at `04c6dfd84` (merged, PR #123) and kept as the run record; the other Paper G branches were merged and deleted from GitHub on 2026-12-01.
-- `main` holds everything up to pull request #166 and this handoff. `paper/b-ci-revision-1` is
+- `main` holds everything up to pull request #168 and this handoff. `paper/b-ci-revision-1` is
   merged and behind `main`; kept until the editor confirms receipt, then deleted. `paper/b-rev1-runs` (raw cohort B2 rows and
   logs, 6,716 files, about 169 MB; merges cleanly) is ahead of `main`, **not merged**, and
   kept as a branch (author, 2026-12-01); the analyses it feeds are on `main`
   (`outputs/analysis/paper_b_rev1/`, `revision_1/results/`). `thesis/rca-001-phase-2`
-  holds one commit under review (item 13).
+  is merged (PR #167) and takes `main` when the thesis lane resumes.
 - **Branches on GitHub:** `main`, `pubs/research-ideas-backlog`, `thesis/rca-001-phase-2`,
   `paper/b-ci-revision-1`, `paper/b-rev1-runs`, `paper/g-runs`. Eighteen merged branches were
   deleted on 2026-12-01 (author). On the other machines: `git fetch --prune`, and do not push an
@@ -156,16 +156,10 @@ Standing task **Task 3 / RCA-001 Phase 2**:
     `apt-daily*.timer` disabled 2026-11-14). No further Paper G run is planned (experimental
     phase complete), so they can be re-enabled (author, sudo):
     `sudo systemctl enable --now unattended-upgrades apt-daily-upgrade.timer apt-daily.timer`.
-11. **Tutor record for the 2026-11-23/24 edits:** Ch. 3, which the tutor approved, now carries
-    the EXP2 provenance disclosures (E5) and Ch. 7 the width 108 (E4); the tutor record
-    (`docs/review/tesis_cambios_para_tutor_2026-10-12.md`) does not list them yet. Also flagged:
-    the Resumen and Abstract call the benchmarking conditions "reproducibles"; F7a qualifies that
-    for the random-forest cells (sweep log 2026-11-24). No rewording made.
-12. **Research ideas:** confirm or change the proposed places of RI-017, RI-019 and RI-020 (priority
-    sequence of the paper ideas document).
-13. **Chapter 5 and the Anchors/DiCE format:** the sentence is written in an open pull request from
-    `thesis/rca-001-phase-2`; the author approves the wording, then it is merged and entered in the
-    sweep log and the tutor record (with E4 and E5, item 11).
+11. **Tutor record:** the edits of 2026-11-23/24 and the Ch. 5 sentence of 2026-12-01 are now listed
+    in `docs/review/tesis_cambios_para_tutor_2026-10-12.md` and `.docx`; the author sends it. Still
+    flagged: the Resumen and Abstract call the benchmarking conditions "reproducibles"; F7a qualifies
+    that for the random-forest cells (sweep log 2026-11-24). No rewording made.
 
 ## Active constraints
 
@@ -208,7 +202,7 @@ The full list as it stood, with the reason for each: archive `undated-state-sect
   URL and at least 80% date from 2024 or later (`.aceconfig`).
 - **Permissions.** Pushing or merging `main` may be refused to the assistant: try once; if refused, leave it to the author.
 
-## Latest handoff - 2026-12-01, SESSION END (research ideas documented; GitHub cleaned; PRs #161 to #165 merged)
+## Latest handoff - 2026-12-01, SESSION END (research ideas documented; GitHub cleaned; PRs #161 to #168 merged)
 
 Session `claude-2026-12-01-research-ideas` (experiment laptop, Windows; begun 2026-11-30). Lane
 `substrate`; lock released at the end of this handoff. Previous handoff: archive `2026-11-30.md`.
@@ -222,17 +216,18 @@ Session `claude-2026-12-01-research-ideas` (experiment laptop, Windows; begun 20
     CI passed before and after the merge.
   - The Sakana integration of the previous handoff was merged by PR #162.
   - The five planning files of 2026-11-23 checked against PRs #148 to #151 and committed, each
-    marked as superseded (PR #165); the one gap found is item 13 of "Open with the author".
+    marked as superseded (PR #165). The one gap found is closed: Ch. 5 names the Anchors/DiCE
+    format limit (PR #167, wording approved by the author; sweep log and tutor record updated).
   - GitHub cleaned: 18 merged branches deleted on the author's instruction;
     `paper/b-rev1-runs` kept (author). Branch protection set (item 5).
   - GitHub CLI 2.106.0 installed and authenticated by the author on this laptop; pull requests
     can be opened, checked and merged from a session, on the author's instruction.
-- **Current State:** no manuscript, claim, experiment or thesis file changed on `main`. Papers B, C, D, E,
+- **Current State:** one thesis paragraph changed (Ch. 5); no manuscript, claim or experiment. Papers B, C, D, E,
   F (in press) and G wait for the journals.
 - **Next Steps:**
   1. Sync: `git fetch origin`, `git switch main`, `git pull --ff-only`; switch to the lane branch,
      merge `main`, then `check_lane.py claim` (the claim fails before `main` is taken).
-  2. Author: items 5, 8, 9, 12 and 13 of "Open with the author".
+  2. Author: items 5, 8, 9 and 11 of "Open with the author".
   3. Sakana setup still open: Docker Desktop WSL integration for Ubuntu and the Linux venv (not
      verified), then the API key (archive `2026-11-30.md`).
   4. Act only on a journal's decision; record it in the table above and the paper's README.
