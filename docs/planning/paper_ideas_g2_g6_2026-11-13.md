@@ -206,8 +206,12 @@ time frame is available.
 ## Research ideas RI-001 to RI-020 (added 2026-11-30)
 
 The author records these ideas here because they belong to the same doctoral study as G1 to G12.
-The text below "Project rules" is transcribed in full from `docs/planning/research_ideas.md`
-(last updated 2026-11-26); only the heading levels differ.
+Scope: research ideas after Paper F and open directions from Papers C-G and the thesis.
+
+This section is the full version of the list. It was transcribed on 2026-11-30 from
+`docs/planning/research_ideas.md` (last updated 2026-11-26), which now only points here. Corrected
+on 2026-12-01: the sources of RI-004, RI-005, RI-009 and RI-010 in the source map, and RI-017,
+RI-019 and RI-020 added to the priority sequence.
 
 ### Correspondence with G1 to G12
 
@@ -472,14 +476,16 @@ Add a new financial-risk domain, if the existing placeholder is developed into a
 8. RI-011-RI-016: confirmatory and methodological extensions from Paper G.
 9. RI-009 and RI-018: broader model and domain transfer when resources allow.
 10. RI-010: adversarial detection, as a high-risk/high-complexity study.
+11. RI-017, RI-019 and RI-020: not yet ranked by the author.
 
 ### Source map
 
 | Idea range | Source |
 |---|---|
 | RI-001 | `docs/context/ACTIVE_CONTEXT.md` |
-| RI-002-RI-006 | `docs/planning/paper_ideas_g2_g6_2026-11-13.md` |
-| RI-011-RI-016 | `docs/planning/paper_ideas_g2_g6_2026-11-13.md` |
+| RI-002, RI-003, RI-006 | G3, G4 and G2 of this document |
+| RI-009, RI-010 | G5 and G6 of this document |
+| RI-011-RI-016 | G7 to G12 of this document |
 | RI-004, RI-017 | `docs/reports/paper_c/README.md`, `docs/adr/0016-exp4-dimensional-reliability-interpretation.md` |
 | RI-008 | `docs/context/skipped_experiments_analysis.md` |
 | RI-005, RI-012-RI-013 | `docs/reports/paper_g/` and `docs/adr/0015-masking-fidelity-ood-validity-boundary.md` |
