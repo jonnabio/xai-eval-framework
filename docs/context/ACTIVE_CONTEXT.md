@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-11-30, by `antigravity-sakana`: Sakana AI Scientist v3 integrated on `pubs/sakana-integration` (ADR-0024).
+**Last updated:** 2026-12-01, by `claude-2026-12-01-research-ideas`: research ideas RI-001 to RI-020 in the paper ideas document; Sakana (ADR-0024) on `main`.
 
 ## Current objective
 
@@ -99,12 +99,20 @@ Standing task **Task 3 / RCA-001 Phase 2**:
   `paper/g-runs`, lock `paper-g-run-host`, never edited by hand) and
   `~/Documents/GitHub/xai-eval-framework` is a documentation clone.
 - **Paper G branches:** `paper/g-runs` frozen at `04c6dfd84` (merged, PR #123; publisher timer stopped); `paper/g-manuscript-completion` and `pubs/paper-g-claims` merged (#139, #140); no Paper G work is unmerged.
-- `main` holds everything up to pull request #150 and this handoff. `paper/b-ci-revision-1` is
-  level with `main`; kept until the editor confirms receipt, then deleted. `paper/b-rev1-runs` (raw cohort B2 rows and
+- `main` holds everything up to pull request #163 and this handoff. `paper/b-ci-revision-1` is
+  merged and behind `main`; kept until the editor confirms receipt, then deleted. `paper/b-rev1-runs` (raw cohort B2 rows and
   logs, 6,716 files, about 169 MB; merges cleanly) is ahead of `main` and **not merged**: the
   author decides whether it goes to `main` (see Open with the author). `thesis/rca-001-phase-2`
-  was level with `main` after PR #150 and takes `main` when the thesis lane resumes. `pubs/paper-b-rev1-lane` exists on
-  GitHub only (not examined).
+  is behind `main` with no commit of its own and takes `main` when the thesis lane resumes.
+  `pubs/paper-b-rev1-lane` and `pubs/sakana-integration` are merged.
+- **Research ideas:** the full list (RI-001 to RI-020, with G1 to G12) is in
+  `docs/planning/paper_ideas_g2_g6_2026-11-13.md`; `docs/planning/research_ideas.md` only points
+  to it. The branch `pubs/research-ideas-backlog` is kept on GitHub (author, 2026-11-30) and takes
+  `main` before each new edit.
+- **Sakana AI Scientist v3** (ADR-0024, PR #162): submodule `tools/sakana`, exploratory use only.
+  Setup on the experiment laptop, checked 2026-12-01: Ubuntu (WSL2) has its user, the agent image
+  was built on 2026-11-30, `GEMINI_API_KEY` in `tools/sakana/.env` is empty. Any campaign needs
+  the author's explicit approval (`AGENTS.md`, rule 10).
 - Locks: `paper-g-run-host` in the run clone only (goes stale 12 h after the last publish, by
   design). Nothing runs on any machine; the run host keeps the read-only dashboard
   (`paper-g-dashboard` user unit, http://127.0.0.1:8766) until the author closes it.
@@ -125,7 +133,8 @@ Standing task **Task 3 / RCA-001 Phase 2**:
    the thesis now shares with it (`fig_d1` to `fig_d4`, `fig_d6` to `fig_d11`). Not
    confirmed by the author; to check before deposit.
 5. Branch protection on `main` (pull request and the checks required): agreed on
-   2026-10-10, set by the author on GitHub; not confirmed as done.
+   2026-10-10, to be set by the author on GitHub; not set when checked on 2026-12-01 (no branch
+   protection and no ruleset).
 6. **Before deposit:** the prior-publication policy of each journal with a paper under
    review (B at C&I, C, D, E, F), since the thesis now carries their results. Paper F's
    comments to the editor state that the thesis is not deposited.
@@ -145,6 +154,11 @@ Standing task **Task 3 / RCA-001 Phase 2**:
     (`docs/review/tesis_cambios_para_tutor_2026-10-12.md`) does not list them yet. Also flagged:
     the Resumen and Abstract call the benchmarking conditions "reproducibles"; F7a qualifies that
     for the random-forest cells (sweep log 2026-11-24). No rewording made.
+12. **Research ideas:** the priority of RI-017, RI-019 and RI-020 (item 11 of the priority
+    sequence, not yet ranked).
+13. **Thesis-reconciliation documents of 2026-11-23:** five files, untracked, only on the
+    experiment laptop (three in `docs/planning/`, two in `docs/review/`). PRs #148 to #150 may
+    have superseded them; not checked. The author decides whether they are committed.
 
 ## Active constraints
 
@@ -157,7 +171,7 @@ The full list as it stood, with the reason for each: archive `undated-state-sect
   `CITATION.cff`, `pubs-sync.yml`). Shared commits go on a `pubs/*` branch and reach
   `main` in the session they are made; lanes then take `main`. Lanes never merge into
   each other.
-- **Guards.** RCA-001 to RCA-006 in `docs/rca/regression-guards.yaml`; RCA-006 (EXP2 cohort
+- **Guards.** RCA-001 to RCA-007 in `docs/rca/regression-guards.yaml`; RCA-006 (EXP2 cohort
   provenance) guards Ch. 3, Ch. 7, the appendices and `WP0_FINDINGS.md`: the EXP2 runner is not
   reused for a new cohort, the width stays 108, the Ch. 3 disclosures stay. Any edit
   to a numeric result: `verify_claims.py`, `verify_sync.py`,
@@ -187,41 +201,32 @@ The full list as it stood, with the reason for each: archive `undated-state-sect
   URL and at least 80% date from 2024 or later (`.aceconfig`).
 - **Permissions.** Pushing or merging `main` may be refused to the assistant: try once; if refused, leave it to the author.
 
-## Latest handoff - 2026-11-30, SESSION END (Sakana AI Scientist v3 integration committed, ADR-0024)
+## Latest handoff - 2026-12-01, SESSION END (research ideas documented; PRs #161 to #163 merged)
 
-Session `antigravity-sakana` (experiment laptop, Windows). Lane `substrate`, branch
-`pubs/sakana-integration`; lock released at the end of this handoff. Previous handoff: archive
-`2026-11-25.md`.
+Session `claude-2026-12-01-research-ideas` (experiment laptop, Windows; begun 2026-11-30). Lane
+`substrate`; lock released at the end of this handoff. Previous handoff: archive `2026-11-30.md`.
 
 - **Completed:**
-  - Integrated Sakana AI Scientist v3 as an unmodified Git submodule at `tools/sakana/` pinned to
-    `f8ae47d324edcb6c0d430552f1c7729748c0d411`, with isolated `tools/sakana/.venv` via
-    `uv sync --frozen` (`uv run agsci --help` passed; root `.venv` and `requirements*.txt` untouched).
-  - Added cross-platform project-local bridge skills under `.agents/skills/` (`setup-task`,
-    `run-campaign`), auto-discovered natively by Antigravity, Gemini CLI, and Codex without Git
-    symlinks (Windows `core.symlinks=false` safe) and without requiring standalone `gemini-cli`
-    personal Google OAuth.
-  - Added minimal Sakana governance (10 rules, ACE authority, Docker isolation, PI approval gate)
-    in `AGENTS.md` and `GEMINI.md`, security `.gitignore` rules (preserving RCA-004 Paper G log
-    negation), and `docs/adr/0024-sakana-ai-scientist-v3-integration.md`.
-  - Fast-forward merged `main` (`860e39514`), re-verified all 9 `pubs-sync` checks, 25 RCA-004/005
-    `pytest` tests, `ruff check src/`, and `check_lane.py --staged`; pushed `pubs/sakana-integration`.
-  - Built `agentic-scientist/agent-cli:latest` locally on Docker Desktop 27.5.1 (`074af3fec1c5`,
-    7.16 GB; Python 3.12.16, Node v22.23.5, Gemini CLI 0.71.1, Headless 0.6.1, Autoillustrate
-    0.4.8, TeX Live 2025), verified POSIX `agsci --help` / `agsci doctor` / `agsci run
-    examples/circpack --dry-run` (exit 0 across all 6 containerized phases), installed local WSL2
-    `Ubuntu`, and created untracked `tools/sakana/.env` template.
-- **Current State:** `pubs/sakana-integration` is pushed and ready for PR/merge into `main`.
-  Papers B, C, D, E, F (in press), G still await journals.
+  - Research ideas backlog committed (it was untracked) and pushed: PR #161, merged by the author.
+  - RI-001 to RI-020 documented in `docs/planning/paper_ideas_g2_g6_2026-11-13.md` as part of the
+    same doctoral study, with a table of correspondence to G1 to G12; `research_ideas.md` reduced
+    to a pointer (original text at `41a040f1f`). Corrected: the sources of RI-004, RI-005, RI-009
+    and RI-010; RI-017, RI-019 and RI-020 added to the priority sequence. PR #163 (`c672b6037`),
+    CI passed before and after the merge.
+  - The Sakana integration of the previous handoff was merged by PR #162.
+  - GitHub CLI 2.106.0 installed and authenticated by the author on this laptop; pull requests
+    can be opened, checked and merged from a session, on the author's instruction.
+- **Current State:** no manuscript, claim, experiment or thesis file changed. Papers B, C, D, E,
+  F (in press) and G wait for the journals.
 - **Next Steps:**
-  1. Open and merge PR `pubs/sakana-integration` → `main` on GitHub.
-  2. Complete local WSL2 `Ubuntu` first-run (`wsl -d Ubuntu`), enable Docker Desktop WSL
-     Integration for `Ubuntu`, and sync Sakana's Linux venv (`UV_PROJECT_ENVIRONMENT="$HOME/.venvs/sakana"
-     uv sync --frozen` + `uv run agsci doctor examples/circpack`).
-  3. Paste `GEMINI_API_KEY` locally into untracked `tools/sakana/.env` and select the first
-     exploratory pilot from `docs/planning/research_ideas.md` (e.g., RI-006 or RI-005).
-- **Blockers/Issues:** Upstream Sakana (`f8ae47d3`) imports POSIX-only `fcntl` at module load
-  (`src/orchestrator/state.py:6`, `src/final_evaluation/runner.py:6`), so `agsci doctor` and
-  `agsci run` require WSL2 on Windows rather than native PowerShell Python (documented in
-  ADR-0024). Untracked planning/review files (`docs/planning/research_ideas.md`, five 2026-11-23
-  reconciliation files) left untouched.
+  1. Sync: `git fetch origin`, `git switch main`, `git pull --ff-only`; switch to the lane branch,
+     merge `main`, then `check_lane.py claim` (the claim fails before `main` is taken).
+  2. Author: items 12 and 13 of "Open with the author".
+  3. Sakana setup still open: Docker Desktop WSL integration for Ubuntu and the Linux venv (not
+     verified), then the API key (archive `2026-11-30.md`).
+  4. Act only on a journal's decision; record it in the table above and the paper's README.
+- **Blockers/Issues:** `.aceconfig` includes `.ace/packs/ai-research/.aceconfig-ext`, which does not
+  exist on the experiment laptop. CI warns that `actions/checkout@v4` and `actions/setup-python@v5`
+  target the deprecated Node.js 20; nothing fails.
+- **Notes:** native Sakana on Windows needs WSL2 (`fcntl`, ADR-0024). `gh` may need its full path,
+  `C:/Program Files/GitHub CLI/gh.exe`, in a terminal opened before it was installed.

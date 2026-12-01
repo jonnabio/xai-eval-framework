@@ -7,6 +7,7 @@ Read this index, pick the file by date and title, and read only that file
 
 | File | Sections |
 |---|---|
+| [2026-11-30.md](2026-11-30.md) | Latest handoff - 2026-11-30, SESSION END (Sakana AI Scientist v3 integration committed, ADR-0024) |
 | [2026-11-25.md](2026-11-25.md) | Latest handoff - 2026-11-25, SESSION END (Paper E AAIR revision 1 submitted) |
 | [2026-11-24.md](2026-11-24.md) | Latest handoff - 2026-11-24, SESSION END (Thesis reconciliation for Papers A–F and RCA-006 closed) |
 | [2026-11-18.md](2026-11-18.md) | Latest handoff - 2026-11-18, SESSION END (Paper G submitted) |
