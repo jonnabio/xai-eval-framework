@@ -98,13 +98,13 @@ Standing task **Task 3 / RCA-001 Phase 2**:
   is Paper G's only recorded host. On it, `~/xai-eval-framework` is the run clone (branch
   `paper/g-runs`, lock `paper-g-run-host`, never edited by hand) and
   `~/Documents/GitHub/xai-eval-framework` is a documentation clone.
-- **Paper G branches:** `paper/g-runs` frozen at `04c6dfd84` (merged, PR #123; publisher timer stopped) and kept as the run record; the other Paper G branches were merged and deleted from GitHub on 2026-12-01.
-- `main` holds everything up to pull request #165 and this handoff. `paper/b-ci-revision-1` is
+- **Paper G branches:** `paper/g-runs` frozen at `04c6dfd84` (merged, PR #123) and kept as the run record; the other Paper G branches were merged and deleted from GitHub on 2026-12-01.
+- `main` holds everything up to pull request #166 and this handoff. `paper/b-ci-revision-1` is
   merged and behind `main`; kept until the editor confirms receipt, then deleted. `paper/b-rev1-runs` (raw cohort B2 rows and
   logs, 6,716 files, about 169 MB; merges cleanly) is ahead of `main`, **not merged**, and
   kept as a branch (author, 2026-12-01); the analyses it feeds are on `main`
   (`outputs/analysis/paper_b_rev1/`, `revision_1/results/`). `thesis/rca-001-phase-2`
-  is behind `main` with no commit of its own and takes `main` when the thesis lane resumes.
+  holds one commit under review (item 13).
 - **Branches on GitHub:** `main`, `pubs/research-ideas-backlog`, `thesis/rca-001-phase-2`,
   `paper/b-ci-revision-1`, `paper/b-rev1-runs`, `paper/g-runs`. Eighteen merged branches were
   deleted on 2026-12-01 (author). On the other machines: `git fetch --prune`, and do not push an
@@ -118,7 +118,7 @@ Standing task **Task 3 / RCA-001 Phase 2**:
   was built on 2026-11-30, `GEMINI_API_KEY` in `tools/sakana/.env` is empty. Any campaign needs
   the author's explicit approval (`AGENTS.md`, rule 10).
 - Locks: `paper-g-run-host` in the run clone only (goes stale 12 h after the last publish, by
-  design). Nothing runs on any machine; the run host keeps the read-only dashboard
+  design). On the run host the publisher timer still runs (item 8), with the read-only dashboard
   (`paper-g-dashboard` user unit, http://127.0.0.1:8766) until the author closes it.
 - Lanes and the paths they own: `scripts/pubs/lanes.toml`.
 - The thesis renders to Word with seven chapters and no unresolved reference
@@ -136,18 +136,22 @@ Standing task **Task 3 / RCA-001 Phase 2**:
 4. **The publication licence of the book chapter**: whether it allows the ten figures
    the thesis now shares with it (`fig_d1` to `fig_d4`, `fig_d6` to `fig_d11`). Not
    confirmed by the author; to check before deposit.
-5. Branch protection on `main` (pull request and the checks required): agreed on
-   2026-10-10, to be set by the author on GitHub; not set when checked on 2026-12-01 (no branch
-   protection and no ruleset).
+5. **Branch protection: set on 2026-12-01.** `main`: pull request and the checks `fragments`,
+   `lanes` and `exp4-reconstruction` required, administrators included, no force-push or deletion.
+   `paper/b-rev1-runs`: no force-push or deletion. Consequence to accept or change: the claim push
+   to `main` of `scripts/managed_runner.ps1` and `.sh` is now refused.
 6. **Before deposit:** the prior-publication policy of each journal with a paper under
    review (B at C&I, C, D, E, F), since the thesis now carries their results. Paper F's
    comments to the editor state that the thesis is not deposited.
 7. The table of contents is refreshed by the author in Word after every render.
-8. **GitHub:** whether issue #118 ("Paper G run") is closed, and whether `paper/b-rev1-runs`
-   gets a rule against deletion and force-push (it holds 369 commits that are not on `main`).
-9. **Paper G:** the author actions of the latest handoff (review, declarations, AI-content
-   limit, double-blind risk of the public repository, Word check, OJS submission components);
-   `docs/reports/paper_g/AUTHOR_REVIEW_CHECKLIST.md`. Submission is the author's.
+8. **Issue #118 and the Linux publisher:** the Paper G publisher still runs on the run host and has
+   posted 475 "refused a commit" comments since 2026-11-23 (last seen 2026-12-01). On that host:
+   `systemctl --user disable --now paper-g-publish.timer`. Only then close #118: while the timer
+   runs, a closed issue makes the publisher open a new one.
+9. **Paper G:** submitted 2026-11-17, declarations completed (no funding, no conflicts, the AI
+   statement in the author's text), pages checked in Word (archive `2026-11-18.md`). Not recorded, for the author to
+   confirm: the AI-content and similarity limits (Compilatio), and whether the editor was told that
+   the source is public during double-blind review. At acceptance: CRediT, author block, Zenodo.
 10. **Linux run host:** automatic updates were paused for the run (`unattended-upgrades`,
     `apt-daily*.timer` disabled 2026-11-14). No further Paper G run is planned (experimental
     phase complete), so they can be re-enabled (author, sudo):
@@ -157,12 +161,11 @@ Standing task **Task 3 / RCA-001 Phase 2**:
     (`docs/review/tesis_cambios_para_tutor_2026-10-12.md`) does not list them yet. Also flagged:
     the Resumen and Abstract call the benchmarking conditions "reproducibles"; F7a qualifies that
     for the random-forest cells (sweep log 2026-11-24). No rewording made.
-12. **Research ideas:** the priority of RI-017, RI-019 and RI-020 (item 11 of the priority
-    sequence, not yet ranked).
-13. **Chapter 5 and the Anchors/DiCE format:** the limit (judges saw them without thresholds or
-    direction) is stated in Ch. 6 `sec-seg-jueces` but not in the Ch. 5 paragraph "Controles
-    posteriores". Whether to add one sentence there is the author's decision. Found on 2026-12-01
-    while checking the five superseded planning files of 2026-11-23 (now committed, marked).
+12. **Research ideas:** confirm or change the proposed places of RI-017, RI-019 and RI-020 (priority
+    sequence of the paper ideas document).
+13. **Chapter 5 and the Anchors/DiCE format:** the sentence is written in an open pull request from
+    `thesis/rca-001-phase-2`; the author approves the wording, then it is merged and entered in the
+    sweep log and the tutor record (with E4 and E5, item 11).
 
 ## Active constraints
 
@@ -221,15 +224,15 @@ Session `claude-2026-12-01-research-ideas` (experiment laptop, Windows; begun 20
   - The five planning files of 2026-11-23 checked against PRs #148 to #151 and committed, each
     marked as superseded (PR #165); the one gap found is item 13 of "Open with the author".
   - GitHub cleaned: 18 merged branches deleted on the author's instruction;
-    `paper/b-rev1-runs` kept (author).
+    `paper/b-rev1-runs` kept (author). Branch protection set (item 5).
   - GitHub CLI 2.106.0 installed and authenticated by the author on this laptop; pull requests
     can be opened, checked and merged from a session, on the author's instruction.
-- **Current State:** no manuscript, claim, experiment or thesis file changed. Papers B, C, D, E,
+- **Current State:** no manuscript, claim, experiment or thesis file changed on `main`. Papers B, C, D, E,
   F (in press) and G wait for the journals.
 - **Next Steps:**
   1. Sync: `git fetch origin`, `git switch main`, `git pull --ff-only`; switch to the lane branch,
      merge `main`, then `check_lane.py claim` (the claim fails before `main` is taken).
-  2. Author: items 5, 8, 12 and 13 of "Open with the author".
+  2. Author: items 5, 8, 9, 12 and 13 of "Open with the author".
   3. Sakana setup still open: Docker Desktop WSL integration for Ubuntu and the Linux venv (not
      verified), then the API key (archive `2026-11-30.md`).
   4. Act only on a journal's decision; record it in the table above and the paper's README.
