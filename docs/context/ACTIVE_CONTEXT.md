@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-02, by `claude-2026-12-02-abstract-wording`: Resumen and Abstract reworded ("controladas y trazables" plus the random-forest limit); Paper G editor point recorded.
+**Last updated:** 2026-12-02, by `claude-2026-12-02-abstract-wording`: Resumen and Abstract reworded ("controladas y trazables" plus the random-forest limit); Paper G editor and Compilatio points recorded.
 
 ## Current objective
 
@@ -150,8 +150,10 @@ Standing task **Task 3 / RCA-001 Phase 2**:
    runs, a closed issue makes the publisher open a new one.
 9. **Paper G:** submitted 2026-11-17, declarations completed (no funding, no conflicts, the AI
    statement in the author's text), pages checked in Word (archive `2026-11-18.md`). The author
-   confirmed on 2026-12-02 that the editor was told the source is public. Still for the author to
-   confirm: the AI-content and similarity limits (Compilatio). At acceptance: CRediT, author block, Zenodo.
+   confirmed on 2026-12-02 that the editor was told the source is public and that the Compilatio
+   check (similarity and AI-content limits) was run and passed. The author directed the AI-assisted
+   drafting from their own ideas and is responsible for the content. At acceptance: CRediT, author
+   block, Zenodo.
 10. **Linux run host:** automatic updates were paused for the run (`unattended-upgrades`,
     `apt-daily*.timer` disabled 2026-11-14). No further Paper G run is planned (experimental
     phase complete), so they can be re-enabled (author, sudo):
