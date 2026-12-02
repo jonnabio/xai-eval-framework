@@ -219,6 +219,7 @@ interna.
 
 | Lugar | Cambio |
 |:--|:--|
+| Resumen y Abstract | El marco se orienta a condiciones de benchmarking «controladas y trazables» y no «controladas y reproducibles». Una frase añadida indica que los artefactos públicos reproducen los resultados de todos los modelos salvo el bosque aleatorio, cuyo modelo no quedó conservado en parte de las ejecuciones, y que la comparación pareada SHAP–LIME no se ve afectada. |
 | Capítulo 3, muestreo | Se declara que los modelos se ajustaron una sola vez, con la partición de la semilla canónica, y que en las otras cuatro semillas la mayor parte de las instancias evaluadas pertenece al conjunto de entrenamiento. |
 | Capítulo 3, cobertura | Se declara que en diez de las quince celdas de SVM SHAP completó solo parte de las instancias que explicó LIME; en ellas, el emparejamiento es por celda y no por instancia. |
 | Capítulo 3, trazabilidad | Se declara que el bosque aleatorio usado en las ejecuciones de SHAP y LIME, y en la primera tanda de Anchors y DiCE, no se conserva y no puede reconstruirse, y que el monitor de recursos eleva el coste absoluto de las ejecuciones rápidas afectadas. |

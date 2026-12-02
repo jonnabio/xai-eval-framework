@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-01, by `claude-2026-12-01-research-ideas`: research ideas RI-001 to RI-020 in the paper ideas document; Sakana (ADR-0024) on `main`; GitHub branches cleaned.
+**Last updated:** 2026-12-02, by `claude-2026-12-02-abstract-wording`: Resumen and Abstract reworded ("controladas y trazables" plus the random-forest limit); Paper G editor point recorded.
 
 ## Current objective
 
@@ -149,17 +149,17 @@ Standing task **Task 3 / RCA-001 Phase 2**:
    `systemctl --user disable --now paper-g-publish.timer`. Only then close #118: while the timer
    runs, a closed issue makes the publisher open a new one.
 9. **Paper G:** submitted 2026-11-17, declarations completed (no funding, no conflicts, the AI
-   statement in the author's text), pages checked in Word (archive `2026-11-18.md`). Not recorded, for the author to
-   confirm: the AI-content and similarity limits (Compilatio), and whether the editor was told that
-   the source is public during double-blind review. At acceptance: CRediT, author block, Zenodo.
+   statement in the author's text), pages checked in Word (archive `2026-11-18.md`). The author
+   confirmed on 2026-12-02 that the editor was told the source is public. Still for the author to
+   confirm: the AI-content and similarity limits (Compilatio). At acceptance: CRediT, author block, Zenodo.
 10. **Linux run host:** automatic updates were paused for the run (`unattended-upgrades`,
     `apt-daily*.timer` disabled 2026-11-14). No further Paper G run is planned (experimental
     phase complete), so they can be re-enabled (author, sudo):
     `sudo systemctl enable --now unattended-upgrades apt-daily-upgrade.timer apt-daily.timer`.
 11. **Tutor record:** the edits of 2026-11-23/24 and the Ch. 5 sentence of 2026-12-01 are now listed
-    in `docs/review/tesis_cambios_para_tutor_2026-10-12.md` and `.docx`; the author sends it. Still
-    flagged: the Resumen and Abstract call the benchmarking conditions "reproducibles"; F7a qualifies
-    that for the random-forest cells (sweep log 2026-11-24). No rewording made.
+    in `docs/review/tesis_cambios_para_tutor_2026-10-12.md` and `.docx`, with the Resumen/Abstract
+    rewording of 2026-12-02 (sweep log 2026-12-02); the author sends it after refreshing the Word
+    table of contents of the thesis.
 
 ## Active constraints
 
