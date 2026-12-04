@@ -36,6 +36,12 @@ Exploratory Sakana AI Scientist v3 task for **Paper H (RI-006 / G2)** under ACE 
 
 ## Approved Launch Command (WSL2 Ubuntu, ONLY after explicit PI approval + Docker running + `GEMINI_API_KEY` in `tools/sakana/.env`)
 
+> **WSL2 Note:** Always set `paths.results_root` on WSL2 native Linux ext4 (e.g.
+> `$HOME/sakana_runs/paper_h_ri006`), **not** `/mnt/d/` — Sakana enforces `0700` owner-private
+> permissions (`task_publication.py:309`) which NTFS mounts report as `0777`. Always pass an
+> explicit model (`agent.model=gemini-3.5-flash-lite` on Free Tier; note Free Tier has a 250k
+> input-TPM cap that can return HTTP 429 during multi-turn retries).
+
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
 export UV_PROJECT_ENVIRONMENT="$HOME/.venvs/sakana"
@@ -45,6 +51,7 @@ cd /mnt/d/Github/xai-eval-framework/tools/sakana
 uv run agsci doctor \
   /mnt/d/Github/xai-eval-framework/exploratory/sakana_tasks/paper_h_ri006 \
   agent.name=gemini \
+  agent.model=gemini-3.5-flash-lite \
   execution.phases=investigation \
   investigation.execution.max_idea_cycles=1
 
@@ -52,7 +59,10 @@ uv run agsci doctor \
 uv run agsci run \
   /mnt/d/Github/xai-eval-framework/exploratory/sakana_tasks/paper_h_ri006 \
   agent.name=gemini \
+  agent.model=gemini-3.5-flash-lite \
   execution.phases=investigation \
   investigation.execution.max_idea_cycles=1 \
-  paths.results_root=/mnt/d/Github/xai-eval-framework/sakana_runs/paper_h_ri006
+  investigation.execution.max_program_evals_per_attempt=2 \
+  investigation.execution.workers=1 \
+  paths.results_root="$HOME/sakana_runs/paper_h_ri006"
 ```

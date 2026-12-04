@@ -26,4 +26,4 @@
 
 | Run ID | Date (UTC) | PI Approval | Agent & Model | Phases & Cycles | Overrides | Seeds | Winner Score (Dev / Held-out) | Independent ACE Reproduction |
 |---|---|---|---|---|---|---|---|---|
-| *(none yet — awaiting PI launch approval)* | — | — | — | — | — | — | — | — |
+| `20261204_225135` | 2026-12-04 | Approved 2026-12-04 (1-cycle pilot) | `gemini` / `gemini-3.5-flash-lite` | `investigation`, 1 cycle, 1 eval/attempt, 1 worker, Docker | `agent.name=gemini agent.model=gemini-3.5-flash-lite execution.phases=investigation investigation.execution.max_idea_cycles=1 investigation.execution.max_program_evals_per_attempt=1 paths.results_root=$HOME/sakana_runs/paper_h_ri006` | Task default (`42+17*ds`, `5000+...`) | No winner (`program_1` *Stratified Antithetic Interventional Shapley Estimator* hit NumPy shape bug caught by evaluator, then Free Tier 250k TPM 429; 4.7k output tokens, \$0 Free Tier / \$0.0686 list-price est.) | N/A (infrastructure pilot; end-to-end Docker + evaluator + provenance verified) |
