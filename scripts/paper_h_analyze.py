@@ -58,6 +58,18 @@ def analyze_stage(
     ceil_frac = float(mcfg["elbow_ceiling_fraction"])
     abs_thr = float(mcfg["elbow_spearman_threshold"])
 
+    mean_cols = [
+        "spearman_bg_k",
+        "top3_jaccard_bg_k",
+        "top5_jaccard_bg_k",
+        "spearman_ref",
+        "top3_jaccard_ref",
+        "top5_jaccard_ref",
+        "repeat_stability",
+        "wall_seconds",
+        "model_rows",
+    ]
+    nmae_cols = ["nmae_bg_k", "nmae_ref"]
     metric_cols = [
         "spearman_bg_k",
         "nmae_bg_k",
@@ -67,14 +79,24 @@ def analyze_stage(
         "nmae_ref",
         "top3_jaccard_ref",
         "top5_jaccard_ref",
+        "nmae_blowup_rate",
         "repeat_stability",
         "wall_seconds",
         "model_rows",
     ]
+
+    df_work = df.copy()
+    df_work["nmae_blowup_rate"] = ((df_work["nmae_bg_k"] > 10.0) | ~df_work["nmae_bg_k"].map(pd.notna)).astype(float)
+
+    group_keys = ["explainer", "dataset", "model", "background_size", "budget"]
+    cell_means = df_work.groupby(group_keys, as_index=False)[mean_cols + ["nmae_blowup_rate"]].mean()
+    # Aggregate instance-level nMAE with median so singular WLS blowups at nsamples < p
+    # do not poison the cell scale; blowup frequency is tracked explicitly in `nmae_blowup_rate`.
+    cell_nmae_med = df_work.groupby(group_keys, as_index=False)[nmae_cols].median()
     by_cell = (
-        df.groupby(["explainer", "dataset", "model", "background_size", "budget"], as_index=False)[metric_cols]
-        .mean()
+        cell_means.merge(cell_nmae_med, on=group_keys, how="inner")[group_keys + metric_cols]
         .sort_values(["explainer", "model", "background_size", "dataset", "budget"])
+        .reset_index(drop=True)
     )
 
     summary_rows: list[dict[str, Any]] = []

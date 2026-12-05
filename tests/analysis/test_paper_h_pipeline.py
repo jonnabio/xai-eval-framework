@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from lime.lime_tabular import LimeTabularExplainer
+from sklearn.datasets import make_classification
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -80,6 +81,65 @@ def test_kernelshap_converges_to_exact_interventional_treeshap_and_meters_rows()
     assert m_high["nmae"] < m_low["nmae"]
     assert m_high["spearman"] > m_low["spearman"]
     assert m_high["spearman"] > 0.75
+
+
+@pytest.mark.parametrize("model_name", ["rf", "xgb"])
+def test_rca005_exact_treeshap_matches_exhaustive_kernelshap_at_bg500(model_name: str) -> None:
+    """Guard against both shap.TreeExplainer silent 100-row subsampling and XGB probability-link drift."""
+    cfg = lib.load_config()
+    X, y = make_classification(
+        n_samples=700, n_features=5, n_informative=4, n_redundant=0, random_state=42
+    )
+    X_tr, y_tr, X_te = X[:600], y[:600], X[600:602]
+    model = lib.make_model(model_name, seed=42, cfg=cfg)
+    model.fit(X_tr, y_tr)
+
+    bg = lib.stratified_background(X_tr, y_tr, size=500, seed=42)
+    assert len(bg) == 500
+    exact, _ = lib.exact_interventional_treeshap(model, bg, X_te)
+
+    # 2^5 - 2 = 30 coalitions -> nsamples=64 is 100% exhaustive
+    phi, _, _ = lib.explain_kernelshap_one(model, bg, X_te[0], nsamples=64, seed=101)
+    assert float(np.max(np.abs(phi - exact[0]))) < 1e-6
+    m = lib.compare_against_reference(
+        phi, exact[0], explainer_name="kernelshap", reference_name="exact_treeshap_interventional"
+    )
+    assert m["nmae"] < 1e-6
+    assert m["spearman"] > 0.999999
+    base = float(np.mean(lib.shap_target_values(model, bg)))
+    fx = float(lib.shap_target_values(model, X_te[:1])[0])
+    assert abs(float(np.sum(phi)) - (fx - base)) < 1e-6
+
+
+def test_analyze_stage_uses_robust_median_and_tracks_wls_blowup_rate() -> None:
+    cfg = lib.load_config()
+    rows = []
+    for inst in range(5):
+        rows.append(
+            {
+                "explainer": "kernelshap",
+                "dataset": "adult",
+                "model": "rf",
+                "background_size": 100,
+                "budget": 16,
+                "seed": 42,
+                "spearman_bg_k": 0.4,
+                "nmae_bg_k": 1e14 if inst == 0 else 0.5,
+                "top3_jaccard_bg_k": 0.5,
+                "top5_jaccard_bg_k": 0.5,
+                "spearman_ref": 0.4,
+                "nmae_ref": 1e14 if inst == 0 else 0.5,
+                "top3_jaccard_ref": 0.5,
+                "top5_jaccard_ref": 0.5,
+                "repeat_stability": 0.3,
+                "wall_seconds": 0.02,
+                "model_rows": 1701,
+            }
+        )
+    by_cell, _, _, _ = analyze.analyze_stage(pd.DataFrame(rows), cfg, n_resamples=20)
+    assert len(by_cell) == 1
+    assert by_cell.loc[0, "nmae_bg_k"] == pytest.approx(0.5)
+    assert by_cell.loc[0, "nmae_blowup_rate"] == pytest.approx(0.2)
 
 
 def test_saturation_elbow_and_cluster_bootstrap_ci() -> None:

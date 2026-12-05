@@ -205,11 +205,12 @@ def compute_shard_rows(
             log.info("exact TreeSHAP bg=%d (effective=%d) in %.2fs", bg_k, len(bg_mat), exact_s)
 
         exact_ref_max = exact_map[max_bg]
+        output_space = lib.shap_output_space(model)
+        fx_all = lib.shap_target_values(model, X_explain)
         for bg_k in bg_sizes:
             bg_mat = bg_map[bg_k]
             exact_k = exact_map[bg_k]
-            base_k = float(np.mean(model.predict_proba(bg_mat)[:, 1]))
-            fx_all = np.asarray(model.predict_proba(X_explain)[:, 1], dtype=np.float64)
+            base_k = float(np.mean(lib.shap_target_values(model, bg_mat)))
 
             for ns in grids["shap_nsamples"]:
                 for inst_pos in range(n_inst):
@@ -246,6 +247,7 @@ def compute_shard_rows(
                         **stamp,
                         "explainer": "kernelshap",
                         "reference": "exact_treeshap_interventional",
+                        "output_space": output_space,
                         "instance_pos": int(inst_pos),
                         "instance_orig_idx": int(orig_indices[inst_pos]),
                         "background_size": int(bg_k),
@@ -313,6 +315,7 @@ def compute_shard_rows(
                     **stamp,
                     "explainer": "lime",
                     "reference": "lime_high_budget_reference",
+                    "output_space": "probability",
                     "instance_pos": int(inst_pos),
                     "instance_orig_idx": int(orig_indices[inst_pos]),
                     "background_size": 0,

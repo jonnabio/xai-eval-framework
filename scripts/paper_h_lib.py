@@ -11,6 +11,7 @@ Invariants enforced by design:
 """
 from __future__ import annotations
 
+import logging
 import math
 import os
 import sys
@@ -42,6 +43,8 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 import shap
 from xgboost import XGBClassifier
 
+logging.getLogger("shap").setLevel(logging.ERROR)
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "docs" / "reports" / "paper_h" / "paper_h_config.toml"
 MODELS = ("rf", "xgb")
@@ -51,7 +54,7 @@ MODELS = ("rf", "xgb")
 
 
 class AttributionKind(Enum):
-    SIGNED_CONTRIBUTION = "interventional probability-space Shapley contribution"
+    SIGNED_CONTRIBUTION = "interventional Shapley contribution in model-native exact additive space"
     LOCAL_SURROGATE_SLOPE = "local linear surrogate coefficient on standardized encoded columns"
 
 
@@ -72,13 +75,13 @@ ESTIMANDS: dict[str, ExplainerDeclaration] = {
         name="kernelshap",
         kind=AttributionKind.SIGNED_CONTRIBUTION,
         reference_name="exact_treeshap_interventional",
-        coordinates="encoded columns, probability space P(y=1|x)",
+        coordinates="encoded columns, model-native exact additive output (probability for RF, log-odds margin for XGB)",
     ),
     "exact_treeshap_interventional": ExplainerDeclaration(
         name="exact_treeshap_interventional",
         kind=AttributionKind.SIGNED_CONTRIBUTION,
         reference_name="exact_treeshap_interventional",
-        coordinates="encoded columns, probability space P(y=1|x)",
+        coordinates="encoded columns, model-native exact additive output (probability for RF, log-odds margin for XGB)",
     ),
     "lime": ExplainerDeclaration(
         name="lime",
@@ -286,8 +289,29 @@ def prepare_split_and_model(
 # --- metered predictor & explainers -----------------------------------------------------
 
 
+def shap_output_space(model: Any) -> str:
+    """Return the exact additive TreeSHAP output space for `model` (RCA-005).
+
+    Random forests average leaf probabilities linearly, so probability space is exact.
+    XGBoost applies a nonlinear sigmoid to the sum of trees, so `model_output='probability'`
+    in `shap.TreeExplainer` is only a linearized link approximation; exact interventional
+    TreeSHAP and KernelSHAP match to machine precision in raw log-odds margin space.
+    """
+    return "log_odds" if isinstance(model, XGBClassifier) else "probability"
+
+
+def shap_target_values(model: Any, X: np.ndarray) -> np.ndarray:
+    """Evaluate `model` in its exact additive SHAP target space."""
+    arr = np.asarray(X, dtype=np.float64)
+    if arr.ndim == 1:
+        arr = arr.reshape(1, -1)
+    if isinstance(model, XGBClassifier):
+        return np.asarray(model.predict(arr, output_margin=True), dtype=np.float64).reshape(-1)
+    return np.asarray(model.predict_proba(arr)[:, 1], dtype=np.float64).reshape(-1)
+
+
 class MeteredPredict:
-    """Wrap `model.predict_proba` to count exact evaluated rows for every explanation."""
+    """Wrap `model` prediction calls to count exact evaluated rows for every explanation."""
 
     def __init__(self, model: Any) -> None:
         self._model = model
@@ -305,6 +329,14 @@ class MeteredPredict:
         self.rows_evaluated += int(arr.shape[0])
         self.batch_calls += 1
         return np.asarray(self._model.predict_proba(arr)[:, 1], dtype=np.float64)
+
+    def predict_shap_target(self, X: np.ndarray) -> np.ndarray:
+        arr = np.asarray(X, dtype=np.float64)
+        if arr.ndim == 1:
+            arr = arr.reshape(1, -1)
+        self.rows_evaluated += int(arr.shape[0])
+        self.batch_calls += 1
+        return shap_target_values(self._model, arr)
 
     def predict_proba(self, X: np.ndarray) -> np.ndarray:
         arr = np.asarray(X, dtype=np.float64)
@@ -341,16 +373,28 @@ def exact_interventional_treeshap(
     background: np.ndarray,
     X_explain: np.ndarray,
 ) -> tuple[np.ndarray, float]:
-    """Exact interventional TreeSHAP in probability space matching KernelSHAP's estimand."""
+    """Exact interventional TreeSHAP matching KernelSHAP's model-native additive estimand.
+
+    Passes an explicit `shap.maskers.Independent(background, max_samples=len(background))`
+    so `TreeExplainer` never silently subsamples backgrounds larger than 100 rows.
+    """
     t0 = time.monotonic()
+    bg = np.ascontiguousarray(background, dtype=np.float64)
+    model_output = "raw" if isinstance(model, XGBClassifier) else "probability"
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
+        masker = shap.maskers.Independent(bg, max_samples=len(bg))
         explainer = shap.TreeExplainer(
             model,
-            data=background,
+            data=masker,
             feature_perturbation="interventional",
-            model_output="probability",
+            model_output=model_output,
         )
+        if explainer.data is None or explainer.data.shape[0] != len(bg):
+            raise RuntimeError(
+                f"TreeExplainer silently altered background size: "
+                f"expected {len(bg)}, got {None if explainer.data is None else explainer.data.shape[0]}"
+            )
         raw = explainer.shap_values(X_explain, check_additivity=False)
     elapsed = time.monotonic() - t0
     if isinstance(raw, list):
@@ -376,7 +420,7 @@ def explain_kernelshap_one(
     t0 = time.monotonic()
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        explainer = shap.KernelExplainer(meter.predict_pos, background)
+        explainer = shap.KernelExplainer(meter.predict_shap_target, background)
         raw = explainer.shap_values(x.reshape(1, -1), nsamples=int(nsamples), silent=True)
     elapsed = time.monotonic() - t0
     phi = np.asarray(raw, dtype=np.float64).reshape(-1)
