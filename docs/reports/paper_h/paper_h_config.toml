@@ -1,0 +1,130 @@
+# Paper H (RI-006 / G2) configuration. Read by scripts/paper_h_lib.py.
+# Prespecified in docs/reports/paper_h/ANALYSIS_PLAN.md (version 1, 2026-12-03).
+# Any change after the first confirmatory run must be logged as a deviation in ANALYSIS_PLAN.md.
+
+seeds = [42, 123, 456, 789, 101112]
+test_size = 0.2
+n_instances = 100
+model_names = ["rf", "xgb"]
+
+[preprocessing]
+max_categories = 20
+
+[models.rf]
+n_estimators = 100
+max_depth = 8
+
+[models.xgb]
+n_estimators = 100
+max_depth = 4
+learning_rate = 0.1
+
+[budgets.shap]
+nsamples = [16, 32, 64, 128, 256, 512, 1024, 2048]
+background_sizes = [10, 50, 100, 500]
+stability_repeats = 3
+
+[budgets.lime]
+num_samples = [50, 100, 250, 500, 1000, 2500, 5000, 10000]
+reference_num_samples = 50000
+reference_repeats = 5
+stability_repeats = 3
+kernel_width = 3.0
+discretize_continuous = false
+
+[measures]
+top_k = [3, 5]
+zero_tolerance = 1e-8
+elbow_ceiling_fraction = 0.95
+elbow_spearman_threshold = 0.95
+elbow_nmae_threshold = 0.10
+bootstrap_resamples = 2000
+bootstrap_seed = 20261205
+
+[run]
+work_dir = "experiments/exp_h"
+output_dir = "outputs/analysis/paper_h"
+pilot_datasets = ["phoneme", "adult"]
+pilot_instances = 10
+smoke_instances = 4
+
+# The 16 public binary tabular datasets of the Paper F pool (code/IDs reused; brand-new splits and runs).
+[[dataset]]
+key = "phoneme"
+id = 1489
+stratum = "numeric-small"
+
+[[dataset]]
+key = "qsar_biodeg"
+id = 1494
+stratum = "numeric-small"
+
+[[dataset]]
+key = "ozone_level"
+id = 1487
+stratum = "numeric-small"
+
+[[dataset]]
+key = "magic_telescope"
+id = 1120
+stratum = "numeric-large"
+
+[[dataset]]
+key = "electricity"
+id = 151
+stratum = "mixed-large"
+
+[[dataset]]
+key = "credit_default"
+id = 42477
+stratum = "numeric-large"
+
+[[dataset]]
+key = "german_credit"
+id = 31
+stratum = "mixed-small"
+
+[[dataset]]
+key = "churn"
+id = 40701
+stratum = "mixed-small"
+
+[[dataset]]
+key = "compas"
+id = 42192
+stratum = "mixed-small"
+
+[[dataset]]
+key = "adult"
+id = 1590
+stratum = "mixed-large"
+
+[[dataset]]
+key = "bank_marketing"
+id = 1461
+stratum = "mixed-large"
+
+[[dataset]]
+key = "amazon_employee"
+id = 4135
+stratum = "categorical-large"
+
+[[dataset]]
+key = "pc4"
+id = 1049
+stratum = "numeric-small"
+
+[[dataset]]
+key = "pc3"
+id = 1050
+stratum = "numeric-small"
+
+[[dataset]]
+key = "jm1"
+id = 1053
+stratum = "numeric-large"
+
+[[dataset]]
+key = "kc1"
+id = 1067
+stratum = "numeric-small"
