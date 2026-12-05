@@ -56,10 +56,30 @@ uv run agsci doctor \
   investigation.execution.max_idea_cycles=1
 
 # 2. 1-cycle bounded pilot (ONLY after PI approval):
+#    Choose one verified ultra-low-cost backend below (keys live in tools/sakana/.env):
+#
+#    (a) DeepSeek direct (ultra-low-cost, ~\$0.01-0.03/cycle, uses DEEPSEEK_API_KEY):
+#        agent.name=opencode agent.model=deepseek/deepseek-v4-flash
+#        (or agent.model=deepseek/deepseek-v4-pro)
+#
+#    (b) OpenRouter (flexible, hard credit cap, uses OPENROUTER_API_KEY):
+#        agent.name=opencode agent.model=openrouter/deepseek/deepseek-v4-flash
+#        (or openrouter/deepseek/deepseek-v3.2, openrouter/google/gemini-2.5-flash,
+#            openrouter/google/gemini-3.1-flash-lite)
+#
+#    (c) Gemini direct (uses GEMINI_API_KEY; Free Tier has 250k input-TPM cap):
+#        agent.name=gemini agent.model=gemini-3.5-flash-lite
+#
+#    (d) Existing Claude / ChatGPT subscription (\$0 extra API spend):
+#        agent.name=claude (with CLAUDE_CODE_OAUTH_TOKEN + HEADLESS_BILLING=subscription)
+#        agent.name=codex  (with codex login in ~/.codex + HEADLESS_BILLING=subscription)
+#
+#    (e) OpenAI direct mini (uses OPENAI_API_KEY):
+#        agent.name=codex  (or agent.name=opencode with openai/gpt-5.4-mini)
 uv run agsci run \
   /mnt/d/Github/xai-eval-framework/exploratory/sakana_tasks/paper_h_ri006 \
-  agent.name=gemini \
-  agent.model=gemini-3.5-flash-lite \
+  agent.name=opencode \
+  agent.model=deepseek/deepseek-v4-flash \
   execution.phases=investigation \
   investigation.execution.max_idea_cycles=1 \
   investigation.execution.max_program_evals_per_attempt=2 \
