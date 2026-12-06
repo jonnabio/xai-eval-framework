@@ -2,7 +2,7 @@
 
 **Question:** How does the quality of KernelSHAP and LIME explanations change with sample budget and background size, and where does adding compute stop improving fidelity and stability?  
 **Working title:** *How Many Samples Are Enough? Compute Budget Against Explanation Quality in Post-Hoc Tabular Explainability*  
-**Status:** Version 1.1, 2026-12-05 (pre-confirmatory pilot refinement; original v1 prespecified 2026-12-03 before any Paper H dataset run, model training, or Sakana campaign; no confirmatory `--stage full` run has been executed yet).  
+**Status:** Version 1.2, 2026-12-06 (preregistered hypotheses H1–H5 and literature framing added strictly before any confirmatory `--stage full` run; original v1 prespecified 2026-12-03; v1.1 pilot refinement 2026-12-05).  
 **Lane:** `paper-h` (branch `paper/h-*`, main folder), owning `docs/reports/paper_h/**`, `experiments/exp_h/**`, `exploratory/sakana_tasks/paper_h_ri006/**`, `outputs/analysis/paper_h/**`, `docs/planning/paper_h_*`, `scripts/paper_h_*`, `tests/analysis/test_paper_h_*` (`scripts/pubs/lanes.toml`).  
 **Governance:** Governed by ACE (`.aceconfig`, FOM-7, RCA-001 to RCA-007) and [ADR-0024](../../adr/0024-sakana-ai-scientist-v3-integration.md).
 
@@ -18,6 +18,29 @@ This study has two **strictly separated components**:
 2. **Exploratory Sakana AI Scientist v3 module (secondary, explicitly labeled exploratory):** One PI-approved fixed-budget algorithmic search under `exploratory/sakana_tasks/paper_h_ri006/` testing whether an automated sampling strategy can reduce estimation error against exact interventional TreeSHAP at a fixed model-call budget relative to default `shap.KernelExplainer`. Any winning candidate is independently reproduced under ACE on unseen datasets and reported strictly in an explicitly labeled *Exploratory* section.
 
 **Boundary with Paper B:** Paper B reported LIME kernel-width sensitivity and masking sensitivity on Adult. Paper H does **not** sweep kernel width or masking strategies; it holds explainer hyperparameters fixed and measures **sample and background budget convergence against an exact (SHAP) or high-budget (LIME) reference**.
+
+---
+
+## 1.1 Preregistered Scientific Hypotheses (Added Pre-Confirmatory, v1.2)
+
+Before executing any confirmatory `--stage full` shard, we preregister five falsifiable hypotheses directly mapped to the metrics and statistical analyses in Section 3:
+
+- **H1 (Metric-Dependent Saturation Elbows):** Explanation quality as a function of sample budget $B$ follows a concave power-law saturation trajectory $q(B) = a - b B^{-c}$ ($b > 0, c > 0$). Practical saturation elbows ($\ge 95\%$ of asymptotic ceiling) occur significantly earlier for **decision-critical top-$k$ feature overlap** (Top-3 / Top-5 Jaccard) and **run-to-run repeat stability** than for **full-vector rank correlation** (Spearman $\rho$) and **magnitude error** (normalized $L_1$, `nMAE`).
+- **H2 (Under-Determined Phase Transition at `nsamples < p`):** When KernelSHAP's coalition budget is below the encoded feature dimension (`nsamples < p`), weighted least-squares (WLS) estimation exhibits both steep fidelity collapse and non-zero **catastrophic numerical blowups** (`nMAE > 10`), which subside to zero once `nsamples` exceeds a small multiple of $p$.
+- **H3 (Two-Axis Compute Asymmetry — `nsamples` vs. Background Size $K$):** Because KernelSHAP evaluation cost scales linearly as $O(K \cdot \text{nsamples})$, a very small background ($K = 10$) imposes an irreducible background-sampling bias ceiling against the $K = 500$ population anchor that increasing `nsamples` cannot eliminate, whereas expanding $K$ from `100` to `500` dominates runtime (~60%+ of total compute) with diminishing marginal accuracy gains. Consequently, intermediate combinations ($K \in \{50, 100\}$, `nsamples` $\in \{256, 512\}$) Pareto-dominate misallocated budgets under fixed model-call constraints.
+- **H4 (Dimensionality-Driven KernelSHAP vs. LIME Divergence):** On low-dimensional tables ($p \le 10$), both KernelSHAP and LIME converge rapidly and stably; as encoded dimensionality $p$ increases, LIME's perturbation sample complexity degrades substantially faster than KernelSHAP's, leaving LIME's default `num_samples = 5,000` (and even `10,000`) with markedly lower repeat stability and higher relative error than KernelSHAP at `nsamples = 512–2048`.
+- **H5 (Methodological — Silent Estimand Drift in Default Library Calls):** Naive `shap` API usage introduces silent estimand mismatches in empirical benchmarks (`TreeExplainer(..., data=B)` silently caps $B$ at `max_samples=100` via `shap.maskers.Independent`, and `TreeExplainer(xgb, model_output="probability")` uses a linearized link approximation rather than exact probability-space Shapley values). Enforcing explicit masker sizing and model-native exact additive outputs eliminates these artificial error floors ($< 10^{-6}$ discrepancy on exhaustive low-$p$ tasks).
+
+---
+
+## 1.2 Literature Motivation (2020–2025)
+
+Paper H sits at the intersection of four active research threads in tabular XAI:
+
+1. **KernelSHAP sample complexity and regression variance:** Covert & Lee (AISTATS 2021, *Improving KernelSHAP*) showed that default KernelSHAP lacks native convergence guarantees and exhibits high variance at small budgets, introducing paired sampling and on-the-fly standard-error stopping. Mitchell et al. (JMLR 2022) analyzed combinatorial permutation sampling; Fumagalli, Muschalik et al. (NeurIPS 2023 / ICML 2024, `shapiq` / `KernelSHAP-IQ`) and subsequent coalition-weighting studies (2024–2025) demonstrated 5%–50% budget reductions via structured weighting; and Musco & Witter (ICLR 2025 Spotlight, *Leverage SHAP*) proved tight non-asymptotic $O(p \log p)$ sample complexity bounds for regression-based Shapley estimation, directly motivating **H2**.
+2. **Interventional SHAP and background dataset size sensitivity:** Janzing, Minorics & Blöbaum (AISTATS 2020) established the causal basis for interventional SHAP relative to an explicit background distribution $B$, while Yuan et al. (2022/2023) empirically documented severe one-shot ranking volatility at small $K$ and a U-shaped rank-stability profile (top/bottom features stabilizing faster than mid-ranked features) on deep models — directly motivating **H1** and **H3** on tabular ensembles.
+3. **LIME perturbation sample size and convergence:** Zhou, Hooker & Wang (KDD 2021, *S-LIME*) demonstrated that LIME's default `num_samples = 5,000` is arbitrary and frequently insufficient for stable feature rankings, introducing a CLT-based sample-size test, while Visani et al. (2020/2022, *OptiLIME*) formalized the stability–adherence trade-off via VSI/CSI — directly motivating **H4**.
+4. **Research gap addressed by Paper H:** Existing works either prove single-method theoretical/algorithmic bounds or inspect background sensitivity in isolation. Paper H contributes a unified, estimand-aligned, 16-dataset empirical benchmark jointly quantifying the 2D KernelSHAP `nsamples × K` frontier against exact interventional TreeSHAP, LIME's high-dimensional convergence against a 50k anchor, formal saturation elbows with cluster-bootstrap CIs, and metered model-call / wall-time budgets.
 
 ---
 
