@@ -8,6 +8,10 @@ tabular data*
 the manuscript at PR #144 (`db0be47da`). Pre-submission review:
 `review/BULLETPROOF_REVIEW_2026-11-17.md`. Do not rebuild or edit unless the journal asks for a
 revision.
+**Revision 1 (2026-12-07):** the editor asked, before review, for equation labels, a CRediT
+statement, an APA 7 / DOI check and a citation of an *Informática y Sistemas* article (due
+2026-12-14). Built in `revision_1/` (see its README); `submission/` stays frozen, and
+`scripts/build_paper_g.py` now needs `--out` to build.
 **Venue:** *Informática y Sistemas* (UTM, Ecuador), English, 8–16 pages (`VENUE.md`).
 **Lane:** `paper-g`, branch `paper/g-metric-agreement`, main folder (registered in PR #116).
 **Origin:** Idea G1 of the 2026-11-13 session. The other candidates (G2–G6) are in

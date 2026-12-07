@@ -44,7 +44,10 @@ metric and masking baseline, and include a random control.
 
 Post-hoc explanation methods such as SHAP and LIME are widely used to inspect the predictions of
 machine-learning models trained on tabular data, including in finance, health and public
-administration [@salih2024; @obrienquinn2024; @qureshi2026]. Because different methods can give
+administration [@salih2024; @obrienquinn2024; @qureshi2026]. A systematic review of software
+based on artificial intelligence found biased outcomes in credit evaluation, recidivism prediction
+and personnel selection, partly linked to complex algorithms whose behaviour is hard to understand
+[@jumbo2025]; explanations are one means of inspecting such models. Because different methods can give
 different explanations for the same prediction [@krishna2024], their evaluation has become a
 research area of its own, and the field still lacks agreed definitions and criteria [@weber2024].
 Among the properties evaluated, *faithfulness*, the degree to which an explanation reflects the
@@ -238,14 +241,14 @@ instance, for *t* = 0, …, *G* (Equation (1)). The endpoints are *p*~0~ = *q*~*
 *p*~*G*~ = *q*~0~ = *f(b)*:
 
 ::: {custom-style="Equation"}
-`<w:r><w:tab/></w:r>`{=openxml}$\displaystyle M_1 = \frac{1}{G}\Big[\frac{p_0 + p_G}{2} + \sum_{t=1}^{G-1} p_t\Big], \qquad M_2 = \frac{1}{G}\Big[\frac{q_0 + q_G}{2} + \sum_{t=1}^{G-1} q_t\Big]$`<w:r><w:tab/></w:r>`{=openxml}(1)
+`<w:r><w:tab/></w:r>`{=openxml}$\displaystyle M_1 = \frac{1}{G}\Big[\frac{p_0 + p_G}{2} + \sum_{t=1}^{G-1} p_t\Big], \qquad M_2 = \frac{1}{G}\Big[\frac{q_0 + q_G}{2} + \sum_{t=1}^{G-1} q_t\Big]$`<w:r><w:tab/></w:r>`{=openxml}Equation (1)
 :::
 
 The top-*k* prediction gap (M3) masks the top features and sufficiency (M6) masks all others
 (Equation (2)):
 
 ::: {custom-style="Equation"}
-`<w:r><w:tab/></w:r>`{=openxml}$\displaystyle M_3 = f(x) - f\big(x_{T\leftarrow b}\big), \qquad M_6 = f(x) - f\big(x_{\bar{T}\leftarrow b}\big)$`<w:r><w:tab/></w:r>`{=openxml}(2)
+`<w:r><w:tab/></w:r>`{=openxml}$\displaystyle M_3 = f(x) - f\big(x_{T\leftarrow b}\big), \qquad M_6 = f(x) - f\big(x_{\bar{T}\leftarrow b}\big)$`<w:r><w:tab/></w:r>`{=openxml}Equation (2)
 :::
 
 Faithfulness correlation (M4) [@bhatt2020] is the Pearson correlation between *a*~*i*~ and the
@@ -258,7 +261,7 @@ feature; the subsets are shared by all explainers of an instance), with
 *Δ*~*r*~ = *f(x)* − *f*(*x*~*Sr*←*b*~) and *s*~*r*~ = Σ~*i*∈*Sr*~ *a*~*i*~,
 
 ::: {custom-style="Equation"}
-`<w:r><w:tab/></w:r>`{=openxml}$\displaystyle M_5 = \frac{\sum_{r=1}^{R}\big(\Delta_r - \hat\beta s_r\big)^2}{\sum_{r=1}^{R}\Delta_r^2}, \qquad \hat\beta = \frac{\sum_{r} s_r\Delta_r}{\sum_{r} s_r^2}$`<w:r><w:tab/></w:r>`{=openxml}(3)
+`<w:r><w:tab/></w:r>`{=openxml}$\displaystyle M_5 = \frac{\sum_{r=1}^{R}\big(\Delta_r - \hat\beta s_r\big)^2}{\sum_{r=1}^{R}\Delta_r^2}, \qquad \hat\beta = \frac{\sum_{r} s_r\Delta_r}{\sum_{r} s_r^2}$`<w:r><w:tab/></w:r>`{=openxml}Equation (3)
 :::
 
 that is, one minus the uncentred *R*² of the least-squares fit of *Δ* on *s* without intercept
@@ -284,7 +287,7 @@ correlation over the set *D*~*u*~ of metric pairs whose correlation is defined
 (Equation (4)):
 
 ::: {custom-style="Equation"}
-`<w:r><w:tab/></w:r>`{=openxml}$\displaystyle \bar\rho_u = \frac{1}{|D_u|}\sum_{(m,m')\in D_u} \rho_s\big(r_m, r_{m'}\big)$`<w:r><w:tab/></w:r>`{=openxml}(4)
+`<w:r><w:tab/></w:r>`{=openxml}$\displaystyle \bar\rho_u = \frac{1}{|D_u|}\sum_{(m,m')\in D_u} \rho_s\big(r_m, r_{m'}\big)$`<w:r><w:tab/></w:r>`{=openxml}Equation (4)
 :::
 
 where *r*~*m*~ is the explainers' rank vector under metric *m* and *ρ*~*s*~ the Spearman
@@ -371,7 +374,7 @@ of each raw feature relative to a reference *r* (Equation (5)), oriented to the 
 class:
 
 ::: {custom-style="Equation"}
-`<w:r><w:tab/></w:r>`{=openxml}$\displaystyle c_j(r) = \sum_{k \in G_j} w_k\,\frac{x_k - r_k}{s_k}$`<w:r><w:tab/></w:r>`{=openxml}(5)
+`<w:r><w:tab/></w:r>`{=openxml}$\displaystyle c_j(r) = \sum_{k \in G_j} w_k\,\frac{x_k - r_k}{s_k}$`<w:r><w:tab/></w:r>`{=openxml}Equation (5)
 :::
 
 where *G*~*j*~ is the set of encoded columns of feature *j*, *w*~*k*~ the surrogate's coefficient on
@@ -678,7 +681,7 @@ This research received no external funding.
 
 # Author contributions
 
-Withheld for double-blind review; stated in CRediT terms at acceptance.
+The article has a single author. Author contributions according to the CRediT taxonomy: the author (name withheld for double-blind review): Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Project administration, Resources, Software, Validation, Visualization, Writing – original draft, Writing – review & editing. Funding acquisition and Supervision do not apply.
 
 # Conflicts of interest
 

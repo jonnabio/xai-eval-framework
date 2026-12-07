@@ -56,7 +56,10 @@ metric and masking baseline, and include a random control.
 
 Post-hoc explanation methods such as SHAP and LIME are widely used to inspect the predictions of
 machine-learning models trained on tabular data, including in finance, health and public
-administration [@salih2024; @obrienquinn2024; @qureshi2026]. Because different methods can give
+administration [@salih2024; @obrienquinn2024; @qureshi2026]. A systematic review of software
+based on artificial intelligence found biased outcomes in credit evaluation, recidivism prediction
+and personnel selection, partly linked to complex algorithms whose behaviour is hard to understand
+[@jumbo2025]; explanations are one means of inspecting such models. Because different methods can give
 different explanations for the same prediction [@krishna2024], their evaluation has become a
 research area of its own, and the field still lacks agreed definitions and criteria [@weber2024].
 Among the properties evaluated, *faithfulness*, the degree to which an explanation reflects the
@@ -631,7 +634,7 @@ This research received no external funding.
 
 # Author contributions
 
-Withheld for double-blind review; stated in CRediT terms at acceptance.
+The article has a single author. Author contributions according to the CRediT taxonomy: the author (name withheld for double-blind review): Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Project administration, Resources, Software, Validation, Visualization, Writing – original draft, Writing – review & editing. Funding acquisition and Supervision do not apply.
 
 # Conflicts of interest
 
