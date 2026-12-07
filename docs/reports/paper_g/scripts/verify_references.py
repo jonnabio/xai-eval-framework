@@ -160,7 +160,7 @@ def csl_entry(ref: dict, rec: dict, book: dict | None = None) -> dict:
         out["collection-title"] = out.get("container-title", "")
         out["container-title"] = html.unescape(book["title"] if isinstance(book["title"], str)
                                                else book["title"][0])
-        if 0 < len(book.get("editor") or []) <= 6:
+        if book.get("editor"):  # APA 7: editors listed as authors are, up to 20 (revision 1; was <= 6)
             out["editor"] = book["editor"]
     if out["type"] == "article-journal":
         out.pop("publisher", None)
@@ -171,6 +171,24 @@ def csl_entry(ref: dict, rec: dict, book: dict | None = None) -> dict:
     for k in ("container", "type"):
         if ref.get(k):
             out["container-title" if k == "container" else k] = ref[k]
+    # Revision 1 (APA 7 check): stated fields override the record where it is incomplete or
+    # departs from APA 7 (volume of a proceedings series, pages the DOI record lacks).
+    for k in ("volume", "issue", "page"):
+        if ref.get(k):
+            out[k] = ref[k]
+    # APA 7: an article number takes the place of the page range.
+    number = out.get("number") or rec.get("article-number")
+    if not out.get("page") and number and out.get("type") == "article-journal":
+        out.pop("number", None)
+        out["page"] = number
+    # APA 7: a title in another language is followed by its English translation in brackets.
+    if ref.get("translated_title"):
+        out["title"] = f"{out['title']} [{ref['translated_title']}]"
+    # Non-standard hyphens (U+2010, U+2011) in names print as a plain hyphen.
+    for a in out.get("author", []):
+        for k in ("family", "given"):
+            if isinstance(a.get(k), str):
+                a[k] = a[k].replace("‐", "-").replace("‑", "-")
     if ref.get("doi", "").lower().startswith("10.48550/arxiv."):  # DataCite: arXiv preprint
         out.update({"type": "article", "publisher": "arXiv", "genre": "Preprint"})
         out.pop("container-title", None)
@@ -287,10 +305,11 @@ def main() -> int:
     csl, bad = [], 0
     for ref in refs:
         if ref.get("own"):
-            csl.append({"id": ref["key"], "type": "manuscript", "title": ref["title"],
-                        "author": [{"literal": "Anonymous"}],
-                        "issued": {"date-parts": [[ref["year"]]]},
-                        "genre": "Manuscript under review"})
+            # APA 7 masked review: "Author" in text and list, details omitted (revision 1).
+            csl.append({"id": ref["key"], "type": "document",
+                        "title": "[Details omitted for masked review]",
+                        "author": [{"literal": "Author"}],
+                        "issued": {"date-parts": [[ref["year"]]]}})
             print(f"own       {ref['key']}  {ref['year']}  (anonymised, no DOI)")
             continue
         doi = ref.get("doi") or ref.get("url") or f"openreview:{ref['openreview']}"
