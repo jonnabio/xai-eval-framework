@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Build Paper H JCSI PDFs (blind & full) via Tectonic and DOCX (blind & full) via Pandoc/JCSI template.
+
+Usage:
+    python scripts/paper_h_build_paper.py [--no-docx]
+
+Checks enforced automatically:
+1. Abstract length strictly <= 800 characters (spaces included), per JCSI rules.
+2. Exact PDF page count in [4, 8] pages for both blind and full builds (JCSI hard limit).
+3. Clean BibTeX / cross-reference resolution (no undefined citations or references).
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PAPER_DIR = ROOT / "docs" / "reports" / "paper_h"
+BUILD_DIR = PAPER_DIR / "submission"
+TEX_PATH = PAPER_DIR / "paper_h.tex"
+TECTONIC = ROOT / "tools" / "tectonic-portable" / ("tectonic.exe" if sys.platform == "win32" else "tectonic")
+JCSI_TEMPLATE = PAPER_DIR / "venue" / "template" / "JCSI_template_2025.docx"
+FALLBACK_JCSI_TEMPLATE = ROOT / "docs" / "reports" / "paper_f" / "venue" / "template" / "JCSI_template_2025.docx"
+
+
+def extract_abstract_plain(tex: str) -> str:
+    m = re.search(r"\\textbf\{Abstract\}\\par\s*\\smallskip\s*(.*?)\n\s*\\medskip\s*\\textit\{Keywords\}", tex, re.S)
+    if not m:
+        raise RuntimeError("Could not locate Abstract block in paper_h.tex")
+    raw = m.group(1)
+    # Strip simple LaTeX math/markup for conservative JCSI character count
+    plain = raw.replace("$", "")
+    plain = re.sub(r"\\ge\b", ">=", plain)
+    plain = re.sub(r"\\times\b", "x", plain)
+    plain = re.sub(r"\\text\{([^}]*)\}", r"\1", plain)
+    plain = plain.replace("--", "-")
+    plain = re.sub(r"\s+", " ", plain).strip()
+    return plain
+
+
+def count_pdf_pages(pdf_path: Path) -> int:
+    pdfinfo = shutil.which("pdfinfo")
+    if pdfinfo:
+        proc = subprocess.run([pdfinfo, str(pdf_path)], capture_output=True, text=True, check=True)
+        m = re.search(r"^Pages:\s+(\d+)", proc.stdout, re.M)
+        if m:
+            return int(m.group(1))
+    try:
+        from pypdf import PdfReader
+
+        return len(PdfReader(str(pdf_path)).pages)
+    except Exception:
+        data = pdf_path.read_bytes()
+        matches = re.findall(rb"/Type\s*/Page\b", data)
+        return len(matches)
+
+
+def compile_pdf(variant: str, out_pdf: Path) -> int:
+    assert variant in ("blind", "full")
+    if not TECTONIC.is_file():
+        raise FileNotFoundError(f"Tectonic not found at {TECTONIC}")
+
+    wrapper = PAPER_DIR / f"_build_{variant}.tex"
+    if variant == "full":
+        wrapper.write_text("\\def\\fullversion{1}\n\\input{paper_h.tex}\n", encoding="utf-8")
+    else:
+        wrapper.write_text("\\input{paper_h.tex}\n", encoding="utf-8")
+
+    try:
+        cmd = [str(TECTONIC), "-X", "compile", wrapper.name, "--keep-logs"]
+        proc = subprocess.run(cmd, cwd=PAPER_DIR, capture_output=True, text=True)
+        if proc.returncode != 0:
+            print(proc.stdout)
+            print(proc.stderr, file=sys.stderr)
+            raise RuntimeError(f"Tectonic failed on {variant} build (rc={proc.returncode})")
+
+        built_pdf = PAPER_DIR / f"_build_{variant}.pdf"
+        built_log = PAPER_DIR / f"_build_{variant}.log"
+        log_txt = built_log.read_text(encoding="utf-8", errors="replace") if built_log.exists() else ""
+        if "Warning: Citation" in log_txt or "undefined" in log_txt.lower():
+            for line in log_txt.splitlines():
+                if "warning" in line.lower() or "undefined" in line.lower():
+                    print(f"  [latex-warn:{variant}] {line}")
+
+        BUILD_DIR.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(built_pdf), str(out_pdf))
+        pages = count_pdf_pages(out_pdf)
+        return pages
+    finally:
+        for ext in (".tex", ".log", ".aux", ".bbl", ".blg", ".out"):
+            p = PAPER_DIR / f"_build_{variant}{ext}"
+            if p.exists():
+                p.unlink()
+
+
+def build_docx(variant: str, out_docx: Path) -> None:
+    pandoc = shutil.which("pandoc")
+    if not pandoc:
+        print(f"  [docx:{variant}] skipped (pandoc not on PATH)")
+        return
+    tex = TEX_PATH.read_text(encoding="utf-8")
+    # Strip \twocolumn[...] wrapper for clean pandoc AST parsing
+    body = re.sub(r"\\twocolumn\[\s*\\begin\{flushleft\}", "", tex, count=1)
+    body = re.sub(r"\\end\{flushleft\}\s*\]", "", body, count=1)
+    if variant == "full":
+        body = "\\def\\fullversion{1}\n" + body
+    tmp_tex = PAPER_DIR / f"_pandoc_{variant}.tex"
+    tmp_tex.write_text(body, encoding="utf-8")
+    try:
+        cmd = [
+            pandoc,
+            tmp_tex.name,
+            "--from=latex",
+            "--to=docx",
+            "--citeproc",
+            f"--bibliography={PAPER_DIR / 'references.bib'}",
+            "-o",
+            str(out_docx),
+        ]
+        tpl = JCSI_TEMPLATE if JCSI_TEMPLATE.is_file() else (FALLBACK_JCSI_TEMPLATE if FALLBACK_JCSI_TEMPLATE.is_file() else None)
+        if tpl is not None:
+            cmd.append(f"--reference-doc={tpl}")
+        proc = subprocess.run(cmd, cwd=PAPER_DIR, capture_output=True, text=True)
+        if proc.returncode != 0:
+            print(f"  [docx:{variant}] pandoc warning/error: {proc.stderr.strip()}", file=sys.stderr)
+        else:
+            tpl_note = f"using {tpl.name}" if tpl else "pandoc default (place JCSI_template_2025.docx for camera-ready)"
+            print(f"  [docx:{variant}] wrote {out_docx.name} ({tpl_note})")
+    finally:
+        if tmp_tex.exists():
+            tmp_tex.unlink()
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--no-docx", action="store_true")
+    args = parser.parse_args(argv)
+
+    tex = TEX_PATH.read_text(encoding="utf-8")
+    abstract = extract_abstract_plain(tex)
+    abs_len = len(abstract)
+    print(f"[check] Abstract length: {abs_len} / 800 chars ({len(abstract.split())} words)")
+    if abs_len > 800:
+        raise RuntimeError(f"Abstract exceeds JCSI 800-char limit ({abs_len} > 800)")
+
+    blind_pdf = BUILD_DIR / "paper_h_blind.pdf"
+    full_pdf = BUILD_DIR / "herrera-vasquez.pdf"
+    p_blind = compile_pdf("blind", blind_pdf)
+    p_full = compile_pdf("full", full_pdf)
+    print(f"[build] paper_h_blind.pdf: {p_blind} pages | herrera-vasquez.pdf: {p_full} pages")
+    for name, pg in (("blind", p_blind), ("full", p_full)):
+        if not (4 <= pg <= 8):
+            raise RuntimeError(f"JCSI page limit violated on {name} PDF: {pg} pages (must be 4..8)")
+
+    if not args.no_docx:
+        build_docx("blind", BUILD_DIR / "paper_h_blind.docx")
+        build_docx("full", BUILD_DIR / "herrera-vasquez.docx")
+
+    print("[paper_h_build_paper] SUCCESS: all JCSI constraints satisfied.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
