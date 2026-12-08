@@ -97,19 +97,49 @@ def compile_pdf(variant: str, out_pdf: Path) -> int:
                 p.unlink()
 
 
+def _resolve_iffull(tex: str, is_full: bool) -> str:
+    """Resolve `\\iffull ... \\else ... \\fi` and `\\iffull ... \\fi` blocks cleanly for Pandoc."""
+    def _repl(m: re.Match[str]) -> str:
+        true_part, false_part = m.group(1), m.group(2)
+        if is_full:
+            return true_part
+        return false_part if false_part is not None else ""
+
+    pattern = re.compile(r"\\iffull\b(.*?)(?:\\else\b(.*?))?\\fi\b", re.S)
+    return pattern.sub(_repl, tex)
+
+
 def build_docx(variant: str, out_docx: Path) -> None:
     pandoc = shutil.which("pandoc")
     if not pandoc:
         print(f"  [docx:{variant}] skipped (pandoc not on PATH)")
         return
     tex = TEX_PATH.read_text(encoding="utf-8")
-    # Strip \twocolumn[...] wrapper for clean pandoc AST parsing
-    body = re.sub(r"\\twocolumn\[\s*\\begin\{flushleft\}", "", tex, count=1)
+    is_full = variant == "full"
+
+    # Extract body between \begin{document} and \end{document}, resolve conditionals & macros,
+    # strip \twocolumn[...] wrapper, and switch figure paths from .pdf to 300-DPI .png for Word.
+    m_doc = re.search(r"\\begin\{document\}(.*)\\end\{document\}", tex, re.S)
+    if not m_doc:
+        raise RuntimeError("Could not find document body in paper_h.tex")
+    body = m_doc.group(1)
+    body = _resolve_iffull(body, is_full=is_full)
+    body = body.replace("\\paperhrepo{}", "\\url{https://github.com/jonnabio/xai-eval-framework}")
+    body = body.replace("\\paperhrepo", "\\url{https://github.com/jonnabio/xai-eval-framework}")
+    body = re.sub(r"\\twocolumn\[\s*\\begin\{flushleft\}", "", body, count=1)
     body = re.sub(r"\\end\{flushleft\}\s*\]", "", body, count=1)
-    if variant == "full":
-        body = "\\def\\fullversion{1}\n" + body
+    body = re.sub(r"\\includegraphics(\[[^\]]*\])?\{figures/([^}]+)\.pdf\}", r"\\includegraphics\1{figures/\2.png}", body)
+    body = re.sub(r"\{\\renewcommand\{\\href\}\[2\]\{\\url\{#1\}\}\s*\\bibliographystyle\{[^}]+\}\s*\\bibliography\{references\}\}", "", body, flags=re.S)
+
+    clean_tex = (
+        "\\documentclass[10pt,a4paper]{article}\n"
+        "\\usepackage{amsmath,amssymb,graphicx,booktabs,hyperref}\n"
+        "\\begin{document}\n"
+        + body
+        + "\n\\end{document}\n"
+    )
     tmp_tex = PAPER_DIR / f"_pandoc_{variant}.tex"
-    tmp_tex.write_text(body, encoding="utf-8")
+    tmp_tex.write_text(clean_tex, encoding="utf-8")
     try:
         cmd = [
             pandoc,
@@ -126,10 +156,13 @@ def build_docx(variant: str, out_docx: Path) -> None:
             cmd.append(f"--reference-doc={tpl}")
         proc = subprocess.run(cmd, cwd=PAPER_DIR, capture_output=True, text=True)
         if proc.returncode != 0:
-            print(f"  [docx:{variant}] pandoc warning/error: {proc.stderr.strip()}", file=sys.stderr)
-        else:
-            tpl_note = f"using {tpl.name}" if tpl else "pandoc default (place JCSI_template_2025.docx for camera-ready)"
-            print(f"  [docx:{variant}] wrote {out_docx.name} ({tpl_note})")
+            raise RuntimeError(f"pandoc failed on {variant}: {proc.stderr.strip()}")
+        # Sanity check: ensure non-empty DOCX (> 50 KB with figures embedded)
+        size_kb = out_docx.stat().st_size / 1024.0
+        if size_kb < 50.0:
+            raise RuntimeError(f"Generated {out_docx.name} is unexpectedly small ({size_kb:.1f} KB)")
+        tpl_note = f"using {tpl.name}" if tpl else "pandoc default (place JCSI_template_2025.docx for camera-ready)"
+        print(f"  [docx:{variant}] wrote {out_docx.name} ({size_kb:.1f} KB, {tpl_note})")
     finally:
         if tmp_tex.exists():
             tmp_tex.unlink()
