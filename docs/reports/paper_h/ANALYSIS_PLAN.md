@@ -107,3 +107,28 @@ All confirmatory results will be committed under `outputs/analysis/paper_h/` and
 1. **Estimator novelty:** Variance-reduced Shapley estimators (paired/antithetic sampling, leverage/stratified sampling) exist in the literature. Mitigation: the **confirmatory budget curves and practical elbows** are the primary contribution; Sakana’s exploratory estimator is positioned transparently as an empirical stress-test against default `shap.KernelExplainer`.
 2. **LIME lacks an exact ground truth:** Mitigation: evaluate LIME convergence against its own high-budget (`50,000`-sample) reference and report repeat stability separately from SHAP exact error.
 3. **Compute & API cost:** Mitigation: start with a 1-cycle investigation-only pilot under `agsci run` with `execution.phases=investigation` (avoiding upstream’s default `paper` phase).
+
+---
+
+## 6. Deviations and post hoc additions after the confirmatory run (logged 2026-12-08)
+
+Logged after the ACE review of 2026-12-08. The prespecified hypotheses H1–H5 above are **unchanged**;
+the manuscript now prints them as written here, with plain verdicts.
+
+1. **H2 inference unit (deviation).** Fisher's exact test on 512,000 instance rows treats nested,
+   correlated observations as independent. It is kept as descriptive. The inferential test is now
+   dataset-level: per dataset with both regimes (13), blowup rate below p minus rate at or above p,
+   exact two-sided Wilcoxon signed-rank test, plus a 2,000-resample dataset-bootstrap interval of the
+   pooled difference (`scripts/paper_h_hypotheses.py`, `compute_h2_blowups`, `cluster_*` keys).
+2. **H4 feature-type split (post hoc).** The split between pure-numeric and mixed/categorical
+   datasets was found after the run and is reported as post hoc, with width checks: Spearman
+   correlation of stability with p within each group, and the comparison restricted to the width
+   range both groups cover (`compute_h4_posthoc`, `h4_posthoc_width_checks`).
+3. **LIME configuration disclosed.** One-hot columns were passed to `LimeTabularExplainer` as numeric
+   (no `categorical_features`). This was the configuration from the start (v1); it is now stated in
+   the manuscript as the likely mechanism of the post hoc split. A run declaring them categorical
+   would test it; not run.
+4. **Error comparison across references removed.** LIME nMAE (against its 50k anchor) and KernelSHAP
+   nMAE (against exact TreeSHAP) have different references; their difference is no longer reported or
+   tested, and Fig. 4(b) now shows stability against encoded width.
+5. **Continuous LIME elbows** at the 40,000 bound of the search are reported as not identified.

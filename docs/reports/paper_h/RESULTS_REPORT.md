@@ -2,7 +2,8 @@
 
 **Working title:** *How Many Samples Are Enough? Compute Budget Against Explanation Quality in Post-Hoc Tabular Explainability*  
 **Venue:** *Journal of Computer Sciences Institute* (JCSI, ISSN 2544-0764; see [VENUE_JCSI.md](VENUE_JCSI.md))  
-**Preregistered plan:** [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) v1.2 (committed at `acf5a27bc` prior to shard 1)  
+**Prespecified plan:** [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) v1.2 (committed at `acf5a27bc` prior to shard 1; an internal prespecification, not an external registry)  
+**Revised:** 2026-12-08 after the ACE review: verdicts against the hypotheses as prespecified; H2 tested with the dataset as unit; the feature-type split labelled post hoc; no LIME-against-KernelSHAP error comparison (the two errors have different references).  
 **Confirmatory run:** `160 / 160` shards completed, `0` failed, `640,000` raw explanations (`16` OpenML datasets × `2` tree ensembles × `5` seeds × `100` stratified held-out test instances), `173.42` core-hours (`$0` API cost).  
 **Provenance artifacts:**
 - Raw compressed shards: `experiments/exp_h/full/**/*.jsonl.gz` + `*.done` (`320` files, `20.14 MB`, stamped with commit `acf5a27bc`)
@@ -11,15 +12,16 @@
 
 ---
 
-## 1. Executive Summary of Preregistered Hypotheses (H1–H5)
+## 1. Verdicts against the prespecified hypotheses (H1–H5)
 
-| Hypothesis | Verdict | Key Confirmatory Evidence (`640,000` explanations, 16 datasets, 5 seeds) |
+| Hypothesis (as prespecified in ANALYSIS_PLAN v1.2) | Verdict | Evidence |
 |---|---|---|
-| **H1 (Saturation & Elbows)** | **Supported (with metric nuance)** | Power-law fits $q(B) = a - b B^{-c}$ achieve $R^2 = 0.991\text{--}0.998$ (KernelSHAP) and $R^2 = 0.972\text{--}0.9997$ (LIME). KernelSHAP hits its Spearman & `1/(1+nMAE)` 95%-ceiling elbow at **$B = 512$** (95% CI `[512, 512]` for Spearman; continuous `398–749`). Top-5 Jaccard (`0.849`) and Repeat Stability (`0.873`) reach higher *absolute* quality by $B = 512$, while their *relative* 95%-of-asymptote elbow lands one step later at **$B = 1024$** (`[1024, 1024]`) because their ceilings approach `0.95–1.00` rather than `~0.83`. LIME saturates far later (`5,000–10,000` grid elbow; continuous elbow hits the `40,000` upper cap). |
-| **H2 (`nsamples < p` Blowups)** | **Strongly Confirmed** | **`514 / 515` (`99.81%`)** catastrophic WLS blowups (`nMAE > 10`) occurred strictly when `nsamples < p` (`0.494%` of `104,000` obs, 95% Wilson CI `[0.453%, 0.539%]`), vs. **`1 / 408,000`** (`0.000245%`) when `nsamples >= p` — **Fisher's exact OR = `2,026.5`, $p < 10^{-300}$**. Zero blowups (`0 / 348,000`) once `nsamples / p >= 2.0` (and `0 / 320,000` for `nsamples >= 128`). Crossing `nsamples >= p` cuts median `nMAE` **3.8×** (`1.059 → 0.282`) and lifts mean Spearman from `0.270 → 0.765`. |
-| **H3 (`nsamples` vs. $K$ Pareto)** | **Strongly Confirmed** | $K = 10$ hits an unfixable bias ceiling (`Spearman_ref = 0.716`, `nMAE_ref = 0.496` even at `2,048` samples, `0.158 s`), strictly dominated by $K = 50$ at just `256` samples (`Spearman_ref = 0.732`, `nMAE_ref = 0.382`, `0.088 s`). Meanwhile $K = 500$ consumes **`69.2%`** of all sweep compute (`173.4 core-h`), whereas **$K = 50\text{--}100$ at $B = 512$** captures **97.2%–98.3%** of $K = 500$ rank fidelity (`0.755–0.764` vs. `0.777`) at **4.5×–7.8× lower wall time** (`0.149–0.259 s` vs. `1.167 s`). |
-| **H4 (SHAP vs. LIME Divergence)** | **Confirmed & Refined (Feature-Type Split)** | LIME's high-dimensional breakdown is governed by **one-hot categorical/mixed encoding**, not feature count alone. Across all 16 datasets, LIME `5k` repeat stability separates **pure-numeric** (`n = 9`, mean **`0.950`**, median `0.958`) from **mixed/categorical** (`n = 7`, mean **`0.650`**, median `0.680`) with **zero overlap** (exact Mann-Whitney $U = 63.0$, $p = 0.000175$; 10k permutation $p = 0.0002$), collapsing on `adult` (`0.412`, `nMAE 0.701`) and `amazon_employee` (`0.489`, `nMAE 0.843`). KernelSHAP `512` shows no feature-type penalty (`0.887` vs. `0.855`, $p = 0.351$). On pure-numeric tables up to `p = 72`, LIME `5k` achieves lower `nMAE` than KernelSHAP `512` on 7 of 9 datasets (error-gap MWU $p = 0.0115$, perm $p = 0.0021$). |
-| **H5 (Estimand Alignment)** | **100% Verified** | Across all `28,000` exhaustive `phoneme` (`p = 5`, `budget >= 32`) observations (`rf` + `xgb`, 5 seeds, `K ∈ {10, 50, 100, 500}`): `min Spearman = 1.000000`, `min Top-5 Jaccard = 1.000000`, `max nMAE = 8.3e-5`, and `max efficiency error = 0.000000`. |
+| **H1** Power-law saturation; elbows *earlier* for top-k overlap and repeat stability than for Spearman and nMAE | **Saturation supported; ordering not supported (reversed)** | Fits $R^2 = 0.9907$–$0.9984$ (KernelSHAP), $0.9720$–$0.9997$ (LIME). KernelSHAP Spearman grid elbow 512 in all 16 model × background × reference combinations (interval [512, 512] in 12); inverse-nMAE elbow 512; Top-5 and repeat stability elbow at 1024. LIME grid elbows 5,000–10,000; continuous LIME elbows at the 40,000 search bound are **not identified**. Narrow grid intervals reflect the doubling grid. |
+| **H2** Blowups and collapse below `nsamples < p`, vanishing above a small multiple of p | **Supported (dataset-level test)** | 514 of 515 blowups below p. All 13 datasets with both regimes have a higher rate below p (exact two-sided Wilcoxon signed-rank P = 0.000244; pooled difference 0.4942 pp, 95% dataset-bootstrap CI [0.3865, 0.6028]). Zero blowups at `nsamples/p >= 2` (0 / 348,000). Row-level Fisher OR = 2,026.5 kept as **descriptive only** (rows are not independent). The threshold lies between p and 2p: consistent with, but not a test of, the $O(p\log p)$ leverage-sampling bound. |
+| **H3** K = 10 bias ceiling; K = 500 dominates runtime; intermediate settings Pareto-superior | **Supported** | K = 10 at B = 2,048: ρ_ref 0.716; K = 50 at B = 256: 0.732 in 0.088 s. K = 500 takes 69.2% of compute. K = 50–100, B = 512 keep 97.2–98.3% of K = 500 fidelity in 4.5–7.8× less time. |
+| **H4** As p grows LIME degrades faster than KernelSHAP; LIME 5k/10k less stable than KernelSHAP 512–2048 | **Not supported** | Stability falls with p for both methods at similar rates (Spearman ρ between p and stability: LIME −0.92, KernelSHAP −0.94 on numeric tables; −0.86 for both on mixed). On numeric tables LIME 5k is *more* stable than KernelSHAP 512 (0.950 vs 0.887). |
+| **H4 post hoc** Feature-type split (not prespecified) | **Post hoc finding** | LIME 5k stability 0.874–0.988 on all 9 numeric tables, 0.412–0.798 on all 7 mixed tables (MWU U = 63.0, P = 0.000175; permutation P = 0.0002). Width-matched (p = 14–72): 0.874–0.974 (7 numeric) vs 0.656–0.798 (5 mixed), U = 35.0, P = 0.002525. KernelSHAP: no split (P = 0.351). One-hot columns were passed to LIME as numeric (no `categorical_features`), the likely mechanism; untested. |
+| **H5** Explicit masker and exact additive outputs remove the mismatches, below 1e-6 on exhaustive low-p tasks | **Partly supported** | Reference alignment met it (3.10e-9 masker; 5.19e-8 XGBoost). End-to-end KernelSHAP on exhaustive `phoneme` (28,000 obs): min Spearman 1.000000, min Top-5 1.000000, max nMAE **8.3e-5** (above 1e-6). |
 
 ---
 
@@ -90,14 +92,16 @@ From `outputs/analysis/paper_h/full/h4_feature_type_split.csv` and `hypothesis_s
 | LIME `10k` Repeat Stability | **0.968** (0.972) | **0.691** (0.717) | 63.0 (**0.000175**) | **0.0002** |
 | KernelSHAP `512` Repeat Stability | 0.887 (0.906) | 0.855 (0.866) | 41.0 (0.3510) | 0.4803 |
 | Stability Gap (`KS_512 − LIME_5k`) | **−0.063** (−0.053) | **+0.205** (+0.184) | 0.0 (**0.000175**) | **0.0002** |
-| LIME `5k` Median `nMAE` | 0.142 (0.126) | 0.375 (0.296) | 17.0 (0.1416) | 0.0344 |
-| Error Gap (`LIME_5k − KS_512`) | **−0.143** (−0.146) | **+0.139** (+0.038) | 8.0 (**0.0115**) | **0.0021** |
+
+**Removed 2026-12-08:** the rows comparing LIME error with KernelSHAP error. LIME nMAE is measured against its own 50k anchor and KernelSHAP nMAE against exact TreeSHAP, so their difference has no common reference. The per-dataset values stay in `h4_feature_type_split.csv`.
+
+**Post hoc width checks** (`hypothesis_summary.json`, `h4_posthoc_width_checks`): see the H4 post hoc row of Section 1.
 
 ---
 
-## 3. Practitioner Budget Rules Derived from Paper H
+## 3. Practitioner budget rules (consistent with the manuscript, 2026-12-08)
 
-1. **Never run KernelSHAP below `nsamples = 2p`** (minimum safe floor `max(2p, 256)`): eliminates 100% of catastrophic WLS blowups (`0 / 348,000` observations) and recovers the steep low-budget fidelity cliff.
-2. **Default KernelSHAP sweet spot: `K = 50–100`, `nsamples = 512`** (or `1024` when strict Top-5/stability ≥ 0.90 is critical): avoids the `K = 10` bias ceiling while running **4.5×–7.8× faster** than `K = 500`.
-3. **Choose explainer budgets by feature encoding, not feature count alone:** LIME's default `num_samples = 5,000` is fast and highly stable (`0.87–0.99`) on pure-numeric tables up to `p = 72`, but becomes severely unstable (`0.41–0.74`) on one-hot mixed/categorical tables where KernelSHAP (`K = 100, nsamples = 512`) should be preferred.
-4. **Verify exact low-$p$ estimand alignment before benchmarking:** Always pass `shap.maskers.Independent(B, max_samples=len(B))` to `TreeExplainer` and match each tree family's exact additive output space (probability for RF, raw log-odds margin for XGBoost).
+1. **KernelSHAP floor: `nsamples >= 2p`.** No blowup in 348,000 observations at `nsamples/p >= 2`.
+2. **KernelSHAP default: `nsamples = max(2p, 512)` with a stratified background of K = 50–100** (1,024 when repeat stability above 0.90 is required); 97.2–98.3% of K = 500 rank fidelity in 4.5–7.8× less time.
+3. **LIME on one-hot data:** with one-hot columns passed as numeric, default LIME (5,000) is stable on pure-numeric tables up to p = 72 (0.87–0.99) but not on mixed tables (0.41–0.80); there KernelSHAP (K = 100, B = 512) was more stable on all 7. Declaring the columns categorical was not tested.
+4. **Exactness check before benchmarking:** pass `shap.maskers.Independent(Z, max_samples=len(Z))` and use exact additive outputs (probability for RF, log-odds margin for XGBoost); verify on an exhaustive low-p task (reached 8.3e-5 here).

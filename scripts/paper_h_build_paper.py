@@ -8,11 +8,16 @@ Checks enforced automatically:
 1. Abstract length strictly <= 800 characters (spaces included), per JCSI rules.
 2. Exact PDF page count in [4, 8] pages for both blind and full builds (JCSI hard limit).
 3. Clean BibTeX / cross-reference resolution (no undefined citations or references).
+4. Number check of every Word file (RCA-002 guard, as in the Paper E builder, RCA-007): signs and
+   bare numbers are passed to pandoc as text, never as one-character Word equations, and every
+   decimal literal and every negative number of the LaTeX body must reach the Word text intact.
 """
 from __future__ import annotations
 
 import argparse
 import re
+import zipfile
+from collections import Counter
 import shutil
 import subprocess
 import sys
@@ -25,6 +30,65 @@ TEX_PATH = PAPER_DIR / "paper_h.tex"
 TECTONIC = ROOT / "tools" / "tectonic-portable" / ("tectonic.exe" if sys.platform == "win32" else "tectonic")
 JCSI_TEMPLATE = PAPER_DIR / "venue" / "template" / "JCSI_template_2025.docx"
 FALLBACK_JCSI_TEMPLATE = ROOT / "docs" / "reports" / "paper_f" / "venue" / "template" / "JCSI_template_2025.docx"
+
+
+MINUS = "\u2212"
+_NUM = r"\d+(?:\{,\}\d{3})*(?:\.\d+)?"
+
+
+def plain_signs(tex: str) -> str:
+    """Signs and bare numbers as text, never as a Word equation (RCA-007, Paper E AAIR R2-1).
+
+    pandoc turns `$-0.063$` into an OMML equation; viewers that skip equations then lose the
+    sign. Every sign becomes U+2212 in an ordinary run and every bare number plain text."""
+    tex = tex.replace("$-$", MINUS).replace("$+$", "+")
+    tex = re.sub(r"\$-(" + _NUM + r")\$", lambda m: MINUS + m.group(1).replace("{,}", ","), tex)
+    tex = re.sub(r"\$\+(" + _NUM + r")\$", lambda m: "+" + m.group(1).replace("{,}", ","), tex)
+    return re.sub(r"\$(" + _NUM + r")\$", lambda m: m.group(1).replace("{,}", ","), tex)
+
+
+def strip_comments(tex: str) -> str:
+    return re.sub(r"(?<!\\)%.*", "", tex)
+
+
+def docx_text(docx: Path) -> tuple[str, str]:
+    with zipfile.ZipFile(docx) as z:
+        doc = z.read("word/document.xml").decode("utf-8")
+    text = " ".join(re.findall(r"<(?:w|m):t(?: [^>]*)?>([^<]*)</(?:w|m):t>", doc))
+    for a, b in (("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", '"'), ("&apos;", "'")):
+        text = text.replace(a, b)
+    return text, doc
+
+
+def verify_numbers(docx: Path, body_tex: str) -> int:
+    """Every decimal literal and every negative number of the body reaches the Word text.
+
+    Fails the build on any difference (RCA-002 guard: the same check for every LaTeX-to-Word
+    builder). Returns the number of decimal literals checked."""
+    src = plain_signs(strip_comments(body_tex)).replace("{,}", ",")
+    src = src[src.index("\\section{Introduction}"):]
+    src = re.sub(r"\\setlength\{[^}]*\}\{[^}]*\}", " ", src)  # layout, not content
+    src = re.sub(r"\\(?:cite|ref|eqref|label|includegraphics)(?:\[[^\]]*\])?\{[^}]*\}", " ", src)
+    text, doc = docx_text(docx)
+    problems = []
+    for m in re.finditer(r"<m:oMath>.*?</m:oMath>", doc, flags=re.S):
+        inner = "".join(re.findall(r"<m:t(?: [^>]*)?>([^<]*)</m:t>", m.group(0)))
+        if "<m:sSup>" in m.group(0) or "<m:sSub>" in m.group(0):
+            continue  # a power or index such as 10^-6 is real mathematics
+        if inner.strip() and re.fullmatch(r"[\s\-\u2212+0-9.,]*", inner):
+            problems.append(f"a sign or number is a Word equation: {inner!r}")
+    want = Counter(re.findall(r"\d+\.\d+", src))
+    got = Counter(re.findall(r"\d+\.\d+", text))
+    for lit, n in sorted(want.items()):
+        if got[lit] < n:
+            problems.append(f"{lit}: {n} in the source, {got[lit]} in the Word text")
+    neg_want = len(re.findall(MINUS + r"\d", src))
+    neg_got = len(re.findall(MINUS + r"\d", text))
+    if neg_got < neg_want:
+        problems.append(f"{neg_want} negative numbers in the source, {neg_got} in the Word text")
+    if problems:
+        raise RuntimeError(f"number check failed for {docx.name}:\n  " + "\n  ".join(problems[:40]))
+    return sum(want.values())
 
 
 def extract_abstract_plain(tex: str) -> str:
@@ -124,6 +188,7 @@ def build_docx(variant: str, out_docx: Path) -> None:
         raise RuntimeError("Could not find document body in paper_h.tex")
     body = m_doc.group(1)
     body = _resolve_iffull(body, is_full=is_full)
+    body = plain_signs(strip_comments(body))
     body = body.replace("\\paperhrepo{}", "\\url{https://github.com/jonnabio/xai-eval-framework}")
     body = body.replace("\\paperhrepo", "\\url{https://github.com/jonnabio/xai-eval-framework}")
     body = re.sub(r"\\twocolumn\[\s*\\begin\{flushleft\}", "", body, count=1)
@@ -161,6 +226,8 @@ def build_docx(variant: str, out_docx: Path) -> None:
         size_kb = out_docx.stat().st_size / 1024.0
         if size_kb < 50.0:
             raise RuntimeError(f"Generated {out_docx.name} is unexpectedly small ({size_kb:.1f} KB)")
+        checked = verify_numbers(out_docx, _resolve_iffull(m_doc.group(1), is_full=is_full))
+        print(f"  [docx:{variant}] number check: {checked} decimal literals reached the Word text")
         tpl_note = f"using {tpl.name}" if tpl else "pandoc default (place JCSI_template_2025.docx for camera-ready)"
         print(f"  [docx:{variant}] wrote {out_docx.name} ({size_kb:.1f} KB, {tpl_note})")
     finally:

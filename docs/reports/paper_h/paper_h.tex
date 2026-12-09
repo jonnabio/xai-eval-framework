@@ -5,6 +5,11 @@
 %%
 %% Default build omits author identity (double-blind review).
 %% Full build defines \fullversion before \input{paper_h.tex}.
+%%
+%% Revised 2026-12-08 after the ACE review: hypotheses printed as prespecified in
+%% ANALYSIS_PLAN.md v1.2 (commit acf5a27bc) with plain verdicts; the feature-type split is
+%% labelled post hoc; no error comparison across the two references; H2 tested with the
+%% dataset as unit; notation: Z = background matrix, B = budget, p = encoded width, P = P-value.
 \documentclass[10pt,a4paper,twocolumn]{article}
 \usepackage[top=25mm,bottom=25mm,left=20mm,right=20mm,columnsep=10mm]{geometry}
 \usepackage{fontspec}
@@ -48,7 +53,7 @@ Canc\'un, Quintana Roo, Mexico\par}
 \medskip
 \textbf{Abstract}\par
 \smallskip
-Practitioners select KernelSHAP coalition budgets, background sizes, and LIME perturbation counts by library default without empirical evidence on where fidelity saturates. Across 16 tabular datasets, two tree ensembles, and five seeds (640,000 explanations), we benchmark KernelSHAP against exact interventional TreeSHAP and LIME against a 50,000-sample anchor. KernelSHAP follows concave power-law saturation ($R^2 \ge 0.991$) with practical elbows at 512--1,024 samples and $K = 50\text{--}100$ (4.5$\times$--7.8$\times$ faster than $K=500$), whereas 514 of 515 solver blowups occur strictly below the feature count ($p < 10^{-300}$). LIME stability separates pure-numeric (0.950) from mixed/categorical data (0.650; $p = 0.0002$).
+KernelSHAP coalition budgets, background sizes and LIME perturbation counts are usually left at library defaults. Across 16 tabular datasets, two tree ensembles and five seeds (640,000 explanations), KernelSHAP was scored against exact TreeSHAP and LIME against a 50,000-sample LIME anchor. Quality saturated as a power law ($R^2 \ge 0.972$); KernelSHAP rank fidelity saturated at 512 coalitions, and 50--100 background rows kept 97--98\% of the fidelity of 500 rows in 4.5--7.8 times less time. Solver blowups occurred almost only below the feature count (514 of 515), in every dataset with both regimes. Contrary to the prespecified hypothesis, LIME stability did not fall faster with width than that of KernelSHAP; it was lower on one-hot mixed tables (0.650 against 0.950).
 
 \medskip
 \textit{Keywords}: explainable artificial intelligence; KernelSHAP; LIME; sample budget; tabular data
@@ -69,30 +74,30 @@ jonnabio@gmail.com (J. Herrera-V\'asquez). ORCID:
 
 \subsection{Background and related work}
 
-High-stakes tabular decisions in credit scoring, clinical triage, and software defect prediction increasingly rely on gradient-boosted trees and random forests whose internal logic cannot be inspected directly~\cite{longo2024manifesto,obrienquinn2024tabular}. Although inherently interpretable models remain preferable whenever predictive accuracy permits~\cite{rudin2019stop}, operational deployments frequently require post-hoc local feature attributions to audit opaque ensembles~\cite{velmurugan2025guidelines}. Two model-agnostic methods dominate tabular practice: LIME~\cite{ribeiro2016why}, which fits a weighted linear surrogate to random local perturbations, and KernelSHAP~\cite{lundberg2017unified}, which estimates interventional Shapley values via weighted least-squares (WLS) regression over sampled feature coalitions~\cite{salih2024perspective,kuszewska2026comparative}.
+High-stakes tabular decisions in credit scoring, clinical triage and software defect prediction increasingly rely on gradient-boosted trees and random forests whose internal logic cannot be inspected directly~\cite{longo2024manifesto,obrienquinn2024tabular}. Deployments of such models frequently require post-hoc local feature attributions~\cite{velmurugan2025guidelines}. Two model-agnostic methods dominate tabular practice: LIME~\cite{ribeiro2016why}, which fits a weighted linear surrogate to random local perturbations, and KernelSHAP~\cite{lundberg2017unified}, which estimates Shapley values by weighted least-squares (WLS) regression over sampled feature coalitions~\cite{salih2024perspective,kuszewska2026comparative}.
 
-Both methods trade explanation accuracy and run-to-run stability against computational budget, yet practitioners overwhelmingly accept library defaults---such as LIME's \texttt{num\_samples=5000}, KernelSHAP's \texttt{nsamples="auto"}, or ad hoc background sets of $K \in \{10, 100\}$ rows---without empirical evidence on where additional compute stops improving explanation quality~\cite{gao2026uncertainty}. Recent theoretical and algorithmic advances show that default budgets are poorly calibrated. For KernelSHAP, Covert and Lee~\cite{covert2021kernelshap} demonstrated that standard coalition sampling lacks native convergence guarantees and exhibits high variance at low budgets, motivating paired sampling and standard-error stopping. Subsequent studies analyzed permutation sampling~\cite{mitchell2022permutations}, weighted least-squares extensions for Shapley interactions~\cite{fumagalli2024kernelshapiq}, and leverage-score sampling~\cite{musco2025leverage}, which established tight non-asymptotic $O(p \log p)$ sample-complexity bounds for $p$-feature regression estimators. Along the second compute axis, Janzing et al.~\cite{janzing2020causal} formalized interventional SHAP relative to an explicit background distribution $B$, while Yuan et al.~\cite{yuan2022background} documented severe one-shot ranking volatility under small background sizes in deep models. For LIME, S-LIME~\cite{zhou2021slime} showed that 5,000 perturbations do not guarantee stable rankings and proposed a hypothesis-testing stopping rule, while OptiLIME~\cite{visani2022optilime} formalized stability--adherence trade-offs via statistical stability indices. Moreover, perturbation-based explainers remain vulnerable to out-of-distribution scaffolding~\cite{slack2020fooling}, underscoring the need for disciplined, reproducible evaluation protocols~\cite{herrera2026framework}.
+Both methods trade accuracy and run-to-run stability against computational budget, yet library defaults---LIME's \texttt{num\_samples=5000}, KernelSHAP's \texttt{nsamples="auto"}, or background sets of 10 to 100 rows---are commonly accepted without evidence on where additional compute stops improving explanation quality~\cite{gao2026uncertainty,ababneh2026faithfulness}. For KernelSHAP, Covert and Lee~\cite{covert2021kernelshap} showed that standard coalition sampling has high variance at low budgets and proposed paired sampling with standard-error stopping. A comparative study of Shapley estimators for tabular models~\cite{olsen2024comparative}, corrected coalition weights that reduce the number of coalitions needed by 5\%--50\%~\cite{olsen2025weighting}, WLS extensions for Shapley interactions~\cite{fumagalli2024kernelshapiq} and leverage-score sampling with non-asymptotic $O(p \log p)$ guarantees for $p$ features~\cite{musco2025leverage} followed. Along the second compute axis, the background data set defines the interventional estimand~\cite{lundberg2020treeshap}, and recent tools audit attribution drift induced by the choice of background~\cite{saurabh2026bafedshap}. For LIME, instability under random perturbation is a recognised open problem~\cite{knab2025lime}, and alternative sampling schemes have been proposed to raise its fidelity on tabular data~\cite{saadatfar2024uslime}. Reproducible evaluation protocols are needed to compare such methods~\cite{herrera2026framework}.
 
-Despite these advances, prior studies either prove single-method theoretical bounds or inspect background sensitivity in isolation. What remains missing for tabular machine learning is a unified, estimand-aligned, multi-dataset empirical benchmark that jointly maps (i) KernelSHAP's two-dimensional $(\mathrm{nsamples} \times K)$ accuracy--runtime frontier against exact ground truth, (ii) LIME's high-dimensional convergence against a high-budget anchor, and (iii) exact numerical failure regimes across diverse feature encodings.
+These studies either analyse one estimator or vary one budget axis at a time. Missing for tabular models is a multi-dataset benchmark that jointly maps (i) the two-dimensional KernelSHAP $(\mathrm{nsamples} \times K)$ accuracy--runtime frontier against exact ground truth, (ii) LIME convergence against a high-budget anchor, and (iii) numerical failure regimes across feature encodings.
 
 \subsection{Research objective and hypotheses}
 
-This study asks a concrete operational question: \textit{how does the fidelity, stability, and computational cost of KernelSHAP and LIME change across sample and background budgets on tabular data, and where does adding compute stop improving explanation quality?} Before executing any confirmatory run, we preregistered one unifying thesis---that explanation quality obeys concave diminishing returns governed jointly by feature dimensionality, background size, and feature encoding---decomposed into five falsifiable hypotheses:
+The study asks: \textit{how do the fidelity, stability and cost of KernelSHAP and LIME change with sample and background budgets on tabular data, and where does added compute stop improving explanation quality?} Five hypotheses were fixed in the analysis plan (version 1.2, commit \texttt{acf5a27bc}) before any confirmatory run; they are stated here as prespecified:
 \begin{itemize}
   \setlength{\itemsep}{1pt}
   \setlength{\parskip}{0pt}
-  \item \textbf{H1 (Saturation and metric elbows):} Quality versus budget follows a concave power law $q(B) = a - b B^{-c}$ ($b, c > 0$), with practical elbows well below maximum defaults and distinct saturation speeds across top-$k$ overlap, repeat stability, rank correlation, and magnitude error.
-  \item \textbf{H2 (Under-determined solver cliff):} When KernelSHAP operates below the encoded feature count ($\mathrm{nsamples} < p$), WLS regression suffers steep fidelity collapse and catastrophic numerical blowups ($\mathrm{nMAE} > 10$) that disappear once $\mathrm{nsamples}$ exceeds a small multiple of $p$.
-  \item \textbf{H3 (Two-axis compute asymmetry):} Small backgrounds ($K=10$) impose an irreducible bias ceiling against a large-background anchor ($K=500$) that larger $\mathrm{nsamples}$ cannot fix, whereas large backgrounds ($K=500$) dominate runtime with diminishing accuracy returns, making intermediate $(K \in \{50, 100\}, B \in \{256, 512\})$ Pareto-superior.
-  \item \textbf{H4 (Dimensionality and encoding divergence):} As encoded dimensionality $p$ increases, LIME's perturbation sample complexity degrades more severely than KernelSHAP's, especially when sparse one-hot categorical encodings are present.
-  \item \textbf{H5 (Silent library estimand pitfalls):} Naive \texttt{shap} API usage introduces silent estimand mismatches (background subsampling at $K > 100$ and linearized probability links for boosted trees) that must be eliminated and verified to machine precision on low-$p$ tasks before interpreting convergence floors.
+  \item \textbf{H1 (saturation elbows):} quality as a function of budget $B$ follows a concave power law $q(B) = a - b B^{-c}$ ($b, c > 0$), and elbows ($\ge 95\%$ of the asymptote) occur earlier for top-$k$ overlap and repeat stability than for Spearman rank correlation and magnitude error.
+  \item \textbf{H2 (under-determined regime):} when $\mathrm{nsamples} < p$, KernelSHAP shows steep fidelity collapse and catastrophic blowups ($\mathrm{nMAE} > 10$) that vanish once $\mathrm{nsamples}$ exceeds a small multiple of $p$.
+  \item \textbf{H3 (two-axis asymmetry):} a background of $K = 10$ rows imposes a bias ceiling against the $K = 500$ anchor that larger $\mathrm{nsamples}$ cannot remove, whereas $K = 500$ dominates runtime, so intermediate settings ($K \in \{50, 100\}$, $\mathrm{nsamples} \in \{256, 512\}$) are Pareto-superior.
+  \item \textbf{H4 (dimensionality):} both methods converge rapidly for $p \le 10$; as $p$ grows, LIME degrades faster than KernelSHAP, leaving LIME at 5,000 and 10,000 samples less stable than KernelSHAP at 512--2,048 coalitions.
+  \item \textbf{H5 (estimand alignment):} default \texttt{shap} calls introduce silent estimand mismatches; explicit masker sizing and exact additive outputs remove them, to a discrepancy below $10^{-6}$ on exhaustive low-$p$ tasks.
 \end{itemize}
 
 \section{Materials and methods}
 
 \subsection{Datasets, splits, and predictive models}
 
-To ensure broad tabular diversity without cherry-picking, we adopt the 16 public binary OpenML~\cite{vanschoren2014openml} datasets assembled under fixed inclusion criteria in~\cite{herrera2026dataset}, reusing only the dataset identifiers and data loader. All train/test splits, preprocessing pipelines, trained models, and 640,000 explanations are brand-new and completely disjoint from prior comparative studies. The 16 datasets span five size/type strata and encoded widths from $p = 5$ (\texttt{phoneme}) to $p = 180$ (\texttt{amazon\_employee}), partitioned into nine pure-numeric tables (\texttt{phoneme}, \texttt{magic\_telescope}, \texttt{jm1}, \texttt{kc1}, \texttt{credit\_default}, \texttt{pc3}, \texttt{pc4}, \texttt{qsar\_biodeg}, \texttt{ozone\_level}) and seven mixed or categorical tables (\texttt{electricity}, \texttt{compas}, \texttt{churn}, \texttt{bank\_marketing}, \texttt{german\_credit}, \texttt{adult}, \texttt{amazon\_employee}), as summarized in Table~\ref{tab:design}.
+The 16 public binary OpenML datasets assembled under fixed inclusion criteria in~\cite{herrera2026dataset} were adopted, reusing only the dataset identifiers and loader. All splits, preprocessing pipelines, models and explanations are new. Encoded widths range from $p = 5$ (\texttt{phoneme}) to $p = 180$ (\texttt{amazon\_employee}); nine tables are pure numeric (\texttt{phoneme}, \texttt{magic\_telescope}, \texttt{jm1}, \texttt{kc1}, \texttt{credit\_default}, \texttt{pc3}, \texttt{pc4}, \texttt{qsar\_biodeg}, \texttt{ozone\_level}) and seven mixed or categorical (\texttt{electricity}, \texttt{compas}, \texttt{churn}, \texttt{bank\_marketing}, \texttt{german\_credit}, \texttt{adult}, \texttt{amazon\_employee}), as summarised in Table~\ref{tab:design}.
 
 \begin{table}[!t]
 \centering
@@ -115,55 +120,54 @@ LIME $B$ & \multicolumn{2}{c}{$\{50, 100, 250, 500, 1\text{k}, 2.5\text{k}, 5\te
 \end{tabular}
 \end{table}
 
-For each of five random seeds ($42, 123, 456, 789, 101112$), data are partitioned via stratified 80/20 splits. Numeric features undergo median imputation and standardization; categorical features undergo mode imputation and one-hot encoding capped at 20 categories (\texttt{handle\_unknown="infrequent\_if\_exist"}), fitted strictly on each training split to prevent leakage. Every training set contains at least 800 rows (so $K = 500$ is 100\% effective everywhere) and every test set contains at least 200 rows. Two tree ensembles with exact interventional TreeSHAP support~\cite{lundberg2020treeshap} are trained per split: \texttt{RandomForestClassifier} (100 trees, max depth 8) and \texttt{XGBClassifier} (100 trees, max depth 4, learning rate 0.1, histogram method). On each shard, 100 held-out test instances stratified by predicted class are explained, yielding $16 \times 2 \times 5 = 160$ shards and 640,000 raw instance-budget records.
+For each of five seeds (42, 123, 456, 789 and 101112), data were split 80/20 with stratification. Numeric features received median imputation and standardisation; categorical features received mode imputation and one-hot encoding capped at 20 categories, fitted on each training split only. Every training set has at least 800 rows and every test set at least 200. Two tree ensembles with exact interventional TreeSHAP~\cite{lundberg2020treeshap} were trained per split: \texttt{RandomForestClassifier} (100 trees, depth 8) and \texttt{XGBClassifier} (100 trees, depth 4, learning rate 0.1). In each shard, 100 test instances stratified by predicted class were explained, giving $16 \times 2 \times 5 = 160$ shards and 640,000 instance--budget records.
 
-\subsection{Estimand alignment and silent library pitfalls (H5)}
+\subsection{Estimand alignment (H5)}
 
-Comparing an approximate explainer against a mismatched ground truth creates artificial error floors. Following strict estimand separation, LIME slopes are never scored against TreeSHAP; instead, KernelSHAP is scored exclusively against exact interventional TreeSHAP on the identical background matrix $B$, while LIME (\texttt{LimeTabularExplainer}, \texttt{discretize\_continuous=False}, fixed kernel width $\sigma = 3.0$) is scored exclusively against its own high-budget convergence anchor (50,000 perturbations averaged across five independent draws per instance).
+KernelSHAP was scored only against exact interventional TreeSHAP computed on the same background matrix $Z_K$ of $K$ rows; LIME (\texttt{LimeTabularExplainer}, \texttt{discretize\_continuous=False}, kernel width $3.0$) was scored only against its own anchor of 50,000 perturbations averaged over five draws per instance. The two error scales therefore have different references and are not compared with each other. The one-hot columns were passed to LIME as numeric columns (no \texttt{categorical\_features} argument), the library default for an encoded matrix.
 
-A two-dataset pre-confirmatory timing pilot (\texttt{phoneme} and \texttt{adult}) exposed two silent estimand defects in standard \texttt{shap} (v0.50.0) defaults that would otherwise corrupt any budget benchmark:
+A two-dataset timing pilot (\texttt{phoneme}, \texttt{adult}) exposed two silent mismatches in \texttt{shap} 0.50.0:
 \begin{enumerate}
   \setlength{\itemsep}{1pt}
   \setlength{\parskip}{0pt}
-  \item \textbf{Silent background subsampling:} Passing a raw NumPy array \texttt{data=B} with $|B| = 500$ to \texttt{shap.TreeExplainer} silently wraps $B$ in \texttt{shap.maskers.Independent(B, max\_samples=100)}, discarding 400 background rows and inducing a 10.6\% artificial $\mathrm{nMAE}$ floor on exhaustive 5-feature \texttt{phoneme}. Passing an explicit \texttt{Independent(B, max\_samples=len(B))} masker with a runtime shape assertion reduces the discrepancy from $2.74 \times 10^{-2}$ to $3.10 \times 10^{-9}$.
-  \item \textbf{Nonlinear XGBoost link approximation:} For \texttt{XGBClassifier}, \texttt{TreeExplainer(..., model\_output="probability")} applies a first-order linearized link rescaling rather than computing exact probability-space Shapley values, producing a 22\%--27\% irreducible $\mathrm{nMAE}$ floor on exhaustive \texttt{phoneme}. Because TreeSHAP is exact on additive tree outputs, we align each model in its native exact additive space $f_{\mathrm{native}}(x)$: class-1 probability $P(y=1 \mid x)$ for Random Forest and raw log-odds margin for XGBoost:
+  \item \textbf{Background subsampling:} passing a raw array of $|Z| = 500$ rows to \texttt{shap.TreeExplainer} wraps it in \texttt{Independent(Z, max\_samples=100)}, discarding 400 rows. An explicit \texttt{Independent(Z, max\_samples=len(Z))} masker reduced the discrepancy on exhaustive 5-feature \texttt{phoneme} from $2.74 \times 10^{-2}$ to $3.10 \times 10^{-9}$.
+  \item \textbf{XGBoost link approximation:} \texttt{model\_output="probability"} rescales a linearised link instead of computing probability-space Shapley values. Each model was therefore explained in its exact additive output $f_{\mathrm{native}}$ (class-1 probability for random forest, log-odds margin for XGBoost), for which the reference is
 \begin{multline}
-\phi_j^{\star}(x; B) = \sum_{S \subseteq N \setminus \{j\}} \frac{|S|!\,(p - |S| - 1)!}{p!} \\
-\times \Bigl[v_B(S \cup \{j\}) - v_B(S)\Bigr],
+\phi_j^{\star}(x; Z) = \sum_{S \subseteq N \setminus \{j\}} \frac{|S|!\,(p - |S| - 1)!}{p!} \\
+\times \Bigl[v_Z(S \cup \{j\}) - v_Z(S)\Bigr],
 \label{eq:shapley}
 \end{multline}
-where $v_B(S) = |B|^{-1} \sum_{z \in B} f_{\mathrm{native}}(x_S, z_{\bar{S}})$. Aligning both TreeSHAP and KernelSHAP on $f_{\mathrm{native}}$ reduces the exhaustive XGBoost discrepancy from $2.65 \times 10^{-2}$ to $5.19 \times 10^{-8}$.
+with $v_Z(S) = |Z|^{-1} \sum_{z \in Z} f_{\mathrm{native}}(x_S, z_{\bar{S}})$. With both explainers aligned on $f_{\mathrm{native}}$ in Eq.~\eqref{eq:shapley}, the exhaustive XGBoost discrepancy fell from $2.65 \times 10^{-2}$ to $5.19 \times 10^{-8}$.
 \end{enumerate}
 
 \subsection{Metrics, curve fitting, and statistical tests}
 
-Every explanation call is wrapped in a row-counting meter recording exact evaluated model rows and single-threaded wall time (BLAS/OpenMP pinned to one thread per worker). For each estimated vector $\hat{\phi} \in \mathbb{R}^p$ and reference $\phi^{\star} \in \mathbb{R}^p$, we compute rank fidelity via Spearman's $\rho(\hat{\phi}, \phi^{\star})$, normalized $L_1$ magnitude error
+Each explanation call was wrapped in a row-counting meter recording evaluated model rows and single-threaded wall time. For an estimate $\hat{\phi} \in \mathbb{R}^p$ and reference $\phi^{\star}$, rank fidelity is Spearman's $\rho(\hat{\phi}, \phi^{\star})$ and magnitude error is the normalised $L_1$ error of Eq.~\eqref{eq:nmae},
 \begin{equation}
-\mathrm{nMAE}(\hat{\phi}, \phi^{\star}) = \frac{\|\hat{\phi} - \phi^{\star}\|_1}{\|\phi^{\star}\|_1 + 10^{-8}},
+\mathrm{nMAE}(\hat{\phi}, \phi^{\star}) = \frac{\|\hat{\phi} - \phi^{\star}\|_1}{\|\phi^{\star}\|_1 + 10^{-8}}.
 \label{eq:nmae}
 \end{equation}
-and decision-critical feature overlap at both $k = 3$ and $k = 5$ (chosen to cover small- and moderate-width tables including 5-feature \texttt{phoneme}) via Top-$k$ Jaccard similarity on $|\phi_j|$,
-\begin{align}
-J_k(\hat{\phi}, \phi^{\star}) &= \frac{|T_k(\hat{\phi}) \cap T_k(\phi^{\star})|}{|T_k(\hat{\phi}) \cup T_k(\phi^{\star})|}, \nonumber \\
-\rho_{\mathrm{rep}} &= \frac{1}{3} \sum_{1 \le r < s \le 3} \rho\bigl(\hat{\phi}^{(r)}, \hat{\phi}^{(s)}\bigr),
-\label{eq:jaccard}
-\end{align}
-where $\rho_{\mathrm{rep}}$ is mean pairwise Spearman stability across three independent explanation draws. KernelSHAP is evaluated both against its matched background reference $\phi^{\star}(x; B_K)$ (\texttt{within\_bg}) and against the largest-background anchor $\phi^{\star}(x; B_{500})$ (\texttt{vs\_max\_ref}). Because under-determined WLS can produce extreme outliers ($\mathrm{nMAE} > 10^{14}$), instance-level $\mathrm{nMAE}$ is aggregated per cell by median while tracking catastrophic blowups ($\mathrm{nMAE} > 10$) explicitly.
+Top-$k$ overlap at $k = 3$ and $k = 5$ (chosen to cover tables as narrow as $p = 5$) and repeat stability over three independent draws are given by Eqs.~\eqref{eq:jaccard} and~\eqref{eq:stability},
+\begin{gather}
+J_k(\hat{\phi}, \phi^{\star}) = \frac{|T_k(\hat{\phi}) \cap T_k(\phi^{\star})|}{|T_k(\hat{\phi}) \cup T_k(\phi^{\star})|}, \label{eq:jaccard} \\
+\rho_{\mathrm{rep}} = \frac{1}{3} \sum_{1 \le r < s \le 3} \rho\bigl(\hat{\phi}^{(r)}, \hat{\phi}^{(s)}\bigr), \label{eq:stability}
+\end{gather}
+where $T_k$ is the set of $k$ features of largest $|\phi_j|$. KernelSHAP was scored against its matched reference $\phi^{\star}(x; Z_K)$ and against the largest-background reference $\phi^{\star}(x; Z_{500})$. Because under-determined WLS can produce extreme outliers ($\mathrm{nMAE} > 10^{14}$), $\mathrm{nMAE}$ was aggregated per cell by the median, and blowups ($\mathrm{nMAE} > 10$) were counted separately.
 
-To test \textbf{H1}, we fit the monotone saturating power law
+For \textbf{H1}, the power law of Eq.~\eqref{eq:powerlaw},
 \begin{equation}
 q(B) = a - b B^{-c}, \qquad a \in (0, 1],\; b > 0,\; c > 0,
 \label{eq:powerlaw}
 \end{equation}
-via bounded nonlinear least squares and define the practical elbow $B^{\star}$ as the smallest budget attaining $\ge 95\%$ of asymptote $a$ (reported on both the tested grid and continuously), with 95\% confidence intervals from 2,000 cluster-bootstrap resamples over the 16 datasets. \textbf{H2} is tested with two-sided Fisher's exact test and Wilson 95\% intervals across eight $\mathrm{nsamples}/p$ bins. \textbf{H3} computes the non-dominated accuracy--runtime Pareto envelope over all 32 $(K, B)$ KernelSHAP pairs. \textbf{H4} compares the nine pure-numeric and seven mixed/categorical datasets using exact two-sided Mann--Whitney $U$ tests and 10,000-resample permutation tests.
+was fitted by bounded nonlinear least squares, and the elbow $B^{\star}$ is the smallest budget reaching $95\%$ of $a$, on the tested grid and continuously, with 95\% intervals from 2,000 bootstrap resamples of the 16 datasets. For \textbf{H2}, the unit of inference is the dataset: in each dataset with both regimes, the blowup rate below $p$ minus the rate at or above $p$ was tested with the exact two-sided Wilcoxon signed-rank test, with a dataset-bootstrap interval for the pooled difference; Wilson intervals describe eight $\mathrm{nsamples}/p$ bins. \textbf{H3} uses the accuracy--runtime Pareto envelope over all 32 $(K, B)$ pairs. \textbf{H4} compares per-dataset stabilities with Spearman correlations against $p$ and, for the feature-type split found afterwards, exact two-sided Mann--Whitney $U$ and 10,000-resample permutation tests; these feature-type tests are post hoc.
 
 \section{Selected results}
 
-All 160 shards completed with zero failures (173.42 core-hours of metered explanation compute; commit \texttt{acf5a27bc}). Across all 28,000 exhaustive \texttt{phoneme} observations ($p = 5$, $B \ge 32$, both RF and XGBoost, all four $K \in \{10, 50, 100, 500\}$), KernelSHAP achieved minimum Spearman $\rho = 1.000000$, minimum $J_5 = 1.000000$, maximum $\mathrm{nMAE} = 8.3 \times 10^{-5}$, and maximum efficiency error $0.000000$, confirming \textbf{H5} with zero estimand drift.
+All 160 shards completed without failure (173.42 core-hours; commit \texttt{acf5a27bc}). On the 28,000 exhaustive \texttt{phoneme} observations ($p = 5$, $B \ge 32$, both models, all $K$), KernelSHAP reached minimum $\rho = 1.000000$, minimum $J_5 = 1.000000$ and maximum $\mathrm{nMAE} = 8.3 \times 10^{-5}$ against TreeSHAP. The reference alignment of \textbf{H5} met the $10^{-6}$ criterion ($3.10 \times 10^{-9}$ and $5.19 \times 10^{-8}$), but the end-to-end KernelSHAP discrepancy did not, so H5 is partly supported.
 
 \subsection{Saturation trajectories and metric elbows (H1)}
 
-Figure~\ref{fig:h1} illustrates multi-metric convergence averaged across all 16 datasets and both tree families, and Table~\ref{tab:h1} reports the power-law fits and 2,000-resample cluster-bootstrap elbows. Equation~\eqref{eq:powerlaw} fits every KernelSHAP curve with $R^2 \in [0.9907, 0.9984]$ and every LIME curve with $R^2 \in [0.9720, 0.9997]$, confirming concave diminishing returns.
+Figure~\ref{fig:h1} shows convergence averaged over the 16 datasets and both models, and Table~\ref{tab:h1} reports the fits and elbows. Eq.~\eqref{eq:powerlaw} fitted every KernelSHAP curve with $R^2 \in [0.9907, 0.9984]$ and every LIME curve with $R^2 \in [0.9720, 0.9997]$, which supports the saturating form of H1.
 
 \begin{figure*}[!t]
 \centering
@@ -174,7 +178,7 @@ Figure~\ref{fig:h1} illustrates multi-metric convergence averaged across all 16 
 
 \begin{table*}[!t]
 \centering
-\caption{Power-law saturation fits ($q(B) = a - b B^{-c}$) and 95\% dataset-clustered bootstrap elbows (2,000 resamples; $K = 100$ for KernelSHAP, within-background reference).}
+\caption{Power-law saturation fits ($q(B) = a - b B^{-c}$) and 95\% dataset-bootstrap elbows (2,000 resamples; $K = 100$ for KernelSHAP, matched-background reference). Continuous LIME elbows at the 40,000 bound of the search are not identified.}
 \label{tab:h1}
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
@@ -193,41 +197,41 @@ KernelSHAP & XGB & Top-5 Jaccard ($J_5$)    & 0.291 & 0.904 & 0.967 & 0.554 & 0.
 KernelSHAP & XGB & Repeat stability         & 0.196 & 0.945 & 1.000 & 0.512 & 0.9921 & 1024 [1024, 1024]& 3882 [1668, 8192] \\
 KernelSHAP & XGB & $1/(1+\mathrm{nMAE})$    & 0.524 & 0.839 & 0.860 & 0.644 & 0.9974 & 512 [512, 1024]  & 398 [188, 855] \\
 \midrule
-LIME & RF  & Spearman ($\rho$)        & 0.475 & 0.913 & 1.000 & 0.345 & 0.9995 & 5000 [5000, 10000]  & 40000 [6005, 40000] \\
-LIME & RF  & Top-5 Jaccard ($J_5$)    & 0.361 & 0.904 & 1.000 & 0.318 & 0.9867 & 10000 [10000, 10000]& 40000 [40000, 40000] \\
-LIME & XGB & Spearman ($\rho$)        & 0.440 & 0.827 & 1.000 & 0.224 & 0.9997 & 10000 [5000, 10000] & 40000 [24265, 40000] \\
-LIME & XGB & Repeat stability         & 0.383 & 0.796 & 1.000 & 0.207 & 0.9978 & 10000 [10000, 10000]& 40000 [40000, 40000] \\
+LIME & RF  & Spearman ($\rho$)        & 0.475 & 0.913 & 1.000 & 0.345 & 0.9995 & 5000 [5000, 10000]  & n.i. \\
+LIME & RF  & Top-5 Jaccard ($J_5$)    & 0.361 & 0.904 & 1.000 & 0.318 & 0.9867 & 10000 [10000, 10000]& n.i. \\
+LIME & XGB & Spearman ($\rho$)        & 0.440 & 0.827 & 1.000 & 0.224 & 0.9997 & 10000 [5000, 10000] & n.i. \\
+LIME & XGB & Repeat stability         & 0.383 & 0.796 & 1.000 & 0.207 & 0.9978 & 10000 [10000, 10000]& n.i. \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-Two important nuances emerge for \textbf{H1}. First, KernelSHAP attains a razor-tight Spearman grid elbow at $B = 512$ (95\% CI $[512, 512]$ on both RF and XGBoost, and identically across 14 of 16 model--background--reference combinations). Quadrupling compute from $B = 512$ to $B = 2{,}048$ lifts pooled Spearman by only $+0.016$ ($0.779 \to 0.795$) and trims median $\mathrm{nMAE}$ by only $-0.023$ ($0.266 \to 0.243$). Second, while Top-5 Jaccard ($0.849$) and repeat stability ($0.873$) already reach higher \textit{absolute} levels at $B = 512$ than full-vector Spearman ($0.779$), their \textit{relative} 95\%-of-ceiling elbow falls one step later at $B = 1{,}024$ ($[1024, 1024]$) because their asymptotes approach $0.95\text{--}1.00$ rather than plateauing near $0.82\text{--}0.83$ due to near-zero feature ties on wide tables. By contrast, LIME converges substantially slower ($c = 0.207\text{--}0.345$ vs.\ $0.470\text{--}0.701$ for KernelSHAP), with grid elbows at $5{,}000\text{--}10{,}000$ and continuous elbows hitting the $40{,}000$ upper bound.
+The ordering predicted by H1 was not observed; it was reversed. The KernelSHAP grid elbow for Spearman $\rho$ is 512 in all 16 model--background--reference combinations, with interval $[512, 512]$ in 12 of them, and the inverse-error elbow is also 512. Top-5 overlap and repeat stability reach their elbow one grid step later, at 1,024, although at $B = 512$ their absolute levels ($0.849$ and $0.873$) already exceed that of $\rho$ ($0.779$); their asymptotes are near $0.95$--$1.00$, while that of $\rho$ is near $0.82$--$0.83$. The grid has doubling steps, so the narrow intervals mean that resampled elbows fall on the same grid point, not that the elbow is known to within one coalition. From $B = 512$ to $2{,}048$, pooled $\rho$ rises by $0.016$ ($0.779 \to 0.795$) and median $\mathrm{nMAE}$ falls by $0.023$ ($0.266 \to 0.243$). LIME converges more slowly ($c = 0.207$--$0.345$, against $0.470$--$0.701$ for KernelSHAP), with grid elbows at 5,000--10,000; its continuous elbows lie at the bound of the search, beyond the largest tested budget, and are not identified.
 
-\subsection{Under-determined KernelSHAP failure cliff (H2)}
+\subsection{Under-determined KernelSHAP failure regime (H2)}
 
-Figure~\ref{fig:h2} dissects all 512,000 KernelSHAP observations by the normalized budget ratio $\mathrm{nsamples} / p$. A sharp phase transition occurs exactly at $\mathrm{nsamples} = p$. In the under-determined regime ($\mathrm{nsamples} < p$, $n = 104{,}000$), 514 catastrophic WLS blowups ($\mathrm{nMAE} > 10$) occurred across 13 datasets ($0.494\%$, 95\% Wilson CI $[0.453\%, 0.539\%]$), peaking at $2.22\%$ on \texttt{adult} ($B=16$) and persisting through $B=64$ on 180-feature \texttt{amazon\_employee}. In the over-determined regime ($\mathrm{nsamples} \ge p$, $n = 408{,}000$), only a single borderline blowup occurred ($0.000245\%$, \texttt{electricity} at $p=14, B=16$). Thus \textbf{514 of 515 blowups (99.81\%)} occurred strictly below $p$ (Fisher's exact odds ratio $= 2{,}026.5$, $p < 10^{-300}$). Crossing $\mathrm{nsamples} \ge p$ slashes median $\mathrm{nMAE}$ 3.8-fold ($1.059 \to 0.282$) and lifts mean Spearman from $0.270$ to $0.765$. Once $\mathrm{nsamples}/p \ge 2.0$ ($n = 348{,}000$), blowups fall strictly to zero ($0 / 348{,}000$, upper 95\% CI $0.001\%$), and fidelity enters the high-reliability regime ($\rho \ge 0.75$, $J_5 \ge 0.80$, $\rho_{\mathrm{rep}} \ge 0.81$) at $\mathrm{nsamples}/p \ge 4.0$. These results strongly confirm \textbf{H2} and empirically validate the $O(p \log p)$ sample-complexity threshold of Musco and Witter~\cite{musco2025leverage}.
+Figure~\ref{fig:h2} bins the 512,000 KernelSHAP observations by $\mathrm{nsamples}/p$. Below $p$ ($n = 104{,}000$), 514 blowups occurred ($0.494\%$, Wilson 95\% CI $[0.453\%, 0.539\%]$), peaking at $2.22\%$ on \texttt{adult} at $B = 16$; at or above $p$ ($n = 408{,}000$), one occurred (\texttt{electricity}, $p = 14$, $B = 16$). With the dataset as the unit, all 13 datasets that have both regimes showed a higher blowup rate below $p$ (Wilcoxon signed-rank, exact two-sided $P = 0.00024$; pooled difference $0.49$ percentage points, 95\% dataset-bootstrap CI $[0.39, 0.60]$). From $\mathrm{nsamples}/p \ge 2$ no blowup occurred ($0$ of $348{,}000$, upper 95\% bound $0.001\%$). Crossing $\mathrm{nsamples} = p$ lowered median $\mathrm{nMAE}$ from $1.059$ to $0.282$ and raised mean $\rho$ from $0.270$ to $0.765$; from $\mathrm{nsamples}/p \ge 4$, $\rho \ge 0.75$, $J_5 \ge 0.80$ and $\rho_{\mathrm{rep}} \ge 0.81$. H2 is supported. The empirical threshold lies between $p$ and $2p$; this is consistent with, but does not test, the $O(p \log p)$ bound proved for leverage-score sampling~\cite{musco2025leverage}.
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig2_h2_underdetermined_cliff.pdf}
-\caption{Under-determined phase transition across 512,000 KernelSHAP observations binned by $\mathrm{nsamples}/p$: (a) catastrophic WLS blowup rate ($\mathrm{nMAE} > 10$) with 95\% Wilson intervals; (b) mean Spearman $\rho$, Top-5 Jaccard $J_5$ (left axis), and median $\mathrm{nMAE}$ (right axis).}
+\caption{Under-determined regime across 512,000 KernelSHAP observations binned by $\mathrm{nsamples}/p$: (a) blowup rate ($\mathrm{nMAE} > 10$) with 95\% Wilson intervals; (b) mean Spearman $\rho$, Top-5 Jaccard $J_5$ (left axis), and median $\mathrm{nMAE}$ (right axis).}
 \label{fig:h2}
 \end{figure*}
 
 \subsection{Two-axis compute frontier: $\mathrm{nsamples}$ vs.\ $K$ (H3)}
 
-Figure~\ref{fig:h3} and Table~\ref{tab:h3} quantify the joint accuracy--runtime trade-off against the $K = 500$ population anchor. Confirming \textbf{H3}, the two budget axes are sharply asymmetric. Using a tiny background ($K = 10$) imposes an unfixable bias ceiling: even at $B = 2{,}048$ ($0.158\text{ s}$/explanation), $K = 10$ reaches only $\rho_{\mathrm{ref}} = 0.716$, $J_{5,\mathrm{ref}} = 0.666$, and $\mathrm{nMAE}_{\mathrm{ref}} = 0.496$---strictly dominated by $K = 50$ at just $B = 256$ ($\rho_{\mathrm{ref}} = 0.732$, $J_{5,\mathrm{ref}} = 0.741$, $\mathrm{nMAE}_{\mathrm{ref}} = 0.382$) in nearly half the wall time ($0.088\text{ s}$). Conversely, $K = 500$ consumes \textbf{69.2\%} of all sweep compute ($120.0$ of $173.4$ core-hours), whereas intermediate configurations $(K = 50\text{--}100,\, B = 512)$ capture \textbf{97.2\%--98.3\%} of $K = 500$ Spearman fidelity ($0.755\text{--}0.764$ vs.\ $0.777$) at \textbf{4.5$\times$--7.8$\times$ lower runtime} ($0.149\text{--}0.259\text{ s}$ vs.\ $1.167\text{ s}$).
+Figure~\ref{fig:h3} and Table~\ref{tab:h3} give the accuracy--runtime trade-off against the $K = 500$ reference. With $K = 10$, even $B = 2{,}048$ ($0.158$~s per explanation) reached only $\rho_{\mathrm{ref}} = 0.716$, $J_{5,\mathrm{ref}} = 0.666$ and $\mathrm{nMAE}_{\mathrm{ref}} = 0.496$, below $K = 50$ at $B = 256$ ($0.732$, $0.741$, $0.382$) in $0.088$~s. $K = 500$ used $69.2\%$ of all compute ($120.0$ of $173.4$ core-hours), whereas $(K = 50\text{--}100,\, B = 512)$ kept $97.2\%$--$98.3\%$ of its $\rho$ ($0.755$--$0.764$ against $0.777$) in 4.5--7.8 times less time ($0.149$--$0.259$~s against $1.167$~s). H3 is supported.
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig3_h3_pareto_frontier.pdf}
-\caption{KernelSHAP two-axis compute efficiency across all 32 $(K, B)$ pairs: (a) mean wall time per explanation versus Spearman $\rho$ against the $K = 500$ exact anchor, highlighting the $K = 10$ bias ceiling and Pareto envelope; (b) share of total sweep core-time across methods and background sizes.}
+\caption{KernelSHAP two-axis compute efficiency across all 32 $(K, B)$ pairs: (a) mean wall time per explanation against Spearman $\rho$ relative to the $K = 500$ exact reference, with the $K = 10$ ceiling and the Pareto envelope; (b) share of total sweep core-time by method and background size.}
 \label{fig:h3}
 \end{figure*}
 
 \begin{table}[!t]
 \centering
-\caption{Selected KernelSHAP $(K, B)$ operating points scored against the $K=500$ exact anchor (pooled across 16 datasets and RF/XGB).}
+\caption{Selected KernelSHAP $(K, B)$ operating points scored against the $K=500$ exact reference (pooled across 16 datasets and RF/XGB).}
 \label{tab:h3}
 \footnotesize
 \setlength{\tabcolsep}{3.0pt}
@@ -245,74 +249,74 @@ $(500,\; 2048)$ & 929.4k & 4.347 & 0.793 & 0.884 & 0.247 \\
 \end{tabular}
 \end{table}
 
-\subsection{Feature-type split between KernelSHAP and LIME (H4)}
+\subsection{Width, feature type, and stability (H4)}
 
-Stratifying all 16 datasets by feature encoding reveals our most striking empirical finding (Figure~\ref{fig:h4} and Table~\ref{tab:h4}). Rather than degrading uniformly with raw feature count $p$, LIME's sample-budget reliability splits cleanly with \textbf{zero overlap} between pure-numeric tables ($n = 9$) and mixed/categorical tables ($n = 7$). At its default $B = 5{,}000$, LIME achieves mean repeat stability of \textbf{0.950} (median $0.958$, range $0.874\text{--}0.988$) across every pure-numeric dataset up to $p = 72$ (\texttt{ozone\_level}), and delivers lower median $\mathrm{nMAE}$ than KernelSHAP ($K=100, B=512$) on 7 of 9 pure-numeric tables ($0.142$ vs.\ $0.284$). On mixed and categorical tables, however, LIME stability collapses to mean \textbf{0.650} (median $0.680$; exact Mann--Whitney $U = 63.0$, $p = 0.000175$; 10,000-resample permutation $p = 0.0002$), falling to $0.412$ on \texttt{adult} ($p = 84$, $\mathrm{nMAE} = 0.701$) and $0.489$ on \texttt{amazon\_employee} ($p = 180$, $\mathrm{nMAE} = 0.843$)---and remaining poor ($0.435$ and $0.544$) even at $B = 10{,}000$. By contrast, KernelSHAP ($K=100, B=512$) exhibits no statistically significant feature-type penalty in stability ($0.887$ vs.\ $0.855$, $p = 0.351$) or error ($0.284$ vs.\ $0.236$, $p = 0.681$), reversing the accuracy advantage in favor of KernelSHAP on high-dimensional one-hot tables (error-gap $U = 8.0$, $p = 0.0115$; permutation $p = 0.0021$).
+As prespecified, H4 is not supported. Stability fell with encoded width for both methods, at similar rates: Spearman correlation between $p$ and $\rho_{\mathrm{rep}}$ of $-0.92$ (LIME) and $-0.94$ (KernelSHAP) across the nine pure-numeric tables, and $-0.86$ for both across the seven mixed tables (Figure~\ref{fig:h4}b). On pure-numeric tables LIME at 5,000 samples was more stable than KernelSHAP at $B = 512$ (mean $0.950$ against $0.887$), the opposite of the prediction.
+
+A difference found after the run, and therefore post hoc, is the feature type (Figure~\ref{fig:h4}a, Table~\ref{tab:h4}). LIME stability at 5,000 samples was $0.874$--$0.988$ on every pure-numeric table and $0.412$--$0.798$ on every mixed table (means $0.950$ and $0.650$; exact Mann--Whitney $U = 63.0$, $P = 0.00018$; permutation $P = 0.0002$), with the lowest values on \texttt{adult} ($p = 84$, $0.412$) and \texttt{amazon\_employee} ($p = 180$, $0.489$). The two groups differ in width (median $p$ 23 and 51), but within the width range both cover ($p = 14$--$72$) they still do not overlap: $0.874$--$0.974$ for seven numeric tables against $0.656$--$0.798$ for five mixed ones ($U = 35.0$, $P = 0.0025$). KernelSHAP showed no such split ($0.887$ against $0.855$, $P = 0.35$).
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig4_h4_feature_type_split.pdf}
-\caption{Feature-type divergence between default LIME ($B = 5{,}000$) and KernelSHAP ($K = 100, B = 512$) across all 16 datasets grouped into pure-numeric ($n = 9$) and mixed/categorical ($n = 7$) strata: (a) run-to-run repeat stability $\rho_{\mathrm{rep}}$; (b) median normalized $L_1$ error ($\mathrm{nMAE}$).}
+\caption{Repeat stability of default LIME ($B = 5{,}000$) and KernelSHAP ($K = 100, B = 512$) on 16 datasets: (a) by dataset, pure-numeric ($n = 9$) above and mixed/categorical ($n = 7$) below; (b) against encoded width $p$, filled markers pure numeric, hollow markers mixed/categorical. The feature-type grouping is post hoc.}
 \label{fig:h4}
 \end{figure*}
 
 \begin{table}[!t]
 \centering
-\caption{Pure-numeric ($n=9$) vs.\ mixed/categorical ($n=7$) comparison of LIME and KernelSHAP ($K=100, B=512$).}
+\caption{Repeat stability by feature type, pure-numeric ($n=9$) against mixed/categorical ($n=7$); post hoc comparison. KS: KernelSHAP ($K=100$, $B=512$).}
 \label{tab:h4}
 \footnotesize
 \setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-Metric & Numeric & Mixed/Cat. & MWU $p$ & Perm.\ $p$ \\
+Metric & Numeric & Mixed/Cat. & MWU $P$ & Perm.\ $P$ \\
 \midrule
 LIME 5k stability         & \textbf{0.950} & \textbf{0.650} & \textbf{0.0002} & \textbf{0.0002} \\
 LIME 10k stability        & \textbf{0.968} & \textbf{0.691} & \textbf{0.0002} & \textbf{0.0002} \\
 KS 512 stability          & 0.887          & 0.855          & 0.3510          & 0.4803 \\
-$\Delta_{\mathrm{stab}}$ (KS$-$LIME) & $-0.063$ & $+0.205$ & \textbf{0.0002} & \textbf{0.0002} \\
-LIME 5k $\mathrm{nMAE}$   & 0.142          & 0.375          & 0.1416          & 0.0344 \\
-$\Delta_{\mathrm{nMAE}}$ (LIME$-$KS) & $-0.143$ & $+0.139$ & \textbf{0.0115} & \textbf{0.0021} \\
+$\Delta_{\mathrm{stab}}$ (KS$-$LIME 5k) & $-0.063$ & $+0.205$ & \textbf{0.0002} & \textbf{0.0002} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Discussion and conclusions}
 
-\subsection{Evaluation against hypotheses and practical guidance}
+\subsection{Evaluation against the hypotheses}
 
-Our confirmatory sweep of 640,000 explanations answers the central question across all five hypotheses. \textbf{H1} is supported with an informative qualification: concave power-law saturation governs every metric ($R^2 \ge 0.972$), but practitioners should distinguish \textit{absolute} adequacy from \textit{relative} 95\%-of-ceiling saturation. At $B = 512$, KernelSHAP already hits its Spearman and inverse-$\mathrm{nMAE}$ elbows while delivering strong Top-5 recovery ($0.849$) and repeat stability ($0.873$); pushing to $B = 1{,}024$ is warranted only when strict $>0.90$ repeat stability is required. \textbf{H2} is strongly confirmed: running KernelSHAP below $p$ coalitions risks catastrophic WLS blowups (odds ratio $2{,}026.5$), yielding a simple hard guardrail---\textit{never set $\mathrm{nsamples} < \max(2p, 256)$}. \textbf{H3} is strongly confirmed: scaling $K$ from $10$ to $50\text{--}100$ eliminates severe background bias at modest cost, whereas $K = 500$ consumes nearly 70\% of compute for marginal rank gain.
+\textbf{H1} is supported in its saturating form ($R^2 \ge 0.972$) and not in its predicted ordering: rank correlation and magnitude error saturated at $B = 512$, top-$k$ overlap and repeat stability one grid step later. Because the latter have higher ceilings, $B = 512$ already gives $J_5 = 0.849$ and $\rho_{\mathrm{rep}} = 0.873$; $B = 1{,}024$ is needed only when repeat stability above $0.90$ is required. \textbf{H2} is supported at the dataset level: blowups were confined, with one exception, to $\mathrm{nsamples} < p$ and were absent from $\mathrm{nsamples} \ge 2p$. \textbf{H3} is supported: moving from $K = 10$ to $50$--$100$ removed most of the background bias at modest cost, whereas $K = 500$ took nearly 70\% of the compute for a small gain in rank fidelity.
 
-The refinement of \textbf{H4} explains why prior single-dataset benchmarks reached conflicting verdicts on LIME versus SHAP. With \texttt{discretize\_continuous=False}, LIME perturbs continuous features via smooth Gaussian sampling around the query point, enabling well-conditioned local ridge fits even at $p = 72$ (\texttt{ozone\_level}, stability $0.874$) at a fraction of KernelSHAP's wall time (LIME accounted for just 2.5\% of total sweep compute). On sparse one-hot categorical indicators (\texttt{adult}, \texttt{amazon\_employee}), however, Gaussian perturbations on binary columns violate categorical support and destabilize local surrogate slopes, whereas KernelSHAP's exact binary coalition masking handles sparse indicators cleanly. Finally, \textbf{H5} exposes a concrete methodological pitfall: without explicit \texttt{Independent(B, max\_samples=len(B))} sizing and native additive output alignment, standard \texttt{shap} benchmarks silently introduce 10\%--27\% artifactual error floors.
+\textbf{H4} is not supported: width lowered the stability of both methods at similar rates. The difference between them follows the encoding instead. A likely cause is the configuration: one-hot columns were passed to LIME as numeric, so its Gaussian perturbations produce values outside $\{0, 1\}$ that the trees never saw, while KernelSHAP replaces a column only with values observed in the background rows. This mechanism was not tested; a run that declares the one-hot columns categorical would test it. \textbf{H5} is partly supported: the two library mismatches produced 10\%--27\% artificial error floors, and removing them aligned the references below $10^{-6}$, but end-to-end KernelSHAP agreement on the exhaustive task reached $8.3 \times 10^{-5}$.
 
 \subsection{Possible sources of error}
 
-Five bounded limitations qualify these findings. First, exact interventional TreeSHAP restricted our models to Random Forest and XGBoost; non-tree architectures (neural networks, kernel SVMs) lack polynomial-time exact Shapley ground truth and require separate high-budget reference protocols. Second, LIME has no closed-form exact truth, so its error is measured relative to a five-repeat 50,000-sample LIME anchor under fixed kernel width ($\sigma = 3.0$) and continuous perturbation; alternative kernel widths or discretized LIME variants may shift absolute convergence curves. Third, background matrices $B_K$ were drawn by stratified random sampling rather than $k$-means summarization, which may further compress $K$ on clustered distributions. Fourth, our one-hot cap of 20 categories per column bounds encoded width on high-cardinality datasets (\texttt{amazon\_employee}), so wider raw encodings could push the $\mathrm{nsamples} \ge 2p$ floor higher. Fifth, runtime ratios reflect single-threaded CPU execution; GPU-accelerated tree inference would alter absolute wall times while preserving exact evaluated-row counts and Pareto ordering.
+First, exact TreeSHAP restricted the models to random forest and XGBoost; other model families need their own high-budget references. Second, LIME has no closed-form truth; its error is relative to a 50,000-sample LIME anchor with one kernel width and continuous perturbation, so other widths, discretised LIME or declared categorical features may shift its curves, and the LIME and KernelSHAP errors cannot be compared with each other. Third, the dataset-level tests rest on 16 datasets, 13 for H2, and the feature-type split was not prespecified. Fourth, the doubling budget grid limits elbow resolution to one grid step. Fifth, backgrounds were drawn by stratified random sampling rather than $k$-means summarisation, and the one-hot cap of 20 categories bounds the encoded width of \texttt{amazon\_employee}. Sixth, runtimes are single-threaded CPU times; model-row counts do not depend on hardware.
 
 \subsection{Original conclusions and future work}
 
-This study contributes three evidence-based conclusions for post-hoc tabular explainability:
+The study supports three conclusions for post-hoc tabular explanation:
 \begin{enumerate}
   \setlength{\itemsep}{1pt}
   \setlength{\parskip}{0pt}
-  \item \textbf{Concrete KernelSHAP budget rule:} Setting $\mathrm{nsamples} = \max(2p, 512)$ with a stratified background of $K = 50\text{--}100$ eliminates 100\% of under-determined WLS blowups ($0 / 348{,}000$ observations for $\mathrm{nsamples}/p \ge 2$), avoids the $K = 10$ bias ceiling, and recovers 97.2\%--98.3\% of $K = 500$ rank fidelity at 4.5$\times$--7.8$\times$ lower runtime.
-  \item \textbf{Encoding-conditional explainer budgeting:} LIME's default 5,000 perturbations are fast and highly stable ($\rho_{\mathrm{rep}} = 0.87\text{--}0.99$) on pure-numeric tables up to $p = 72$, but fail systematically on one-hot mixed/categorical tables ($\rho_{\mathrm{rep}} = 0.41\text{--}0.80$; $p = 0.0002$), where KernelSHAP ($K=100, B=512$) should be preferred.
-  \item \textbf{Mandatory low-$p$ exactness verification:} Benchmark pipelines comparing KernelSHAP against TreeSHAP must explicitly pass \texttt{max\_samples=len(B)} and align additive output spaces (probability for RF, log-odds margin for XGBoost), verifying $< 10^{-4}$ discrepancy on exhaustive low-$p$ tasks to prevent silent 10\%--27\% library drift.
+  \item \textbf{KernelSHAP budget rule:} $\mathrm{nsamples} \ge 2p$ avoided every under-determined blowup ($0$ of $348{,}000$ observations), and $\mathrm{nsamples} = \max(2p, 512)$ with a stratified background of $K = 50$--$100$ kept $97.2\%$--$98.3\%$ of the rank fidelity of $K = 500$ in 4.5--7.8 times less time.
+  \item \textbf{LIME on one-hot data:} with one-hot columns passed as numeric, default LIME (5,000 samples) was stable on pure-numeric tables up to $p = 72$ ($\rho_{\mathrm{rep}} = 0.87$--$0.99$) but not on mixed tables ($0.41$--$0.80$); on such tables KernelSHAP ($K = 100$, $B = 512$) was the more stable choice in this configuration.
+  \item \textbf{Exactness check before benchmarking:} comparisons of KernelSHAP with TreeSHAP must size the masker explicitly (\texttt{max\_samples=len(Z)}) and use exact additive outputs, and should be verified on an exhaustive low-$p$ task, where this study reached $8.3 \times 10^{-5}$.
 \end{enumerate}
 
-Future work should extend this budget-frontier protocol to $k$-means background summarization, leverage-score Shapley samplers~\cite{musco2025leverage}, multiclass and regression tasks, and categorical-aware LIME perturbation kernels.
+Future work should test LIME with declared categorical features, $k$-means backgrounds, leverage-score and reweighted KernelSHAP samplers~\cite{musco2025leverage,olsen2025weighting}, and multiclass and regression tasks.
 
 \section*{Data and code availability}
 \iffull
-All 16 datasets are public via OpenML. The preregistered plan, experiment scripts, all 160 compressed raw instance-level shards (640,000 explanations), aggregated statistical tables, and figure generators are openly archived at \paperhrepo{} (Zenodo DOI assigned upon publication tag).
+All 16 datasets are public via OpenML. The analysis plan, experiment scripts, all 160 compressed raw instance-level shards (640,000 explanations), aggregated statistical tables, and figure generators are openly archived at \paperhrepo{} (Zenodo DOI assigned upon publication tag).
 \else
-All 16 datasets are public via OpenML. The preregistered plan, experiment code, compressed raw instance-level shards (640,000 explanations), aggregated tables, and figure generators are archived in a public GitHub and Zenodo repository whose links are omitted for double-blind review.
+All 16 datasets are public via OpenML. The analysis plan, experiment code, compressed raw instance-level shards (640,000 explanations), aggregated tables, and figure generators are archived in a public GitHub and Zenodo repository whose links are omitted for double-blind review.
 \fi
 
 \section*{Conflict of interest}
 The author declares no conflict of interest.
 
 \section*{Declaration on the use of generative AI}
-During the preparation of this work, the author used Antigravity (Google DeepMind) under the author's supervision to assist with software engineering of the experimental pipeline, statistical aggregation scripts, figure generation, and English language editing. The research question, preregistered hypotheses, experimental design, and scientific interpretation are solely the author's. The author verified all code, data, and text and takes full responsibility for the content of the manuscript.
+During the preparation of this work, the author used Antigravity (Google) and Claude Code (Anthropic) under the author's supervision to assist with software engineering of the experimental pipeline, statistical aggregation scripts, figure generation, manuscript review, and English language editing. The research question, prespecified hypotheses, experimental design, and scientific interpretation are the author's. The author verified all code, data, and text and takes full responsibility for the content of the manuscript.
 
 {\renewcommand{\href}[2]{\url{#1}}
 \bibliographystyle{elsarticle-num}

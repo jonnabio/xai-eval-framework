@@ -359,7 +359,7 @@ def make_fig4_h4_feature_type_split(data_dir: Path, fig_dir: Path) -> str:
     y_labels = [f"{r['dataset']} ($p={int(r['p_encoded'])}$)" for _, r in ordered.iterrows()]
     split_y = len(mix) - 0.5
 
-    fig, axes = plt.subplots(1, 2, figsize=(FULL_W, 3.85), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(FULL_W, 3.85))
 
     # Panel A: Repeat stability
     ax = axes[0]
@@ -373,7 +373,7 @@ def make_fig4_h4_feature_type_split(data_dir: Path, fig_dir: Path) -> str:
 
     p_stab = htests["lime5k_stab"]["mwu_p_exact"]
     ax.text(0.41, len(ordered) - 1.1, "Pure numeric ($n=9$)", fontsize=7.2, fontweight="bold", color=C_GREEN)
-    ax.text(0.41, split_y - 1.55, f"Mixed / categorical ($n=7$)\nLIME MWU $p={p_stab:.4f}$", fontsize=7.0, fontweight="bold", color=C_VERMILION)
+    ax.text(0.41, split_y - 1.55, f"Mixed / categorical ($n=7$)\nLIME MWU $P={p_stab:.4f}$", fontsize=7.0, fontweight="bold", color=C_VERMILION)
     ax.set_yticks(y)
     ax.set_yticklabels(y_labels, fontsize=7.3)
     ax.set_xlim(0.36, 1.03)
@@ -382,23 +382,24 @@ def make_fig4_h4_feature_type_split(data_dir: Path, fig_dir: Path) -> str:
     ax.grid(True, axis="x")
     despine(ax)
 
-    # Panel B: Median nMAE
+    # Panel B (review 2026-12-08): stability against encoded width p, by feature type (post hoc check).
+    # The former panel compared LIME error (vs its own 50k anchor) with KernelSHAP error (vs exact
+    # TreeSHAP); the two references differ, so that comparison was removed.
     ax = axes[1]
-    for yi, (_, row) in zip(y, ordered.iterrows()):
-        ax.plot([row["lime5k_nmae"], row["ks512_nmae"]], [yi, yi], color=C_GRAY, lw=1.1, zorder=1)
-    ax.scatter(ordered["lime5k_nmae"], y, color=C_VERMILION, marker="o", s=28, zorder=3, label="LIME (5,000 default)")
-    ax.scatter(ordered["ks512_nmae"], y, color=C_BLUE, marker="s", s=28, zorder=3, label="KernelSHAP ($K=100, B=512$)")
-    ax.axhline(split_y, color=C_DARK, ls="--", lw=0.9)
-    ax.axhspan(-0.5, split_y, color=C_VERMILION, alpha=0.06)
-    ax.axhspan(split_y, len(ordered) - 0.5, color=C_GREEN, alpha=0.05)
-
-    p_gap = htests["delta_nmae_lime5k_minus_ks512"]["mwu_p_exact"]
-    ax.text(0.46, len(ordered) - 1.65, "LIME lower error on\n7/9 pure-numeric sets", fontsize=7.0, color=C_GREEN, fontweight="bold")
-    ax.text(0.46, split_y - 2.35, f"LIME error spikes on\nhigh-$p$ one-hot sets\nGap MWU $p={p_gap:.4f}$", fontsize=7.0, color=C_VERMILION, fontweight="bold")
-    ax.set_xlim(-0.03, 0.90)
-    ax.set_xlabel(r"Median normalized $L_1$ error ($\mathrm{nMAE}$, lower better)")
-    ax.set_title("(b) Magnitude error across 16 datasets")
-    ax.grid(True, axis="x")
+    for ft, mk, fill in (("pure_numeric", "o", True), ("mixed_or_categorical", "D", False)):
+        sub = h4[h4["feature_type"] == ft]
+        for col, colr in (("lime5k_stab", C_VERMILION), ("ks512_stab", C_BLUE)):
+            ax.scatter(sub["p_encoded"], sub[col], marker=mk, s=30, zorder=3,
+                       facecolors=colr if fill else "none", edgecolors=colr, linewidths=1.1)
+    ax.set_xscale("log", base=2)
+    ax.set_xticks([4, 8, 16, 32, 64, 128])
+    ax.set_xticklabels(["4", "8", "16", "32", "64", "128"])
+    ax.set_ylim(0.36, 1.03)
+    ax.set_xlabel(r"Encoded width $p$ (log scale)")
+    ax.set_ylabel(r"Repeat stability $\rho_{\mathrm{rep}}$")
+    ax.text(4.3, 0.42, "filled: pure numeric\nhollow: mixed / categorical", fontsize=7.0, color=C_DARK)
+    ax.set_title("(b) Stability against encoded width (post hoc)")
+    ax.grid(True)
     despine(ax)
 
     handles, labels = axes[0].get_legend_handles_labels()
@@ -412,9 +413,10 @@ def make_fig4_h4_feature_type_split(data_dir: Path, fig_dir: Path) -> str:
         "a horizontal dashed line into pure-numeric datasets at the top and mixed or categorical datasets at the bottom. "
         "Panel (a) plots run-to-run repeat stability on the horizontal axis: LIME remains highly stable on every "
         "pure-numeric dataset but drops sharply across mixed and categorical datasets, whereas KernelSHAP remains "
-        "consistent across both groups. Panel (b) plots median normalized L1 error on the horizontal axis: LIME achieves "
-        "lower error on most pure-numeric datasets, whereas its error rises sharply on high-dimensional mixed and "
-        "categorical datasets."
+        "higher across both groups. Panel (b) is a scatter plot of repeat stability against encoded width on a "
+        "logarithmic horizontal axis, filled markers for pure-numeric and hollow markers for mixed or categorical "
+        "datasets: the stability of both methods falls as width grows, and at matched widths LIME is less stable on "
+        "mixed or categorical datasets than on pure-numeric ones."
     )
 
 

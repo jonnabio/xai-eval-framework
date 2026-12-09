@@ -21,7 +21,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from scipy.stats import fisher_exact, mannwhitneyu
+from scipy.stats import fisher_exact, mannwhitneyu, wilcoxon
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paper_h_analyze as analyze  # noqa: E402
@@ -168,6 +168,32 @@ def compute_h2_blowups(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]:
             }
         )
 
+    # Dataset-clustered inference (review 2026-12-08): the 512,000 rows are nested in 16 datasets,
+    # 5 seeds and 100 instances, so Fisher's test on rows is descriptive only. The inferential test
+    # treats the dataset as the unit: per dataset with both regimes, the blowup rate below p minus
+    # the rate at or above p, tested by the exact two-sided Wilcoxon signed-rank test, with a
+    # 95% dataset cluster-bootstrap interval for the pooled rate difference.
+    per_ds = (
+        ks.groupby(["dataset", "under_det"])["blowup"].agg(["sum", "count"]).unstack("under_det")
+    )
+    both = per_ds.dropna()
+    rate_u = both[("sum", True)] / both[("count", True)]
+    rate_o = both[("sum", False)] / both[("count", False)]
+    diff = (rate_u - rate_o).to_numpy()
+    nonzero = diff[diff != 0]
+    w_stat, w_p = (
+        wilcoxon(nonzero, alternative="two-sided", method="exact") if len(nonzero) > 0 else (np.nan, np.nan)
+    )
+    rng = np.random.default_rng(20261208)
+    k_u_ds = both[("sum", True)].to_numpy()
+    n_u_ds = both[("count", True)].to_numpy()
+    k_o_ds = both[("sum", False)].to_numpy()
+    n_o_ds = both[("count", False)].to_numpy()
+    boot = np.empty(2000)
+    for b in range(2000):
+        idx = rng.integers(0, len(both), len(both))
+        boot[b] = k_u_ds[idx].sum() / n_u_ds[idx].sum() - k_o_ds[idx].sum() / n_o_ds[idx].sum()
+
     # Also check strict budget >= 128 blowups
     ge128 = ks[ks["budget"] >= 128]
     summary = {
@@ -187,6 +213,17 @@ def compute_h2_blowups(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]:
         "pct_blowups_in_under_det": round(100.0 * k_u / max(k_u + k_o, 1), 2),
         "fisher_odds_ratio": round(float(odds_ratio), 2),
         "fisher_p_value": float(p_fisher),
+        "cluster_n_datasets_both_regimes": int(len(both)),
+        "cluster_n_datasets_with_underdet_blowup": int((k_u_ds > 0).sum()),
+        "cluster_n_datasets_rate_under_gt_over": int((diff > 0).sum()),
+        "cluster_n_datasets_rate_under_lt_over": int((diff < 0).sum()),
+        "cluster_wilcoxon_stat": float(w_stat),
+        "cluster_wilcoxon_p_value": float(w_p),
+        "cluster_rate_diff_pct": round(100.0 * (k_u_ds.sum() / n_u_ds.sum() - k_o_ds.sum() / n_o_ds.sum()), 4),
+        "cluster_rate_diff_ci_pct": [
+            round(100.0 * float(np.percentile(boot, 2.5)), 4),
+            round(100.0 * float(np.percentile(boot, 97.5)), 4),
+        ],
         "blowups_at_budget_ge_128": int(ge128["blowup"].sum()),
         "n_obs_at_budget_ge_128": int(len(ge128)),
     }
@@ -367,6 +404,40 @@ def compute_h5_exactness(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]
     return tab, summary
 
 
+def compute_h4_posthoc(h4_df: pd.DataFrame) -> dict[str, Any]:
+    """Post hoc width checks for the H4 feature-type split (review 2026-12-08, labelled post hoc).
+
+    The prespecified H4 is about encoded width p; the feature-type split was found afterwards and
+    the two groups differ in width. Report (a) Spearman rho between p and stability within each
+    group, and (b) the split restricted to the width range both groups cover.
+    """
+    from scipy.stats import spearmanr
+
+    out: dict[str, Any] = {}
+    for ft, grp in h4_df.groupby("feature_type"):
+        for col in ("lime5k_stab", "ks512_stab"):
+            rho, p = spearmanr(grp["p_encoded"], grp[col])
+            out[f"{ft}_{col}_vs_p_rho"] = round(float(rho), 4)
+            out[f"{ft}_{col}_vs_p_pvalue"] = round(float(p), 6)
+        out[f"{ft}_p_median"] = float(grp["p_encoded"].median())
+    num = h4_df[h4_df["feature_type"] == "pure_numeric"]
+    mix = h4_df[h4_df["feature_type"] != "pure_numeric"]
+    lo = max(num["p_encoded"].min(), mix["p_encoded"].min())
+    hi = min(num["p_encoded"].max(), mix["p_encoded"].max())
+    band = h4_df[h4_df["p_encoded"].between(lo, hi)]
+    out["overlap_p_range"] = [int(lo), int(hi)]
+    for ft, grp in band.groupby("feature_type"):
+        out[f"overlap_{ft}_n"] = int(len(grp))
+        out[f"overlap_{ft}_lime5k_stab_min"] = round(float(grp["lime5k_stab"].min()), 4)
+        out[f"overlap_{ft}_lime5k_stab_max"] = round(float(grp["lime5k_stab"].max()), 4)
+    a = band.loc[band["feature_type"] == "pure_numeric", "lime5k_stab"].to_numpy()
+    b = band.loc[band["feature_type"] != "pure_numeric", "lime5k_stab"].to_numpy()
+    res = mannwhitneyu(a, b, alternative="two-sided", method="exact")
+    out["overlap_lime5k_stab_mwu_u"] = float(res.statistic)
+    out["overlap_lime5k_stab_mwu_p"] = round(float(res.pvalue), 6)
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--stage", choices=("smoke", "pilot", "full"), default="full")
@@ -412,6 +483,7 @@ def main(argv: list[str] | None = None) -> int:
         "h2_underdetermined": h2_sum,
         "h3_pareto": h3_sum,
         "h4_feature_type_tests": h4_sum,
+        "h4_posthoc_width_checks": compute_h4_posthoc(h4_df),
         "h5_exactness": h5_sum,
     }
     (out_dir / "hypothesis_summary.json").write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
