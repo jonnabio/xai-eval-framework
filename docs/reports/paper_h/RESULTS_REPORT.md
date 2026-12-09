@@ -77,7 +77,7 @@ From `outputs/analysis/paper_h/full/h3_pareto_frontier.csv` and `hypothesis_summ
 | $K=50,\, B=256$ | 12,145 | 0.088 | 0.732 | 0.741 | 0.382 | Beats $K=10/2048$ in ~0.56× time |
 | **$K=50,\, B=512$** | 24,145 | **0.149** | **0.755** | **0.767** | **0.358** | **Fast Pareto sweet spot (7.8× faster than $K=500$)** |
 | **$K=100,\, B=512$** | 48,288 | **0.259** | **0.764** | **0.792** | **0.330** | **Balanced Pareto sweet spot (4.5× faster than $K=500$)** |
-| $K=500,\, B=512$ | 241,438 | 1.167 | 0.777 | 0.845 | 0.270 | High-cost reference tier |
+| $K=500,\, B=512$ | 241,438 | 1.166 | 0.776 | 0.845 | 0.270 | High-cost reference tier |
 | $K=500,\, B=2048$ | 929,376 | 4.347 | 0.793 | 0.884 | 0.247 | Maximum-budget anchor (`69.2%` share for $K=500$ overall) |
 
 ---
