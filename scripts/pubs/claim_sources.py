@@ -771,7 +771,37 @@ def resolve(expr: str) -> float:
             raise MissingArtifact(f"paper_g {alias}[{key}].{column}: {exc!r}") from exc
         return value * (100.0 if scale == ["x100"] else 1.0)
 
+    if kind == "paper_h":
+        # Paper H (compute budget against explanation quality): one value of the tables that
+        # docs/reports/paper_h/scripts/build_paper_h.py reads from outputs/analysis/paper_h/full/
+        # and paper_h_config.toml, addressed as the placeholders of paper_h_template.tex
+        # address it. x<factor> scales to the printed unit (x100 percentage, x0.001 thousands,
+        # x100000 the mantissa of 8.3 x 10^-5).
+        #   paper_h:<alias>:<key>:<column>[:x<factor>]
+        alias, key, column, *scale = args
+        try:
+            value = float(_paper_h_tables()[alias][key][column])
+        except (KeyError, ValueError) as exc:
+            raise MissingArtifact(f"paper_h {alias}[{key}].{column}: {exc!r}") from exc
+        return value * (float(scale[0][1:]) if scale else 1.0)
+
     raise MissingArtifact(f"unknown source expression: {expr}")
+
+
+_PAPER_H_TABLES: dict | None = None
+
+
+def _paper_h_tables() -> dict:
+    """The tables of the Paper H build, read once. The build uses the standard library only."""
+    global _PAPER_H_TABLES
+    if _PAPER_H_TABLES is None:
+        import importlib.util
+        path = ROOT / "docs" / "reports" / "paper_h" / "scripts" / "build_paper_h.py"
+        spec = importlib.util.spec_from_file_location("build_paper_h", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _PAPER_H_TABLES = module.tables()
+    return _PAPER_H_TABLES
 
 
 _PAPER_G_TABLES: dict | None = None
