@@ -187,6 +187,9 @@ def compute_shard_rows(
         "host": host_id(),
         "commit": commit,
     }
+    l1_reg = lib.kernelshap_l1_reg(cfg)
+    if explainer_mode in ("all", "shap"):
+        stamp["kernelshap_l1_reg"] = str(l1_reg)
     rows: list[dict[str, Any]] = []
 
     if explainer_mode in ("all", "shap"):
@@ -220,7 +223,9 @@ def compute_shard_rows(
                     rep_rows: list[int] = []
                     for r in range(grids["shap_repeats"]):
                         call_seed = int(sh["seed"]) * 100000 + bg_k * 1000 + ns * 10 + inst_pos * 7 + r
-                        phi, wall_s, m_rows = lib.explain_kernelshap_one(model, bg_mat, x_i, ns, call_seed)
+                        phi, wall_s, m_rows = lib.explain_kernelshap_one(
+                            model, bg_mat, x_i, ns, call_seed, l1_reg=l1_reg
+                        )
                         rep_vecs.append(phi)
                         rep_times.append(wall_s)
                         rep_rows.append(m_rows)
@@ -347,6 +352,7 @@ def compute_shard_rows(
         "test_auc": round(float(prep["test_auc"]), 6),
         "n_rows": len(rows),
         "explainer_mode": explainer_mode,
+        "kernelshap_l1_reg": str(l1_reg),
         "commit": commit,
         "host": host_id(),
     }
