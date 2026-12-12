@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-09, by `claude-2026-12-09-paper-h-registry`: Paper H generated from a template and registered (RCA-001); status row added.
+**Last updated:** 2026-12-12, by `claude-2026-12-09-paper-h-registry`: session end; Paper H registered, Zenodo 0.17.0 cited; handoff written.
 
 ## Current objective
 
@@ -212,37 +212,33 @@ The full list as it stood, with the reason for each: archive `undated-state-sect
   URL and at least 80% date from 2024 or later (`.aceconfig`).
 - **Permissions.** Pushing or merging `main` may be refused to the assistant: try once; if refused, leave it to the author.
 
-## Latest handoff - 2026-12-01, SESSION END (research ideas documented; GitHub cleaned; PRs #161 to #168 merged)
+## Latest handoff - 2026-12-12, SESSION END (Paper H registered, pilot values re-measured, Zenodo 0.17.0)
 
-Session `claude-2026-12-01-research-ideas` (experiment laptop, Windows; begun 2026-11-30). Lane
-`substrate`; lock released at the end of this handoff. Previous handoff: archive `2026-11-30.md`.
+Session `claude-2026-12-09-paper-h-registry` (Windows; begun 2026-12-09). Lanes `paper-h`
+(branch `paper/h-budget-quality`) and `substrate` (`pubs/*` branches); lock released at the end of
+this handoff. Previous handoff: archive `2026-12-01.md`.
 
 - **Completed:**
-  - Research ideas backlog committed (it was untracked) and pushed: PR #161, merged by the author.
-  - RI-001 to RI-020 documented in `docs/planning/paper_ideas_g2_g6_2026-11-13.md` as part of the
-    same doctoral study, with a table of correspondence to G1 to G12; `research_ideas.md` reduced
-    to a pointer (original text at `41a040f1f`). Corrected: the sources of RI-004, RI-005, RI-009
-    and RI-010; RI-017, RI-019 and RI-020 added to the priority sequence. PR #163 (`c672b6037`),
-    CI passed before and after the merge.
-  - The Sakana integration of the previous handoff was merged by PR #162.
-  - The five planning files of 2026-11-23 checked against PRs #148 to #151 and committed, each
-    marked as superseded (PR #165). The one gap found is closed: Ch. 5 names the Anchors/DiCE
-    format limit (PR #167, wording approved by the author; sweep log and tutor record updated).
-  - GitHub cleaned: 18 merged branches deleted on the author's instruction;
-    `paper/b-rev1-runs` kept (author). Branch protection set (item 5).
-  - GitHub CLI 2.106.0 installed and authenticated by the author on this laptop; pull requests
-    can be opened, checked and merged from a session, on the author's instruction.
-- **Current State:** one thesis paragraph changed (Ch. 5); no manuscript, claim or experiment. Papers B, C, D, E,
-  F (in press) and G wait for the journals.
+  - ACE review of Paper H; fixes committed (`ca19bb87b`).
+  - Paper H generated from `paper_h_template.tex` by `docs/reports/paper_h/scripts/build_paper_h.py`
+    (standard library only; `--check`); rendering from unrounded files corrected five printed values.
+  - `scripts/paper_h_alignment_check.py` re-measured the four pilot discrepancies (masker 2.36e-9,
+    XGBoost link 3.21e-7, error floors at median nMAE 10% and 20%); H5 stays "partly supported";
+    deviation 6 added to `ANALYSIS_PLAN.md`.
+  - Registry: 210 Paper H claims in `pub/claim_registry.toml`, `register_paper_h.py --check` in
+    `pubs-sync.yml`, unbacked pilot entries removed (PR #175).
+  - Release v0.17.0 (`paper-h-jcsi-2026-12-12`, PR #176); Zenodo DOI 10.5281/zenodo.25124538
+    resolves; the full version of the paper cites it (PR #177).
+- **Current State:** Paper H at 8 pages (JCSI limit), blind and full PDFs and Word files built;
+  claim check, registry checks (C, F, G, H), pubs tests and Paper H tests pass. Not submitted.
+  Branch `paper/h-budget-quality` is in sync with main.
 - **Next Steps:**
-  1. Sync: `git fetch origin`, `git switch main`, `git pull --ff-only`; switch to the lane branch,
-     merge `main`, then `check_lane.py claim` (the claim fails before `main` is taken).
-  2. Author: items 5, 8, 9 and 11 of "Open with the author".
-  3. Sakana setup still open: Docker Desktop WSL integration for Ubuntu and the Linux venv (not
-     verified), then the API key (archive `2026-11-30.md`).
-  4. Act only on a journal's decision; record it in the table above and the paper's README.
-- **Blockers/Issues:** `.aceconfig` includes `.ace/packs/ai-research/.aceconfig-ext`, which does not
-  exist on the experiment laptop. CI warns that `actions/checkout@v4` and `actions/setup-python@v5`
-  target the deprecated Node.js 20; nothing fails.
-- **Notes:** native Sakana on Windows needs WSL2 (`fcntl`, ADR-0024). `gh` may need its full path,
-  `C:/Program Files/GitHub CLI/gh.exe`, in a terminal opened before it was installed.
+  1. `check_lane.py claim --owner <session>` for `paper-h`.
+  2. Get the author's read of the reframed H4; apply any changes through the template, rebuild,
+     rerun `register_paper_h.py --check`.
+  3. On the author's go-ahead, prepare the JCSI submission (cover message in the Paper D format).
+- **Blockers/Issues:** The author's decision on H4 is pending. The Zenodo 0.17.0 snapshot predates
+  the DOI sentence (same gap as Paper F); any later change to code, data or results needs a new release.
+- **Notes:** Edit `paper_h_template.tex`, never the generated `paper_h.tex`; run
+  `.venv\Scripts\python.exe docs/reports/paper_h/scripts/build_paper_h.py` then `--check`. Claims
+  expire: re-claim before committing. Shared files go through `pubs/*` branches into main.
