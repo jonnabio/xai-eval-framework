@@ -17,6 +17,7 @@ Aliases:
   h2   h2_underdetermined_blowups.csv, key = ratio bin
   h3   h3_pareto_frontier.csv, key = K-B
   h4   h4_feature_type_split.csv, key = dataset
+  ac   alignment_check.json (scripts/paper_h_alignment_check.py), key = check-when
   d    values derived here from the result files (see derived())
 
 Formats: d (bare integer), int (640,000), mint (640{,}000 in math), f1..f6 (fixed decimals),
@@ -151,7 +152,10 @@ def tables() -> dict:
     h4 = {r["dataset"]: r for r in _rows("h4_feature_type_split.csv")}
     cells = _rows("budget_curves_by_cell.csv")
     d = derived(cells, h2, h3, h4, hs_flat, el)
-    return {"cfg": cfg, "hs": hs, "el": el, "h2": h2, "h3": h3, "h4": h4, "d": d}
+    check = json.loads((OUT.parent / "alignment_check.json").read_text(encoding="utf-8"))
+    ac = {f"{name}-{when}": check[name][when]
+          for name in ("masker", "xgb_link") for when in ("before", "after")}
+    return {"cfg": cfg, "hs": hs, "el": el, "h2": h2, "h3": h3, "h4": h4, "ac": ac, "d": d}
 
 
 def _sig(v: float, n: int) -> int:

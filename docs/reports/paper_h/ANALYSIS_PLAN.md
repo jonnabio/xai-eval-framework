@@ -132,3 +132,10 @@ the manuscript now prints them as written here, with plain verdicts.
    nMAE (against exact TreeSHAP) have different references; their difference is no longer reported or
    tested, and Fig. 4(b) now shows stability against encoded width.
 5. **Continuous LIME elbows** at the 40,000 bound of the search are reported as not identified.
+
+6. **Pilot discrepancies re-measured (logged 2026-12-12).** The four pilot values (2.74e-2 -> 3.10e-9,
+   2.65e-2 -> 5.19e-8) were console output with no artifact. `scripts/paper_h_alignment_check.py` re-runs
+   both comparisons on the pilot shard (phoneme, seed 42, 10 instances, K = 500, exhaustive KernelSHAP)
+   and the paper now prints its values: 2.06e-2 -> 2.36e-9 and 3.47e-2 -> 3.21e-7 (largest absolute
+   difference); median nMAE before the fixes 10% and 20%, replacing the unsourced 10%-27%. Both
+   aligned values stay below the 1e-6 criterion; no verdict changes.
