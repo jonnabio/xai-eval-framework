@@ -135,14 +135,14 @@ A two-dataset timing pilot (\texttt{phoneme}, \texttt{adult}) exposed two silent
 \begin{enumerate}
   \setlength{\itemsep}{1pt}
   \setlength{\parskip}{0pt}
-  \item \textbf{Background subsampling:} passing a raw array of $|Z| = 500$ rows to \texttt{shap.TreeExplainer} wraps it in \texttt{Independent(Z, max\_samples=100)}, discarding 400 rows. An explicit \texttt{Independent(Z, max\_samples=len(Z))} masker reduced the discrepancy on exhaustive 5-feature \texttt{phoneme} from $2.74 \times 10^{-2}$ to $3.10 \times 10^{-9}$.
+  \item \textbf{Background subsampling:} passing a raw array of $|Z| = 500$ rows to \texttt{shap.TreeExplainer} wraps it in \texttt{Independent(Z, max\_samples=100)}, discarding 400 rows. An explicit \texttt{Independent(Z, max\_samples=len(Z))} masker reduced the largest absolute discrepancy on exhaustive 5-feature \texttt{phoneme} (pilot shard, re-measured by a committed check) from $2.06 \times 10^{-2}$ to $2.36 \times 10^{-9}$.
   \item \textbf{XGBoost link approximation:} \texttt{model\_output="probability"} rescales a linearised link instead of computing probability-space Shapley values. Each model was therefore explained in its exact additive output $f_{\mathrm{native}}$ (class-1 probability for random forest, log-odds margin for XGBoost), for which the reference is
 \begin{multline}
 \phi_j^{\star}(x; Z) = \sum_{S \subseteq N \setminus \{j\}} \frac{|S|!\,(p - |S| - 1)!}{p!} \\
 \times \Bigl[v_Z(S \cup \{j\}) - v_Z(S)\Bigr],
 \label{eq:shapley}
 \end{multline}
-with $v_Z(S) = |Z|^{-1} \sum_{z \in Z} f_{\mathrm{native}}(x_S, z_{\bar{S}})$. With both explainers aligned on $f_{\mathrm{native}}$ in Eq.~\eqref{eq:shapley}, the exhaustive XGBoost discrepancy fell from $2.65 \times 10^{-2}$ to $5.19 \times 10^{-8}$.
+with $v_Z(S) = |Z|^{-1} \sum_{z \in Z} f_{\mathrm{native}}(x_S, z_{\bar{S}})$. With both explainers aligned on $f_{\mathrm{native}}$ in Eq.~\eqref{eq:shapley}, the exhaustive XGBoost discrepancy fell from $3.47 \times 10^{-2}$ to $3.21 \times 10^{-7}$.
 \end{enumerate}
 
 \subsection{Metrics, curve fitting, and statistical tests}
@@ -168,7 +168,7 @@ was fitted by bounded nonlinear least squares, and the elbow $B^{\star}$ is the 
 
 \section{Selected results}
 
-All 160 shards completed without failure (173.42 core-hours; commit \texttt{acf5a27bc}). On the 28,000 exhaustive \texttt{phoneme} observations ($p = 5$, $B \ge 32$, both models, all $K$), KernelSHAP reached minimum $\rho = 1.000000$, minimum $J_5 = 1.000000$ and maximum $\mathrm{nMAE} = 8.3 \times 10^{-5}$ against TreeSHAP. The reference alignment of \textbf{H5} met the $10^{-6}$ criterion ($3.10 \times 10^{-9}$ and $5.19 \times 10^{-8}$), but the end-to-end KernelSHAP discrepancy did not, so H5 is partly supported.
+All 160 shards completed without failure (173.42 core-hours; commit \texttt{acf5a27bc}). On the 28,000 exhaustive \texttt{phoneme} observations ($p = 5$, $B \ge 32$, both models, all $K$), KernelSHAP reached minimum $\rho = 1.000000$, minimum $J_5 = 1.000000$ and maximum $\mathrm{nMAE} = 8.3 \times 10^{-5}$ against TreeSHAP. The reference alignment of \textbf{H5} met the $10^{-6}$ criterion ($2.36 \times 10^{-9}$ and $3.21 \times 10^{-7}$), but the end-to-end KernelSHAP discrepancy did not, so H5 is partly supported.
 
 \subsection{Saturation trajectories and metric elbows (H1)}
 
@@ -291,7 +291,7 @@ $\Delta_{\mathrm{stab}}$ (KS$-$LIME 5k) & $-0.063$ & $+0.205$ & \textbf{0.0002} 
 
 \textbf{H1} is supported in its saturating form ($R^2 \ge 0.972$) and not in its predicted ordering: rank correlation and magnitude error saturated at $B = 512$, top-$k$ overlap and repeat stability one grid step later. Because the latter have higher ceilings, $B = 512$ already gives $J_5 = 0.849$ and $\rho_{\mathrm{rep}} = 0.873$; $B = 1{,}024$, which raises $\rho_{\mathrm{rep}}$ to $0.917$, is needed only when higher repeat stability is required. \textbf{H2} is supported at the dataset level: blowups were confined, with one exception, to $\mathrm{nsamples} < p$ and were absent from $\mathrm{nsamples} \ge 2p$. \textbf{H3} is supported: moving from $K = 10$ to $50$--$100$ removed most of the background bias at modest cost, whereas $K = 500$ took nearly 70\% of the compute for a small gain in rank fidelity.
 
-\textbf{H4} is not supported: width lowered the stability of both methods at similar rates. The difference between them follows the encoding instead. A likely cause is the configuration: one-hot columns were passed to LIME as numeric, so its Gaussian perturbations produce values outside $\{0, 1\}$ that the trees never saw, while KernelSHAP replaces a column only with values observed in the background rows. This mechanism was not tested; a run that declares the one-hot columns categorical would test it. \textbf{H5} is partly supported: the two library mismatches produced 10\%--27\% artificial error floors, and removing them aligned the references below $10^{-6}$, but end-to-end KernelSHAP agreement on the exhaustive task reached $8.3 \times 10^{-5}$.
+\textbf{H4} is not supported: width lowered the stability of both methods at similar rates. The difference between them follows the encoding instead. A likely cause is the configuration: one-hot columns were passed to LIME as numeric, so its Gaussian perturbations produce values outside $\{0, 1\}$ that the trees never saw, while KernelSHAP replaces a column only with values observed in the background rows. This mechanism was not tested; a run that declares the one-hot columns categorical would test it. \textbf{H5} is partly supported: the two library mismatches produced artificial error floors (median $\mathrm{nMAE}$ 10\% and 20\%), and removing them aligned the references below $10^{-6}$, but end-to-end KernelSHAP agreement on the exhaustive task reached $8.3 \times 10^{-5}$.
 
 \subsection{Possible sources of error}
 
