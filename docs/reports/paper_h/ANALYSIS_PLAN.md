@@ -149,8 +149,11 @@ the manuscript now prints them as written here, with plain verdicts.
    `budgets.shap.l1_reg = false` (config), all 160 shards, same seeds, grids, backgrounds and
    references, into `experiments/exp_h/l1off/full/` (`--explainer shap`). LIME rows are not re-run:
    the LIME arm is unaffected (with `num_features = p` its selection keeps every feature). The
-   capped run stays archived as the library-default arm. The re-run is on the Linux run host, not
-   on the host of the first run, so wall times of the two arms are not compared with each other.
+   capped run stays archived as the library-default arm. The re-run is on the host of the first
+   run (`JonaAsusROG`, Windows 11, Ryzen 5 4600H, Python 3.11.11, 7 workers), by the author's
+   decision of 2026-12-12, taken before any shard was run; the Linux run host named in the first
+   version of this entry is not used. The KernelSHAP and LIME wall times therefore come from one
+   machine, although from two runs.
    Hypotheses H1-H5 are unchanged. The prespecified absolute elbow criterion (rho >= 0.95 and
    nMAE <= 0.10, section 3.3), which the first report omitted, is reported in the re-analysis.
    Instructions: `RERUN_KERNELSHAP_L1OFF.md`.

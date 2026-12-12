@@ -1,4 +1,16 @@
-# Paper H: re-run of the KernelSHAP arm with `l1_reg=False` (Linux run host)
+# Paper H: re-run of the KernelSHAP arm with `l1_reg=False`
+
+> **Host changed on 2026-12-12 (author), before any shard was run.** The re-run is on the host of
+> the first run, `JonaAsusROG` (Windows 11, Ryzen 5 4600H, 31 GiB), in this repository's `.venv`
+> (Python 3.11.11; shap 0.50.0, xgboost 3.1.2, scikit-learn 1.7.1, numpy 2.2.6), with
+> **7 workers**. Reason: the LIME rows were timed on that machine. The pilot and full-run commands
+> are those of steps 5 and 6 with `.venv/Scripts/python.exe` and `--jobs 7`; the pilot criteria
+> and step 7 are unchanged. Steps 1 to 3 (Linux setup) are not used.
+>
+> If the Linux host is ever used instead: create the environment with Python 3.11 (3.13 below was
+> not the version of this repository's `.venv`), check lime with `uv pip show lime` (a uv
+> environment has no pip), use `--jobs 6` (one worker peaks at about 2.5 GiB on
+> `amazon_employee`), and claim the lane again before the commit of step 7 (locks expire after 12 h).
 
 **Why**: the first run (commit `acf5a27bc`) used shap's default `l1_reg="num_features(10)"`, which
 keeps at most 10 non-zero KernelSHAP attributions. On 14 of 16 datasets that capped every
