@@ -16,8 +16,8 @@ pub/claim_registry.toml:
    structural constant, equals a result of an unpublished manuscript at the printed precision.
    A literal that neither accounts for stops the script.
 
-The four pilot discrepancies of the estimand-alignment section (2.74, 3.10, 2.65, 5.19) have no
-committed artifact; they are [[unbacked]] entries written by hand, not by this script.
+The pilot discrepancies of the estimand-alignment section come from
+outputs/analysis/paper_h/alignment_check.json (scripts/paper_h_alignment_check.py).
 
     python docs/reports/paper_h/scripts/build_paper_h.py     # lane paper-h
     python scripts/pubs/register_paper_h.py [--check]        # shared files
