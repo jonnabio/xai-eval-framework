@@ -413,18 +413,35 @@ def explain_kernelshap_one(
     x: np.ndarray,
     nsamples: int,
     seed: int,
+    l1_reg: Any = False,
 ) -> tuple[np.ndarray, float, int]:
-    """Run one metered KernelSHAP explanation; return `(phi, wall_seconds, model_rows)`."""
+    """Run one metered KernelSHAP explanation; return `(phi, wall_seconds, model_rows)`.
+
+    `l1_reg=False` solves the full weighted least-squares problem over all p features.
+    shap 0.50 defaults to `l1_reg="num_features(10)"` (LARS keeps at most 10 non-zero
+    attributions at every budget); the confirmatory run of commit acf5a27bc used that
+    default. Deviation 7 of ANALYSIS_PLAN.md section 6 (2026-12-12).
+    """
     meter = MeteredPredict(model)
     np.random.seed(int(seed) % (2**31 - 1))
     t0 = time.monotonic()
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         explainer = shap.KernelExplainer(meter.predict_shap_target, background)
-        raw = explainer.shap_values(x.reshape(1, -1), nsamples=int(nsamples), silent=True)
+        raw = explainer.shap_values(
+            x.reshape(1, -1), nsamples=int(nsamples), silent=True, l1_reg=l1_reg
+        )
     elapsed = time.monotonic() - t0
     phi = np.asarray(raw, dtype=np.float64).reshape(-1)
     return phi, elapsed, meter.rows_evaluated
+
+
+def kernelshap_l1_reg(cfg: dict[str, Any]) -> Any:
+    """Read `budgets.shap.l1_reg` (TOML false -> False); missing means False (deviation 7)."""
+    value = cfg["budgets"]["shap"].get("l1_reg", False)
+    if value not in (False, 0) and not isinstance(value, str):
+        raise ValueError(f"budgets.shap.l1_reg must be false or a shap string option, got {value!r}")
+    return value
 
 
 def build_lime_explainer(

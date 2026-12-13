@@ -139,3 +139,18 @@ the manuscript now prints them as written here, with plain verdicts.
    and the paper now prints its values: 2.06e-2 -> 2.36e-9 and 3.47e-2 -> 3.21e-7 (largest absolute
    difference); median nMAE before the fixes 10% and 20%, replacing the unsourced 10%-27%. Both
    aligned values stay below the 1e-6 criterion; no verdict changes.
+7. **KernelSHAP feature selection (deviation, logged 2026-12-12).** `shap` 0.50.0
+   `KernelExplainer.shap_values` defaults to `l1_reg="num_features(10)"`: a LARS step keeps at
+   most 10 features with non-zero attributions, at every budget. The run of commit `acf5a27bc`
+   used that default without overriding it, so on the 14 datasets with p > 10 it measured a capped
+   estimator, not the full weighted least-squares KernelSHAP that the plan and the manuscript
+   describe (evidence: `scripts/paper_h_l1reg_check.py`, `outputs/analysis/paper_h/l1reg_check.json`;
+   review: `review/DEEP_REVISION_2026-12-12.md`, F01). The KernelSHAP arm is re-run with
+   `budgets.shap.l1_reg = false` (config), all 160 shards, same seeds, grids, backgrounds and
+   references, into `experiments/exp_h/l1off/full/` (`--explainer shap`). LIME rows are not re-run:
+   the LIME arm is unaffected (with `num_features = p` its selection keeps every feature). The
+   capped run stays archived as the library-default arm. The re-run is on the Linux run host, not
+   on the host of the first run, so wall times of the two arms are not compared with each other.
+   Hypotheses H1-H5 are unchanged. The prespecified absolute elbow criterion (rho >= 0.95 and
+   nMAE <= 0.10, section 3.3), which the first report omitted, is reported in the re-analysis.
+   Instructions: `RERUN_KERNELSHAP_L1OFF.md`.

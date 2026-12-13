@@ -23,6 +23,10 @@ learning_rate = 0.1
 nsamples = [16, 32, 64, 128, 256, 512, 1024, 2048]
 background_sizes = [10, 50, 100, 500]
 stability_repeats = 3
+# Deviation 7 (2026-12-12): full WLS over all p features. shap 0.50 defaults to
+# "num_features(10)" (at most 10 non-zero attributions), which the run of commit
+# acf5a27bc used without knowing it; that run is kept as the library-default arm.
+l1_reg = false
 
 [budgets.lime]
 num_samples = [50, 100, 250, 500, 1000, 2500, 5000, 10000]

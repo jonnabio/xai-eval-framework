@@ -111,6 +111,25 @@ def test_rca005_exact_treeshap_matches_exhaustive_kernelshap_at_bg500(model_name
     assert abs(float(np.sum(phi)) - (fx - base)) < 1e-6
 
 
+def test_kernelshap_keeps_all_features_above_ten_deviation7() -> None:
+    """Deviation 7: shap's default l1_reg="num_features(10)" zeroed every attribution beyond 10.
+
+    With l1_reg=False (config budgets.shap.l1_reg = false) all p > 10 informative features keep a
+    non-zero attribution; the shap default does not. Guards against the cap returning.
+    """
+    from sklearn.ensemble import RandomForestClassifier
+
+    X, y = make_classification(n_samples=600, n_features=20, n_informative=20, n_redundant=0, random_state=3)
+    model = RandomForestClassifier(n_estimators=50, max_depth=6, random_state=3).fit(X, y)
+    bg = X[:50]
+    cfg = lib.load_config()
+    assert lib.kernelshap_l1_reg(cfg) is False
+    phi_full, _, _ = lib.explain_kernelshap_one(model, bg, X[100], nsamples=2048, seed=7, l1_reg=lib.kernelshap_l1_reg(cfg))
+    phi_cap, _, _ = lib.explain_kernelshap_one(model, bg, X[100], nsamples=2048, seed=7, l1_reg="num_features(10)")
+    assert int(np.sum(np.abs(phi_full) > 0)) > 10
+    assert int(np.sum(np.abs(phi_cap) > 0)) <= 10
+
+
 def test_analyze_stage_uses_robust_median_and_tracks_wls_blowup_rate() -> None:
     cfg = lib.load_config()
     rows = []
