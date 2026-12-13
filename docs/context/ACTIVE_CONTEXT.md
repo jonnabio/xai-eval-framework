@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-12, by `claude-2026-12-09-paper-h-registry`: session end; Paper H registered, Zenodo 0.17.0 cited; handoff written.
+**Last updated:** 2026-12-13, by `claude-2026-12-12-paper-h-deep-revision`: session end; Paper H deep revision found the KernelSHAP 10-feature cap; re-run instructions for the Linux host committed.
 
 ## Current objective
 
@@ -20,11 +20,14 @@ reviewer fixes, declarations and template compliance: PRs #143 and #144. Wait fo
 do not rebuild unless the journal asks for a revision.
 
 **Paper H** (*How Many Samples Are Enough?*, lane `paper-h`, branch `paper/h-budget-quality`,
-JCSI): drafted, ACE-reviewed and fixed (`ca19bb87b`); not submitted. `paper_h.tex` is rendered
-from `paper_h_template.tex` by `docs/reports/paper_h/scripts/build_paper_h.py` and registered by
-`scripts/pubs/register_paper_h.py` (CI `--check`); four pilot values are `[[unbacked]]`. Open:
-author read of the reframed H4. Archive: Zenodo 0.17.0, 10.5281/zenodo.25124538
-(release `paper-h-jcsi-2026-12-12`).
+JCSI): **not ready to submit.** The deep revision of 2026-12-12
+(`docs/reports/paper_h/review/DEEP_REVISION_2026-12-12.md`, grade major revision) found that the
+run of `acf5a27bc` used shap's default `l1_reg="num_features(10)"`: on 14 of 16 datasets
+(p > 10) KernelSHAP kept at most 10 non-zero attributions, so H1 ("saturation at 512"), H3 and
+H4's KernelSHAP side describe that cap (check: qsar_biodeg rho 0.75 against 0.98 with
+`l1_reg=False`). Fixed in code (`budgets.shap.l1_reg = false`); deviation 7 in `ANALYSIS_PLAN.md`.
+**Waiting for** the KernelSHAP re-run on the Linux host (`RERUN_KERNELSHAP_L1OFF.md`, about 30-40 h,
+pushes branch `paper/h-kernelshap-l1off`). LIME results stand. Zenodo 0.17.0 holds the capped run.
 
 **Paper B, revision 1** (C&I 2067810): **SUBMITTED 2026-11-12** after the editor reopened the
 step left empty on 2026-11-10. Wait for the decision. The thesis objective below is unchanged.
@@ -86,7 +89,7 @@ Standing task **Task 3 / RCA-001 Phase 2**:
 | **E** | *Do Explainers Agree on Which Features Matter? Instance-Level Agreement between SHAP and LIME* | *Advances in Artificial Intelligence Research* (AAIR, DergiPark) | **Revision 1 submitted 2026-11-25** (major revision of 2026-11-24; R1 minor, R2 and R3 major) | Revision: 21 items, `aair_journal/revision_1/` (manuscript 14 pp, changes marked, response 12 pp, supplement 9 pp); Zenodo 0.16.0, [10.5281/zenodo.24518192](https://doi.org/10.5281/zenodo.24518192). First submitted 2026-10-22; number not recorded. Word edition `docs/reports/paper_e/aair_journal/` (14 pages; intihal.net similarity 1%). Withdrawn from *Computación y Sistemas* (submission 6783 of 2026-10-04) by the author for its queue; withdrawal confirmed by the editor. Record: `aair_journal/AAIR_SUBMISSION.md`. Zenodo 0.8.0, [10.5281/zenodo.23142429](https://doi.org/10.5281/zenodo.23142429) |
 | **F** | *How Dataset-Dependent Are Tabular Explainability Benchmarks?* | *Journal of Computer Sciences Institute* | **Accepted by the reviewer; final version submitted 2026-10-25** (editor's request of the same day); to be published in Vol. 41 (2026) | Submitted 2026-10-12; submission 10503; 8 pages. Format corrections sent to the editor 2026-10-13. Zenodo 0.15.0, [10.5281/zenodo.23325483](https://doi.org/10.5281/zenodo.23325483). To be published in Vol. 41 (2026) (author, 2026-11-25). Final files: `herrera-vasquez-final.pdf` (no. 47982) and `.docx` (no. 47981), in `submission/final_2026-10-25/`. Review and what was done: `docs/reports/paper_f/README.md`, sections 9 and 10 |
 | **G** | *Do faithfulness metrics agree? Metric-dependent rankings of post-hoc explanations on tabular data* | *Informática y Sistemas* (UTM) | **Submitted 2026-11-17** (submission 8895; acknowledged the same day) | `docs/reports/paper_g/` (README, `review/BULLETPROOF_REVIEW_2026-11-17.md`); submitted files `submission/paper_g_blind.docx` (16 pp) and `Figure_1..5.png`, from PR #144 (`db0be47da`). Run: PR #123; analysis: #126-#140 |
-| **H** | *How Many Samples Are Enough? Compute Budget Against Explanation Quality in Post-Hoc Tabular Explainability* | *Journal of Computer Sciences Institute* | Draft, not submitted | `docs/reports/paper_h/` (RESULTS_REPORT, ANALYSIS_PLAN v1.2 with section 6 deviations); 8 pp; claims registered (RCA-001). Zenodo 0.17.0, [10.5281/zenodo.25124538](https://doi.org/10.5281/zenodo.25124538). Run: 160 shards, `c6c97b0f4` |
+| **H** | *How Many Samples Are Enough? Compute Budget Against Explanation Quality in Post-Hoc Tabular Explainability* | *Journal of Computer Sciences Institute* | **Not ready: KernelSHAP re-run pending** (deviation 7) | `docs/reports/paper_h/` (RESULTS_REPORT, ANALYSIS_PLAN v1.2 with section 6 deviations 1-7; review `review/DEEP_REVISION_2026-12-12.md`); 8 pp; 210 claims registered (RCA-001), to be re-derived after the re-run. Zenodo 0.17.0, [10.5281/zenodo.25124538](https://doi.org/10.5281/zenodo.25124538) (capped run). Run: 160 shards, `c6c97b0f4`; re-run: `RERUN_KERNELSHAP_L1OFF.md` |
 
 - **No submitted paper is rebuilt, edited or re-analysed unless its journal asks for a
   revision.** Record every decision of a journal in this table and in the paper's README.
@@ -170,6 +173,10 @@ Standing task **Task 3 / RCA-001 Phase 2**:
     in `docs/review/tesis_cambios_para_tutor_2026-10-12.md` and `.docx`, with the Resumen/Abstract
     rewording of 2026-12-02 (sweep log 2026-12-02); the author sends it after refreshing the Word
     table of contents of the thesis.
+12. **Paper H re-run on the Linux host:** paste `docs/reports/paper_h/RERUN_KERNELSHAP_L1OFF.md`
+    into Claude Code there (documentation clone `~/Documents/GitHub/xai-eval-framework`, never the
+    Paper G run clone). It pauses `unattended-upgrades` again and re-enables it at the end. Tell the
+    next session when `paper/h-kernelshap-l1off` is pushed.
 
 ## Active constraints
 
@@ -212,33 +219,34 @@ The full list as it stood, with the reason for each: archive `undated-state-sect
   URL and at least 80% date from 2024 or later (`.aceconfig`).
 - **Permissions.** Pushing or merging `main` may be refused to the assistant: try once; if refused, leave it to the author.
 
-## Latest handoff - 2026-12-12, SESSION END (Paper H registered, pilot values re-measured, Zenodo 0.17.0)
+## Latest handoff - 2026-12-13, SESSION END (Paper H deep revision: KernelSHAP cap found; re-run handed to the Linux host)
 
-Session `claude-2026-12-09-paper-h-registry` (Windows; begun 2026-12-09). Lanes `paper-h`
-(branch `paper/h-budget-quality`) and `substrate` (`pubs/*` branches); lock released at the end of
-this handoff. Previous handoff: archive `2026-12-01.md`.
+Session `claude-2026-12-12-paper-h-deep-revision` (Windows; begun 2026-12-12). Lanes `paper-h`
+(branch `paper/h-budget-quality`) and `substrate` (this `pubs/*` branch); lock released at the end
+of this handoff. Previous handoff: archive `2026-12-12.md`.
 
 - **Completed:**
-  - ACE review of Paper H; fixes committed (`ca19bb87b`).
-  - Paper H generated from `paper_h_template.tex` by `docs/reports/paper_h/scripts/build_paper_h.py`
-    (standard library only; `--check`); rendering from unrounded files corrected five printed values.
-  - `scripts/paper_h_alignment_check.py` re-measured the four pilot discrepancies (masker 2.36e-9,
-    XGBoost link 3.21e-7, error floors at median nMAE 10% and 20%); H5 stays "partly supported";
-    deviation 6 added to `ANALYSIS_PLAN.md`.
-  - Registry: 210 Paper H claims in `pub/claim_registry.toml`, `register_paper_h.py --check` in
-    `pubs-sync.yml`, unbacked pilot entries removed (PR #175).
-  - Release v0.17.0 (`paper-h-jcsi-2026-12-12`, PR #176); Zenodo DOI 10.5281/zenodo.25124538
-    resolves; the full version of the paper cites it (PR #177).
-- **Current State:** Paper H at 8 pages (JCSI limit), blind and full PDFs and Word files built;
-  claim check, registry checks (C, F, G, H), pubs tests and Paper H tests pass. Not submitted.
-  Branch `paper/h-budget-quality` is in sync with main.
+  - Deep revision of Paper H (Scientific Advisor, Editor; `scientific-rigor-review`,
+    `reference-audit`, `manuscript-editing`): `docs/reports/paper_h/review/DEEP_REVISION_2026-12-12.md`,
+    findings F01-F07, grade major revision (`50c2fdc9b`).
+  - F01 evidence: `scripts/paper_h_l1reg_check.py` -> `outputs/analysis/paper_h/l1reg_check.json`
+    (4 datasets x 2 models x B 512/2048; cap binds only for p > 10; LIME unaffected).
+  - Fix: `explain_kernelshap_one(..., l1_reg)` from config `budgets.shap.l1_reg = false`, stamped
+    as `kernelshap_l1_reg` on rows and shard summaries; regression test (10 Paper H tests pass);
+    deviation 7; Linux instructions `RERUN_KERNELSHAP_L1OFF.md` (`6af1ae242`). PR #179.
+- **Current State:** Paper H not ready to submit; manuscript text and registered values unchanged
+  (verifiers green, but they describe the capped run). Re-run not started.
 - **Next Steps:**
-  1. `check_lane.py claim --owner <session>` for `paper-h`.
-  2. Get the author's read of the reframed H4; apply any changes through the template, rebuild,
-     rerun `register_paper_h.py --check`.
-  3. On the author's go-ahead, prepare the JCSI submission (cover message in the Paper D format).
-- **Blockers/Issues:** The author's decision on H4 is pending. The Zenodo 0.17.0 snapshot predates
-  the DOI sentence (same gap as Paper F); any later change to code, data or results needs a new release.
-- **Notes:** Edit `paper_h_template.tex`, never the generated `paper_h.tex`; run
-  `.venv\Scripts\python.exe docs/reports/paper_h/scripts/build_paper_h.py` then `--check`. Claims
-  expire: re-claim before committing. Shared files go through `pubs/*` branches into main.
+  1. Merge PR #179 if not yet merged; the Linux host runs `RERUN_KERNELSHAP_L1OFF.md` (pilot
+     check: adult mean Spearman above 0.8, then 160 shards) and pushes `paper/h-kernelshap-l1off`.
+  2. On this laptop: merge that branch into the lane; combine the new KernelSHAP rows with the LIME
+     rows of `experiments/exp_h/full/`; re-run `paper_h_analyze.py` and `paper_h_hypotheses.py`;
+     report both prespecified elbow criteria (F02); regenerate figures; rewrite H1-H5 verdicts and
+     conclusions in the template, with the capped run as a library-default arm under H5; fix F03-F06.
+  3. `register_paper_h.py`, `verify_claims.py`, `.ace/scripts/verify.sh`; new release and Zenodo
+     version; update the DOI in the template.
+- **Blockers/Issues:** the re-run (about 30-40 h on the i5-1335U). The author's read of H4 waits
+  for the new KernelSHAP values.
+- **Notes:** the analysis scripts read one work dir; combining `experiments/exp_h/l1off/full`
+  (KernelSHAP) with `experiments/exp_h/full` (LIME) needs a small change to the loader. Wall
+  times of the two arms come from different hosts and are not compared.
