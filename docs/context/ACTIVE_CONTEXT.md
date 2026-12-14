@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-14, by `claude-2026-12-14-paper-h-l1off`: Paper H re-run, re-analysis, rewritten manuscript and claims merged (PR #181).
+**Last updated:** 2026-12-14, by `claude-2026-12-14-paper-h-l1off`: Paper H re-run, rewritten manuscript and claims merged (PR #181); Zenodo 0.18.0 published and cited.
 
 ## Current objective
 
@@ -86,7 +86,7 @@ Standing task **Task 3 / RCA-001 Phase 2**:
 | **E** | *Do Explainers Agree on Which Features Matter? Instance-Level Agreement between SHAP and LIME* | *Advances in Artificial Intelligence Research* (AAIR, DergiPark) | **Revision 1 submitted 2026-11-25** (major revision of 2026-11-24; R1 minor, R2 and R3 major) | Revision: 21 items, `aair_journal/revision_1/` (manuscript 14 pp, changes marked, response 12 pp, supplement 9 pp); Zenodo 0.16.0, [10.5281/zenodo.24518192](https://doi.org/10.5281/zenodo.24518192). First submitted 2026-10-22; number not recorded. Word edition `docs/reports/paper_e/aair_journal/` (14 pages; intihal.net similarity 1%). Withdrawn from *Computación y Sistemas* (submission 6783 of 2026-10-04) by the author for its queue; withdrawal confirmed by the editor. Record: `aair_journal/AAIR_SUBMISSION.md`. Zenodo 0.8.0, [10.5281/zenodo.23142429](https://doi.org/10.5281/zenodo.23142429) |
 | **F** | *How Dataset-Dependent Are Tabular Explainability Benchmarks?* | *Journal of Computer Sciences Institute* | **Accepted by the reviewer; final version submitted 2026-10-25** (editor's request of the same day); to be published in Vol. 41 (2026) | Submitted 2026-10-12; submission 10503; 8 pages. Format corrections sent to the editor 2026-10-13. Zenodo 0.15.0, [10.5281/zenodo.23325483](https://doi.org/10.5281/zenodo.23325483). To be published in Vol. 41 (2026) (author, 2026-11-25). Final files: `herrera-vasquez-final.pdf` (no. 47982) and `.docx` (no. 47981), in `submission/final_2026-10-25/`. Review and what was done: `docs/reports/paper_f/README.md`, sections 9 and 10 |
 | **G** | *Do faithfulness metrics agree? Metric-dependent rankings of post-hoc explanations on tabular data* | *Informática y Sistemas* (UTM) | **Under revision**: revision submitted (author, 2026-12-14); first submitted 2026-11-17 (submission 8895) | `docs/reports/paper_g/` (README, `review/BULLETPROOF_REVIEW_2026-11-17.md`); submitted files `submission/paper_g_blind.docx` (16 pp) and `Figure_1..5.png`, from PR #144 (`db0be47da`). Run: PR #123; analysis: #126-#140 |
-| **H** | *How Many Samples Are Enough? Compute Budget Against Explanation Quality in Post-Hoc Tabular Explainability* | *Journal of Computer Sciences Institute* | **Rewritten 2026-12-14; not submitted** (open item 12) | `docs/reports/paper_h/` (RESULTS_L1OFF_2026-12-13, ANALYSIS_PLAN section 6 deviations 1-9; review `review/DEEP_REVISION_2026-12-12.md`); 8 pp; 225 claims registered (RCA-001). Runs: first (capped) `experiments/exp_h/full/`, re-run `experiments/exp_h/l1off/full/` (160 shards, `1d6f458ca`). Zenodo 0.17.0, [10.5281/zenodo.25124538](https://doi.org/10.5281/zenodo.25124538), holds only the capped run |
+| **H** | *How Many Samples Are Enough? Compute Budget Against Explanation Quality in Post-Hoc Tabular Explainability* | *Journal of Computer Sciences Institute* | **Rewritten 2026-12-14; not submitted** (open item 12) | `docs/reports/paper_h/` (RESULTS_L1OFF_2026-12-13, ANALYSIS_PLAN section 6 deviations 1-9; review `review/DEEP_REVISION_2026-12-12.md`); 8 pp; 225 claims registered (RCA-001). Runs: first (capped) `experiments/exp_h/full/`, re-run `experiments/exp_h/l1off/full/` (160 shards, `1d6f458ca`). Zenodo 0.18.0, [10.5281/zenodo.25207271](https://doi.org/10.5281/zenodo.25207271), both runs (0.17.0, 10.5281/zenodo.25124538, holds only the capped run) |
 
 - **No submitted paper is rebuilt, edited or re-analysed unless its journal asks for a
   revision.** Record every decision of a journal in this table and in the paper's README.
@@ -107,7 +107,7 @@ Standing task **Task 3 / RCA-001 Phase 2**:
   `paper/g-runs`, lock `paper-g-run-host`, never edited by hand) and
   `~/Documents/GitHub/xai-eval-framework` is a documentation clone.
 - **Paper G branches:** `paper/g-runs` frozen at `04c6dfd84` (merged, PR #123) and kept as the run record; the other Paper G branches were merged and deleted from GitHub on 2026-12-01.
-- `main` holds everything up to pull request #181 and this handoff. `paper/b-ci-revision-1` is
+- `main` holds everything up to pull request #184 and this handoff. `paper/b-ci-revision-1` is
   merged and behind `main`; kept until the editor confirms receipt, then deleted. `paper/b-rev1-runs` (raw cohort B2 rows and
   logs, 6,716 files, about 169 MB; merges cleanly) is ahead of `main`, **not merged**, and
   kept as a branch (author, 2026-12-01); the analyses it feeds are on `main`
@@ -174,11 +174,10 @@ Standing task **Task 3 / RCA-001 Phase 2**:
     rewording of 2026-12-02 (sweep log 2026-12-02); the author sends it after refreshing the Word
     table of contents of the thesis.
 12. **Paper H, before submission:** (a) the author reads the rewritten manuscript
-    (`docs/reports/paper_h/submission/paper_h_blind.pdf`); (b) the author decides the wording of the
-    generative-AI declaration: it lists review and language editing, not drafting, and the assistant
-    drafted much of the rewrite (proposed addition: "drafting and revising text"); (c) new release
-    and Zenodo version with the re-run, then the DOI and the availability statement in the template;
-    (d) check the Word files against the official JCSI template, which is not on the experiment
+    (`docs/reports/paper_h/submission/paper_h_blind.pdf`); (b) the author confirms the generative-AI
+    declaration: on 2026-12-14 "manuscript review" became "references review" (PR #183); the
+    assistant also drafted much of the rewrite and reviewed the manuscript, and recommended naming
+    both; (c) check the Word files against the official JCSI template, which is not on the experiment
     laptop (`paper_h_build_paper.py --reference-doc` took the styles from the previous file).
 
 ## Active constraints
@@ -238,6 +237,9 @@ the end of this handoff. Previous handoff: archive `2026-12-13.md`.
   - Manuscript, figures and submission files rewritten (`5b3a40163`); deviations 8 (elbow
     definitions as coded) and 9 (post hoc H4 tests) logged.
   - 225 Paper H claims registered (`0d17ea08d`). PR #181 merged (`1f59889cb`).
+  - Declaration wording changed on the author's instruction (PR #183).
+  - Release v0.18.0 (`paper-h-jcsi-2026-12-14`, PR #184); Zenodo DOI 10.5281/zenodo.25207271, both
+    runs; cited in the full version of the manuscript. The archived manuscript predates that citation.
 - **Current State:** Paper H is on `main`, not submitted. The `pubs-sync` checks passed on PR #181;
   79 tests passed locally (`tests/pubs` and the Paper H tests).
 - **Next Steps:** open item 12, in its order; then submission by the author.
@@ -246,5 +248,4 @@ the end of this handoff. Previous handoff: archive `2026-12-13.md`.
   - `paper_h.tex` is generated: edit `paper_h_template.tex`, run `build_paper_h.py`, then
     `register_paper_h.py` on a `pubs/*` branch that contains the manuscript change. Neither half
     passes `pubs-sync` alone.
-  - The status line of `RESULTS_L1OFF_2026-12-13.md` still says that the registry describes the
-    capped run; correct it in the next `paper-h` commit.
+  - A change of text alone needs no new Zenodo version; a change of code or data does.
