@@ -1,7 +1,8 @@
 # Paper H: results of the KernelSHAP re-run with `l1_reg=False` (deviation 7)
 
 **Status:** verdicts accepted by the author on 2026-12-14. The manuscript was rewritten from these
-results on that date. The claim registry holds these results (PR #181); Zenodo 0.17.0 still holds the capped run.
+results on that date. The claim registry holds these results (PR #181); Zenodo 0.18.0
+(10.5281/zenodo.25207271) holds both runs.
 
 **Run:** 160/160 shards, 0 failed, 512,000 KernelSHAP rows, commit `1d6f458ca`, host `JonaAsusROG`,
 2026-12-12 14:30 to 2026-12-13 17:12 (`experiments/exp_h/l1off/HOST.md`). Instances, test AUC and
