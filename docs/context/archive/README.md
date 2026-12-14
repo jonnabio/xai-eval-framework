@@ -7,6 +7,7 @@ Read this index, pick the file by date and title, and read only that file
 
 | File | Sections |
 |---|---|
+| [2026-12-13.md](2026-12-13.md) | Latest handoff - 2026-12-13, SESSION END (Paper H deep revision: KernelSHAP cap found; re-run handed to the Linux host) |
 | [2026-12-12.md](2026-12-12.md) | Latest handoff - 2026-12-12, SESSION END (Paper H registered, pilot values re-measured, Zenodo 0.17.0) |
 | [2026-12-01.md](2026-12-01.md) | Latest handoff - 2026-12-01, SESSION END (research ideas documented; GitHub cleaned; PRs #161 to #168 merged) |
 | [2026-11-30.md](2026-11-30.md) | Latest handoff - 2026-11-30, SESSION END (Sakana AI Scientist v3 integration committed, ADR-0024) |
