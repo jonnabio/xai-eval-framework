@@ -6,7 +6,7 @@ Design rules:
 - Sized for JCSI two-column A4 layout (17 cm full-width = 6.69 in; 8 cm single-column = 3.15 in).
 - Okabe-Ito colorblind-safe palette + distinct markers and linestyles for crisp B/W printing.
 - Direct in-chart annotations, despined axes, subtle gridlines, math typography.
-- Every plotted number is read directly from `outputs/analysis/paper_h/full/` (zero hardcoded data).
+- Every plotted number is read directly from `outputs/analysis/paper_h/l1off/full/` (zero hardcoded data).
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT_DATA_DEFAULT = ROOT / "outputs" / "analysis" / "paper_h" / "full"
+OUT_DATA_DEFAULT = ROOT / "outputs" / "analysis" / "paper_h" / "l1off" / "full"
 FIG_DIR_DEFAULT = ROOT / "docs" / "reports" / "paper_h" / "figures"
 
 # Okabe-Ito colorblind-safe palette
@@ -80,6 +80,12 @@ def make_fig1_h1_saturation(data_dir: Path, fig_dir: Path) -> str:
     """Fig. 1 (H1): Multi-metric saturation curves for KernelSHAP (bg=100) and LIME."""
     summary = pd.read_csv(data_dir / "budget_curves_summary.csv")
     elbows = pd.read_csv(data_dir / "h1_multimetric_elbows.csv")
+    absolute = pd.read_csv(data_dir / "absolute_elbows.csv")
+    arms = pd.read_csv(data_dir / "arm_comparison.csv")
+    # 1/(1+nMAE) is averaged over cells, as in the fits of h1_multimetric_elbows.csv.
+    cells = pd.read_csv(data_dir / "budget_curves_by_cell.csv")
+    cells["inv_nmae"] = 1.0 / (1.0 + cells["nmae_bg_k"])
+    inv = cells.groupby(["explainer", "background_size", "budget"])["inv_nmae"].mean()
 
     fig, axes = plt.subplots(1, 2, figsize=(FULL_W, 2.85), sharey=True)
 
@@ -88,22 +94,36 @@ def make_fig1_h1_saturation(data_dir: Path, fig_dir: Path) -> str:
     ks = summary[(summary["explainer"] == "kernelshap") & (summary["background_size"] == 100)]
     ks_avg = ks.groupby("budget", as_index=False).mean(numeric_only=True)
     budgets_ks = ks_avg["budget"].to_numpy()
-    inv_nmae_ks = 1.0 / (1.0 + ks_avg["nmae_bg_k_mean"].to_numpy())
+    inv_nmae_ks = inv.loc[("kernelshap", 100)].loc[budgets_ks].to_numpy()
 
     ax.plot(budgets_ks, ks_avg["repeat_stability_mean"], "-o", color=C_GREEN, ms=4.2, lw=1.6, label=r"Repeat stability ($\rho_{\mathrm{rep}}$)")
     ax.plot(budgets_ks, ks_avg["top5_jaccard_bg_k_mean"], "--s", color=C_BLUE, ms=4.0, lw=1.6, label=r"Top-5 Jaccard ($J_5$)")
     ax.plot(budgets_ks, ks_avg["spearman_bg_k_mean"], "-.^", color=C_VERMILION, ms=4.2, lw=1.6, label=r"Spearman ($\rho$)")
     ax.plot(budgets_ks, inv_nmae_ks, ":D", color=C_PURPLE, ms=3.8, lw=1.6, label=r"Magnitude $1/(1+\mathrm{nMAE})$")
 
-    ax.axvline(512, color=C_DARK, ls="--", lw=1.0, alpha=0.75)
-    ax.axvspan(256, 512, color=C_SKY, alpha=0.14)
+    capped = arms[arms["background_size"] == 100].groupby("budget")["spearman_bg_k_default"].mean()
+    ax.plot(capped.index, capped, "-", color=C_GRAY, lw=1.1, alpha=0.9, zorder=1)
     ax.annotate(
-        "Spearman elbow\n$B = 512$\n(95% CI: [512, 512])",
-        xy=(512, 0.78),
-        xytext=(58, 0.34),
-        fontsize=7.3,
+        "Spearman,\nlibrary default\n(≤ 10 features)",
+        xy=(400, 0.772),
+        xytext=(150, 0.47),
+        fontsize=7.0,
+        color=C_GRAY,
+        arrowprops={"arrowstyle": "->", "color": C_GRAY, "lw": 0.8},
+    )
+    grid = elbows[(elbows["explainer"] == "kernelshap") & (elbows["background_size"] == 100)
+                  & (elbows["reference_mode"] == "within_bg")]["elbow_grid"]
+    ab_ks = absolute[(absolute["explainer"] == "kernelshap") & (absolute["background_size"] == 100)]["elbow_dataset_mean"]
+    ax.axvspan(grid.min(), grid.max(), color=C_SKY, alpha=0.18)
+    ax.axvline(ab_ks.max(), color=C_DARK, ls="--", lw=1.0, alpha=0.75)
+    ax.text(
+        960,
+        0.24,
+        f"band: grid elbows ({grid.min():.0f}–{grid.max():,.0f})\n"
+        f"line: $\\rho \\geq 0.95$, nMAE $\\leq 0.10$ ({ab_ks.max():,.0f})",
+        ha="right",
+        fontsize=7.0,
         color=C_DARK,
-        arrowprops={"arrowstyle": "->", "color": C_DARK, "lw": 0.8},
         bbox={"boxstyle": "round,pad=0.25", "fc": "white", "ec": "#CCCCCC", "alpha": 0.92},
     )
     ax.set_xscale("log", base=2)
@@ -121,7 +141,7 @@ def make_fig1_h1_saturation(data_dir: Path, fig_dir: Path) -> str:
     lm = summary[summary["explainer"] == "lime"]
     lm_avg = lm.groupby("budget", as_index=False).mean(numeric_only=True)
     budgets_lm = lm_avg["budget"].to_numpy()
-    inv_nmae_lm = 1.0 / (1.0 + lm_avg["nmae_bg_k_mean"].to_numpy())
+    inv_nmae_lm = inv.loc[("lime", 0)].loc[budgets_lm].to_numpy()
 
     ax.plot(budgets_lm, lm_avg["repeat_stability_mean"], "-o", color=C_GREEN, ms=4.2, lw=1.6, label=r"Repeat stability ($\rho_{\mathrm{rep}}$)")
     ax.plot(budgets_lm, lm_avg["top5_jaccard_bg_k_mean"], "--s", color=C_BLUE, ms=4.0, lw=1.6, label=r"Top-5 Jaccard ($J_5$)")
@@ -158,8 +178,10 @@ def make_fig1_h1_saturation(data_dir: Path, fig_dir: Path) -> str:
         "vertical axis shows quality score from low to high. Four curves plot repeat stability (solid green circles), "
         "Top-5 Jaccard overlap (dashed blue squares), Spearman rank correlation (dash-dotted vermilion triangles), and "
         "inverse normalized L1 accuracy (dotted purple diamonds). In panel (a) for KernelSHAP, all four metrics climb "
-        "steeply across low budgets and flatten beyond the vertical dashed elbow marker, whereas in panel (b) for LIME, "
-        "all four metrics rise more gradually and continue increasing across the right-hand elbow band."
+        "steeply between 64 and 256 coalitions (the inverse-error score falls slightly before that) and level off near one "
+        "inside the shaded elbow band; a thin grey line shows that Spearman correlation under the library default, which "
+        "keeps at most ten features, levels off far lower. In panel (b) for LIME, all four metrics rise more gradually "
+        "and continue increasing across the right-hand elbow band."
     )
 
 
@@ -178,27 +200,28 @@ def make_fig2_h2_blowup_cliff(data_dir: Path, fig_dir: Path) -> str:
 
     # Panel A: Blowup rate (%) by nsamples / p bin
     ax = axes[0]
-    bar_colors = [C_VERMILION if lbl in ("<0.25", "0.25-0.5", "0.5-1.0") else C_BLUE for lbl in labels]
+    bar_colors = [C_VERMILION if i < 3 else C_ORANGE if i < 5 else C_BLUE for i in range(len(labels))]
     ax.bar(x, pct, color=bar_colors, edgecolor=C_DARK, linewidth=0.5, width=0.68, alpha=0.88)
     ax.errorbar(x, pct, yerr=[err_lo, err_hi], fmt="none", ecolor=C_DARK, elinewidth=0.9, capsize=2.5)
     ax.axvline(2.5, color=C_DARK, ls="--", lw=1.1)
     ax.axvspan(-0.5, 2.5, color=C_VERMILION, alpha=0.07)
-    ax.annotate(
-        f"Under-determined ($\\mathrm{{nsamples}} < p$)\n"
-        f"{hsum['under_det_n_blowups']}/{hsum['total_blowups']} blowups ({hsum['pct_blowups_in_under_det']:.1f}%)\n"
-        f"vs. {hsum['over_det_n_blowups']}/{hsum['over_det_n_obs']:,} when $\\geq p$",
-        xy=(1.0, max(pct) * 0.72),
-        xytext=(2.85, max(pct) * 0.58),
+    ax.axvline(4.5, ymax=0.72, color=C_DARK, ls=":", lw=1.1)
+    n_safe, n_safe_blow = int(h2["n_obs"].iloc[5:].sum()), int(h2["n_blowups"].iloc[5:].sum())
+    ax.text(
+        4.6,
+        max(pct) * 0.62,
+        f"$\\mathrm{{nsamples}} \\geq 4p$:\n{n_safe_blow} of {n_safe:,}",
         fontsize=7.2,
         color=C_DARK,
-        arrowprops={"arrowstyle": "->", "color": C_DARK, "lw": 0.8},
-        bbox={"boxstyle": "round,pad=0.25", "fc": "white", "ec": "#CCCCCC", "alpha": 0.94},
     )
+    ax.text(-0.42, max(pct) * 0.93, f"$< p$:\n{hsum['under_det_n_blowups']:,}\nof {hsum['under_det_n_obs']:,}", fontsize=7.2)
+    ax.text(3.6, max(pct) * 0.93, f"$\\geq p$: {hsum['over_det_n_blowups']:,}\nof {hsum['over_det_n_obs']:,}", fontsize=7.2)
+    ax.set_ylim(0, max(pct) * 1.15)
     ax.set_xticks(x)
     ax.set_xticklabels(labels, rotation=32, ha="right")
     ax.set_xlabel(r"Normalized coalition budget ($\mathrm{nsamples} / p$)")
-    ax.set_ylabel(r"Catastrophic WLS blowups ($\mathrm{nMAE} > 10$, %)")
-    ax.set_title("(a) Solver blowup cliff at $\\mathrm{nsamples} = p$")
+    ax.set_ylabel(r"Blowup rate ($\mathrm{nMAE} > 10$, %)")
+    ax.set_title("(a) Solver blowups peak around $\\mathrm{nsamples} = p$")
     ax.grid(True, axis="y")
     despine(ax)
 
@@ -219,7 +242,7 @@ def make_fig2_h2_blowup_cliff(data_dir: Path, fig_dir: Path) -> str:
     ax2 = ax.twinx()
     l3 = ax2.plot(x, h2["nmae_median"], "-.^", color=C_VERMILION, ms=4.2, lw=1.6, label=r"Median $\mathrm{nMAE}$ (right)")
     ax2.set_ylabel(r"Median normalized $L_1$ error ($\mathrm{nMAE}$)", color=C_VERMILION)
-    ax2.set_ylim(0.0, max(float(h2["nmae_median"].max()) * 1.15, 1.3))
+    ax2.set_ylim(0.0, float(h2["nmae_median"].max()) * 1.15)
     ax2.spines["top"].set_visible(False)
 
     lines = l1 + l2 + l3
@@ -240,11 +263,12 @@ def make_fig2_h2_blowup_cliff(data_dir: Path, fig_dir: Path) -> str:
     return (
         "Two-panel chart analyzing KernelSHAP across ordered bins of the normalized coalition budget ratio (nsamples "
         "divided by encoded feature count) split by a vertical dashed boundary at unity. Panel (a) is a bar chart with "
-        "confidence-interval error bars showing catastrophic solver blowup rates: nearly all blowups cluster in the "
-        "shaded under-determined bins below unity and vanish once the coalition budget exceeds the feature count. "
-        "Panel (b) overlays mean Spearman correlation and Top-5 Jaccard on the left vertical axis against median "
-        "normalized L1 error on the right vertical axis, showing fidelity rising and error dropping sharply across the "
-        "same threshold."
+        "confidence-interval error bars showing catastrophic solver blowup rates: the rate rises towards unity, is highest "
+        "in the two bins on either side of it, falls almost to zero between two and four times the feature count, and is "
+        "zero from four times the feature count, marked by a dotted line. Panel (b) overlays mean Spearman correlation "
+        "and Top-5 Jaccard on the left vertical axis against median normalized L1 error on the right vertical axis: "
+        "fidelity stays low up to twice the feature count and then rises sharply, while the error peaks between one and "
+        "two times the feature count and then falls."
     )
 
 
@@ -280,18 +304,18 @@ def make_fig3_h3_pareto(data_dir: Path, fig_dir: Path) -> str:
     ax.annotate(
         f"$K=10, B=2048$\nbias ceiling ($\\rho={k10_2048['spearman_ref']:.3f}$)",
         xy=(k10_2048["wall_seconds"], k10_2048["spearman_ref"]),
-        xytext=(0.35, 0.50),
+        xytext=(0.33, 0.60),
         fontsize=7.0,
         color=C_VERMILION,
         arrowprops={"arrowstyle": "->", "color": C_VERMILION, "lw": 0.8},
         bbox={"boxstyle": "round,pad=0.2", "fc": "white", "ec": C_VERMILION, "alpha": 0.9},
     )
     ax.annotate(
-        f"Sweet spot: $K=50$–$100, B=512$\n"
+        f"$K=50$–$100, B=512$\n"
         f"$\\rho={k50_512['spearman_ref']:.3f}$–${k100_512['spearman_ref']:.3f}$ "
         f"({k500_512['wall_seconds']/k100_512['wall_seconds']:.1f}×–{k500_512['wall_seconds']/k50_512['wall_seconds']:.1f}× faster)",
         xy=(k100_512["wall_seconds"], k100_512["spearman_ref"]),
-        xytext=(0.022, 0.815),
+        xytext=(0.019, 0.985),
         fontsize=6.9,
         color=C_DARK,
         arrowprops={"arrowstyle": "->", "color": C_DARK, "lw": 0.8},
@@ -301,7 +325,7 @@ def make_fig3_h3_pareto(data_dir: Path, fig_dir: Path) -> str:
     ax.set_xscale("log")
     ax.set_xlabel("Mean wall time per explanation (s, log scale)")
     ax.set_ylabel(r"Spearman $\rho$ vs. $K=500$ exact anchor")
-    ax.set_ylim(0.28, 0.88)
+    ax.set_ylim(0.30, 1.06)
     ax.set_title("(a) KernelSHAP accuracy–runtime Pareto frontier")
     ax.grid(True, which="major")
     ax.legend(loc="lower right", frameon=True, framealpha=0.92, edgecolor="#DDDDDD", ncol=2, fontsize=6.9)
@@ -339,7 +363,7 @@ def make_fig3_h3_pareto(data_dir: Path, fig_dir: Path) -> str:
         "Panel (a) plots mean wall time per explanation on a logarithmic horizontal axis against Spearman rank "
         "correlation relative to the largest-background exact reference on the vertical axis, with separate styled lines "
         "for each background size and a shaded Pareto envelope: the smallest background plateaus early at a lower bias "
-        "ceiling, while intermediate backgrounds achieve near-maximal fidelity at a fraction of the largest background's "
+        "ceiling, while intermediate backgrounds approach the rank fidelity of the largest one at a fraction of its "
         "runtime. Panel (b) is a horizontal bar chart showing the share of total sweep compute time, with the largest "
         "background accounting for the majority of total runtime and LIME accounting for the smallest share."
     )
@@ -367,6 +391,8 @@ def make_fig4_h4_feature_type_split(data_dir: Path, fig_dir: Path) -> str:
         ax.plot([row["lime5k_stab"], row["ks512_stab"]], [yi, yi], color=C_GRAY, lw=1.1, zorder=1)
     ax.scatter(ordered["lime5k_stab"], y, color=C_VERMILION, marker="o", s=28, zorder=3, label="LIME (5,000 default)")
     ax.scatter(ordered["ks512_stab"], y, color=C_BLUE, marker="s", s=28, zorder=3, label="KernelSHAP ($K=100, B=512$)")
+    ax.scatter(ordered["ks2048_stab"], y, facecolors="none", edgecolors=C_BLUE, marker="^", s=26, linewidths=1.0,
+               zorder=4, label="KernelSHAP ($K=100, B=2048$)")
     ax.axhline(split_y, color=C_DARK, ls="--", lw=0.9)
     ax.axhspan(-0.5, split_y, color=C_VERMILION, alpha=0.06)
     ax.axhspan(split_y, len(ordered) - 0.5, color=C_GREEN, alpha=0.05)
@@ -397,23 +423,23 @@ def make_fig4_h4_feature_type_split(data_dir: Path, fig_dir: Path) -> str:
     ax.set_ylim(0.36, 1.03)
     ax.set_xlabel(r"Encoded width $p$ (log scale)")
     ax.set_ylabel(r"Repeat stability $\rho_{\mathrm{rep}}$")
-    ax.text(4.3, 0.42, "filled: pure numeric\nhollow: mixed / categorical", fontsize=7.0, color=C_DARK)
+    ax.text(4.3, 0.42, "LIME 5,000 and KernelSHAP 512\nfilled: pure numeric\nhollow: mixed / categorical", fontsize=7.0, color=C_DARK)
     ax.set_title("(b) Stability against encoded width (post hoc)")
     ax.grid(True)
     despine(ax)
 
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 1.04), ncol=2, frameon=False)
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 1.04), ncol=3, frameon=False)
     fig.tight_layout()
     save_multi(fig, fig_dir, "fig4_h4_feature_type_split")
 
     return (
         "Two-panel horizontal dumbbell chart comparing default LIME (vermilion circles) against intermediate-budget "
-        "KernelSHAP (blue squares) across all sixteen tabular datasets listed along the vertical axis and separated by "
+        "KernelSHAP (blue squares at 512 coalitions, hollow blue triangles at 2,048) across all sixteen tabular datasets listed along the vertical axis and separated by "
         "a horizontal dashed line into pure-numeric datasets at the top and mixed or categorical datasets at the bottom. "
         "Panel (a) plots run-to-run repeat stability on the horizontal axis: LIME remains highly stable on every "
-        "pure-numeric dataset but drops sharply across mixed and categorical datasets, whereas KernelSHAP remains "
-        "higher across both groups. Panel (b) is a scatter plot of repeat stability against encoded width on a "
+        "pure-numeric dataset but drops sharply across mixed and categorical datasets; KernelSHAP matches or exceeds LIME "
+        "on most datasets at 512 coalitions and on all at 2,048, with its lowest values on the two widest tables. Panel (b) is a scatter plot of repeat stability against encoded width on a "
         "logarithmic horizontal axis, filled markers for pure-numeric and hollow markers for mixed or categorical "
         "datasets: the stability of both methods falls as width grows, and at matched widths LIME is less stable on "
         "mixed or categorical datasets than on pure-numeric ones."
@@ -436,7 +462,7 @@ def main(argv: list[str] | None = None) -> int:
         [
             "# Paper H — Figure Alternative Descriptions (JCSI Accessibility Requirement)",
             "",
-            "Each figure is generated deterministically by `scripts/paper_h_figures.py` from `outputs/analysis/paper_h/full/`.",
+            "Each figure is generated deterministically by `scripts/paper_h_figures.py` from `outputs/analysis/paper_h/l1off/full/`.",
             "",
             "## Figure 1 (`fig1_h1_saturation_elbows`)",
             alt1,

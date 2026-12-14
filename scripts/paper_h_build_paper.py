@@ -2,7 +2,10 @@
 """Build Paper H JCSI PDFs (blind & full) via Tectonic and DOCX (blind & full) via Pandoc/JCSI template.
 
 Usage:
-    python scripts/paper_h_build_paper.py [--no-docx]
+    python scripts/paper_h_build_paper.py [--no-docx] [--reference-doc FILE.docx]
+
+The JCSI template is not in git. Without it, pass an earlier submission .docx built with it as
+--reference-doc: pandoc takes the styles, headers and footers from that file.
 
 Checks enforced automatically:
 1. Abstract length strictly <= 800 characters (spaces included), per JCSI rules.
@@ -173,7 +176,7 @@ def _resolve_iffull(tex: str, is_full: bool) -> str:
     return pattern.sub(_repl, tex)
 
 
-def build_docx(variant: str, out_docx: Path) -> None:
+def build_docx(variant: str, out_docx: Path, reference: Path | None = None) -> None:
     pandoc = shutil.which("pandoc")
     if not pandoc:
         print(f"  [docx:{variant}] skipped (pandoc not on PATH)")
@@ -216,7 +219,7 @@ def build_docx(variant: str, out_docx: Path) -> None:
             "-o",
             str(out_docx),
         ]
-        tpl = JCSI_TEMPLATE if JCSI_TEMPLATE.is_file() else (FALLBACK_JCSI_TEMPLATE if FALLBACK_JCSI_TEMPLATE.is_file() else None)
+        tpl = reference or (JCSI_TEMPLATE if JCSI_TEMPLATE.is_file() else (FALLBACK_JCSI_TEMPLATE if FALLBACK_JCSI_TEMPLATE.is_file() else None))
         if tpl is not None:
             cmd.append(f"--reference-doc={tpl}")
         proc = subprocess.run(cmd, cwd=PAPER_DIR, capture_output=True, text=True)
@@ -238,6 +241,7 @@ def build_docx(variant: str, out_docx: Path) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-docx", action="store_true")
+    parser.add_argument("--reference-doc", type=Path)
     args = parser.parse_args(argv)
 
     tex = TEX_PATH.read_text(encoding="utf-8")
@@ -257,8 +261,8 @@ def main(argv: list[str] | None = None) -> int:
             raise RuntimeError(f"JCSI page limit violated on {name} PDF: {pg} pages (must be 4..8)")
 
     if not args.no_docx:
-        build_docx("blind", BUILD_DIR / "paper_h_blind.docx")
-        build_docx("full", BUILD_DIR / "herrera-vasquez.docx")
+        build_docx("blind", BUILD_DIR / "paper_h_blind.docx", args.reference_doc)
+        build_docx("full", BUILD_DIR / "herrera-vasquez.docx", args.reference_doc)
 
     print("[paper_h_build_paper] SUCCESS: all JCSI constraints satisfied.")
     return 0

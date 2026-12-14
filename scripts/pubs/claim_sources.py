@@ -773,7 +773,7 @@ def resolve(expr: str) -> float:
 
     if kind == "paper_h":
         # Paper H (compute budget against explanation quality): one value of the tables that
-        # docs/reports/paper_h/scripts/build_paper_h.py reads from outputs/analysis/paper_h/full/
+        # docs/reports/paper_h/scripts/build_paper_h.py reads from outputs/analysis/paper_h/l1off/full/
         # and paper_h_config.toml, addressed as the placeholders of paper_h_template.tex
         # address it. x<factor> scales to the printed unit (x100 percentage, x0.001 thousands,
         # x100000 the mantissa of 8.3 x 10^-5).
