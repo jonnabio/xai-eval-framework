@@ -1,5 +1,10 @@
 # Paper H (RI-006 / G2) — Confirmatory Results Report
 
+> **Superseded for KernelSHAP (2026-12-14).** This report describes the first run, in which `shap` kept at most
+> 10 features per KernelSHAP explanation (ANALYSIS_PLAN.md, deviation 7). The results and verdicts in force are in
+> [RESULTS_L1OFF_2026-12-13.md](RESULTS_L1OFF_2026-12-13.md). The budget rules of section 3 (2p, 512) are withdrawn.
+> Kept as the record of the library-default arm.
+
 **Working title:** *How Many Samples Are Enough? Compute Budget Against Explanation Quality in Post-Hoc Tabular Explainability*  
 **Venue:** *Journal of Computer Sciences Institute* (JCSI, ISSN 2544-0764; see [VENUE_JCSI.md](VENUE_JCSI.md))  
 **Prespecified plan:** [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) v1.2 (committed at `acf5a27bc` prior to shard 1; an internal prespecification, not an external registry)  

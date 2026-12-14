@@ -1,7 +1,7 @@
 # Paper H: results of the KernelSHAP re-run with `l1_reg=False` (deviation 7)
 
-**Status:** results for the author's review. The verdicts below are proposals. The manuscript,
-`RESULTS_REPORT.md`, the claim registry and Zenodo are unchanged and still describe the capped run.
+**Status:** verdicts accepted by the author on 2026-12-14. The manuscript was rewritten from these
+results on that date. The claim registry and Zenodo (0.17.0) still describe the capped run.
 
 **Run:** 160/160 shards, 0 failed, 512,000 KernelSHAP rows, commit `1d6f458ca`, host `JonaAsusROG`,
 2026-12-12 14:30 to 2026-12-13 17:12 (`experiments/exp_h/l1off/HOST.md`). Instances, test AUC and
@@ -11,7 +11,7 @@ first-run rows the script reproduces the first `hypothesis_summary.json` (`--sel
 
 ## Verdicts
 
-| Hypothesis | Capped run | Re-run (proposed) | Main evidence |
+| Hypothesis | Capped run | Re-run (accepted 2026-12-14) | Main evidence |
 |---|---|---|---|
 | H1 | Saturation supported; ordering reversed | **Ordering not supported, and not reversed; saturation at 512 withdrawn** | See below |
 | H2 | Supported; none at B >= 2p | **Supported; the safe multiple is 4p, not 2p; blowups also occur just above p** | 30,465 blowups; 0 of 284,000 at B >= 4p |
@@ -101,7 +101,7 @@ about 2p the full regression is ill-conditioned and its error is larger than tha
 - The feature-type split for LIME is unchanged. KernelSHAP at B = 512 now shows one too (0.962 numeric,
   0.842 mixed, P = 0.023), with the lowest values in the two widest tables, `adult` and `amazon_employee`.
 
-## Statements in the manuscript that no longer hold
+## Statements of the first manuscript that no longer held (all removed 2026-12-14)
 
 1. "Rank fidelity saturated at 512 coalitions."
 2. The H1 ordering "was reversed".

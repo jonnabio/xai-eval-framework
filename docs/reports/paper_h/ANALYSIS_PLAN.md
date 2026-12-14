@@ -157,3 +157,14 @@ the manuscript now prints them as written here, with plain verdicts.
    Hypotheses H1-H5 are unchanged. The prespecified absolute elbow criterion (rho >= 0.95 and
    nMAE <= 0.10, section 3.3), which the first report omitted, is reported in the re-analysis.
    Instructions: `RERUN_KERNELSHAP_L1OFF.md`.
+8. **Elbow definitions as coded (clarification, logged 2026-12-14).** Section 3.3 says "per dataset and
+   model family" and ">= 95% of the asymptotic ceiling". The code (`paper_h_lib.py`,
+   `fit_saturation_elbow`), unchanged since the first run, fits the curve averaged over the 16 datasets
+   and has two relative elbows: the grid elbow uses 95% of the observed range, q_min + 0.95 (q_max - q_min),
+   or the value 0.95 if lower; the continuous elbow uses 95% of the fitted asymptote. The first manuscript
+   described both as 95% of the asymptote. The manuscript now states the definitions as coded. The
+   absolute elbow is computed on the averaged curve and per dataset. No value changes.
+9. **H4 tests (post hoc, logged 2026-12-14).** The Wilcoxon tests of KernelSHAP against LIME stability and
+   the correlations of their gap with p (`h4_stability_gap_vs_p.csv`) were added after the re-run. They
+   are reported as post hoc and uncorrected. The "higher relative error" clause of H4, omitted from the
+   first manuscript, is now printed and reported as not testable (the two errors have different references).
