@@ -12,6 +12,9 @@ revision.
 statement, an APA 7 / DOI check and a citation of an *Informática y Sistemas* article (due
 2026-12-14). Built in `revision_1/` (see its README); `submission/` stays frozen, and
 `scripts/build_paper_g.py` now needs `--out` to build.
+**Revision 1 submitted; editor 2026-12-14: proceeding to review.** Similarity screening cleared
+on 2026-12-10 (author, 2026-12-14). Submission 8895 stays the number. Wait for the reviewers;
+do not rebuild or edit unless the journal asks.
 **Venue:** *Informática y Sistemas* (UTM, Ecuador), English, 8–16 pages (`VENUE.md`).
 **Lane:** `paper-g`, branch `paper/g-metric-agreement`, main folder (registered in PR #116).
 **Origin:** Idea G1 of the 2026-11-13 session. The other candidates (G2–G6) are in
