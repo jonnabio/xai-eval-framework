@@ -93,15 +93,15 @@ These studies either analyse one estimator or vary one budget axis at a time. Mi
 
 \subsection{Research objective and hypotheses}
 
-The study asks: \textit{how do the fidelity, stability and cost of KernelSHAP and LIME change with sample and background budgets on tabular data, and where does added compute stop improving explanation quality?} Five hypotheses were fixed in the analysis plan, versioned in the repository before any confirmatory run; they are stated here as prespecified:
+The study asks: \textit{how do the fidelity, stability and cost of KernelSHAP and LIME change with sample and background budgets on tabular data, and where does added compute stop improving explanation quality?} Five hypotheses were fixed in the analysis plan, versioned in the repository before any confirmatory run. They are restated here in plain terms with their prespecified thresholds; the full formal statements are in the archived plan. Here $B$ is the sample budget, the number of coalitions KernelSHAP evaluates ($\mathrm{nsamples}$) or of perturbations LIME draws; $p$ is the number of encoded features; $K$ is the number of background rows; $\rho$ is Spearman's rank correlation with the reference attributions; and $\mathrm{nMAE}$ is the attribution error relative to the size of the reference attributions (Section~\ref{sec:metrics}).
 \begin{itemize}
   \setlength{\itemsep}{1pt}
   \setlength{\parskip}{0pt}
-  \item \textbf{H1 (saturation elbows):} quality as a function of budget $B$ follows a concave power law $q(B) = a - b B^{-c}$ ($b, c > 0$), and elbows ($\ge 95\%$ of the asymptote) occur earlier for top-$k$ overlap and repeat stability than for Spearman rank correlation and magnitude error.
-  \item \textbf{H2 (under-determined regime):} when $\mathrm{nsamples} < p$, KernelSHAP shows steep fidelity collapse and catastrophic blowups ($\mathrm{nMAE} > 10$) that vanish once $\mathrm{nsamples}$ exceeds a small multiple of $p$.
-  \item \textbf{H3 (two-axis asymmetry):} a background of $K = 10$ rows imposes a bias ceiling against the $K = 500$ anchor that larger $\mathrm{nsamples}$ cannot remove, whereas $K = 500$ dominates runtime, so intermediate settings ($K \in \{50, 100\}$, $\mathrm{nsamples} \in \{256, 512\}$) are Pareto-superior.
-  \item \textbf{H4 (dimensionality):} both methods converge rapidly for $p \le 10$; as $p$ grows, LIME degrades faster than KernelSHAP, leaving LIME at 5,000 and 10,000 samples less stable than KernelSHAP at 512--2,048 coalitions, with higher relative error.
-  \item \textbf{H5 (estimand alignment):} default \texttt{shap} calls introduce silent estimand mismatches; explicit masker sizing and exact additive outputs remove them, to a discrepancy below $10^{-6}$ on exhaustive low-$p$ tasks.
+  \item \textbf{H1 (diminishing returns):} quality rises with $B$ but levels off, and the measures a user reads first, the top-ranked features and run-to-run agreement, reach 95\% of their ceiling at smaller budgets than the full ranking ($\rho$) and the error in attribution size ($\mathrm{nMAE}$).
+  \item \textbf{H2 (too few samples):} when KernelSHAP draws fewer coalitions than there are features ($\mathrm{nsamples} < p$), its regression is under-determined: fidelity collapses and some explanations blow up, with errors more than ten times the size of the attributions ($\mathrm{nMAE} > 10$). These failures disappear once $\mathrm{nsamples}$ is a small multiple of $p$.
+  \item \textbf{H3 (two budgets, not one):} with only $K = 10$ background rows, a bias against the $K = 500$ reference remains that more coalitions cannot remove, while $K = 500$ takes most of the runtime; intermediate settings ($K = 50$--$100$, $\mathrm{nsamples} = 256$--$512$) therefore give the best accuracy for their cost (Pareto-superior).
+  \item \textbf{H4 (more features favour KernelSHAP):} on narrow tables ($p \le 10$) both methods settle quickly; as features are added LIME falls behind faster, so that even at 5,000 or 10,000 samples it is less stable and has higher relative error than KernelSHAP at 512--2,048 coalitions.
+  \item \textbf{H5 (library defaults change the target):} default \texttt{shap} calls silently compute a different quantity from the one intended; sizing the background explicitly and explaining the model's exact additive output removes the difference, to below $10^{-6}$ on small tables where every coalition can be enumerated.
 \end{itemize}
 
 \section{Materials and methods}
@@ -154,7 +154,7 @@ with $v_Z(S) = |Z|^{-1} \sum_{z \in Z} f_{\mathrm{native}}(x_S, z_{\bar{S}})$. W
 
 The first confirmatory run used the third default unknowingly, so it measured a capped estimator and not the full WLS regression over $p$ features. All 160 KernelSHAP shards were therefore run again with \texttt{l1\_reg=False} on the same machine, with the same seeds, instances, models, backgrounds and references; the LIME records, which the default does not affect, were kept. This is a logged deviation made with knowledge of the first results; the hypotheses were not changed. Unless stated otherwise, KernelSHAP results are those of the second run. The first run is reported as the \textit{library-default} arm.
 
-\subsection{Metrics, curve fitting, and statistical tests}
+\subsection{Metrics, curve fitting, and statistical tests}\label{sec:metrics}
 
 Each explanation call was wrapped in a row-counting meter recording evaluated model rows and single-threaded wall time. For an estimate $\hat{\phi} \in \mathbb{R}^p$ and reference $\phi^{\star}$, rank fidelity is Spearman's $\rho(\hat{\phi}, \phi^{\star})$ and magnitude error is the normalised $L_1$ error of Eq.~\eqref{eq:nmae},
 \begin{equation}
