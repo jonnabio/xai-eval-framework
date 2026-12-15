@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-14, by `claude-2026-12-14-paper-h-l1off`: session end; Paper H rewritten on the re-run, claims registered, Zenodo 0.18.0 cited (PRs #181-#186).
+**Last updated:** 2026-12-14, by `claude-2026-12-14-paper-h-l1off`: session end; Paper H rewritten on the re-run, claims registered, Zenodo 0.18.0 cited (PRs #181-#187); merged Paper H branches deleted.
 
 ## Current objective
 
@@ -108,20 +108,17 @@ Standing task **Task 3 / RCA-001 Phase 2**:
   `paper/g-runs`, lock `paper-g-run-host`, never edited by hand) and
   `~/Documents/GitHub/xai-eval-framework` is a documentation clone.
 - **Paper G branches:** `paper/g-runs` frozen at `04c6dfd84` (merged, PR #123) and kept as the run record; the other Paper G branches were merged and deleted from GitHub on 2026-12-01.
-- `main` holds everything up to pull request #186 (this handoff). `paper/b-ci-revision-1` is
+- `main` holds everything up to pull request #187 and this handoff. `paper/b-ci-revision-1` is
   merged and behind `main`; kept until the editor confirms receipt, then deleted. `paper/b-rev1-runs` (raw cohort B2 rows and
   logs, 6,716 files, about 169 MB; merges cleanly) is ahead of `main`, **not merged**, and
   kept as a branch (author, 2026-12-01); the analyses it feeds are on `main`
   (`outputs/analysis/paper_b_rev1/`, `revision_1/results/`). `thesis/rca-001-phase-2`
   is merged (PR #167) and takes `main` when the thesis lane resumes.
 - **Branches on GitHub:** `main`, `pubs/research-ideas-backlog`, `thesis/rca-001-phase-2`,
-  `paper/b-ci-revision-1`, `paper/b-rev1-runs`, `paper/g-runs`,
-  `pubs/paper-h-lane-and-sakana-hardening`; open PRs: `paper/g-editor-rev1-2026-12-07`,
-  `pubs/context-paper-g-rev1-2026-12-07`; merged, not deleted (the author's choice
-  to delete): `paper/h-budget-quality`, `paper/h-kernelshap-l1off`, `paper/h-ai-declaration`,
-  `pubs/paper-h-l1off-claims`, `pubs/release-0.18.0`, `pubs/paper-h-zenodo-0.18.0`,
-  `pubs/session-end-2026-12-14`, `pubs/session-end-2026-12-14-final`. Eighteen merged branches were
-  deleted on 2026-12-01 (author). On the other machines: `git fetch --prune`, and do not push an
+  `paper/b-ci-revision-1`, `paper/b-rev1-runs`, `paper/g-runs`; open PRs:
+  `paper/g-editor-rev1-2026-12-07`, `pubs/context-paper-g-rev1-2026-12-07`. Eighteen merged branches
+  were deleted on 2026-12-01 (author); nine merged Paper H branches on 2026-12-14 (author), including
+  `pubs/paper-h-lane-and-sakana-hardening` of 2026-12-03. On the other machines: `git fetch --prune`, and do not push an
   old local copy of a deleted branch.
 - **Research ideas:** the full list (RI-001 to RI-020, with G1 to G12) is in
   `docs/planning/paper_ideas_g2_g6_2026-11-13.md`; `docs/planning/research_ideas.md` only points
