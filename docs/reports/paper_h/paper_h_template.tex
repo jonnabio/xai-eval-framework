@@ -91,7 +91,7 @@ These studies either analyse one estimator or vary one budget axis at a time. Mi
 
 \subsection{Research objective and hypotheses}
 
-The study asks: \textit{how do the fidelity, stability and cost of KernelSHAP and LIME change with sample and background budgets on tabular data, and where does added compute stop improving explanation quality?} Five hypotheses were fixed in the analysis plan (commit \texttt{acf5a27bc}) before any confirmatory run; they are stated here as prespecified:
+The study asks: \textit{how do the fidelity, stability and cost of KernelSHAP and LIME change with sample and background budgets on tabular data, and where does added compute stop improving explanation quality?} Five hypotheses were fixed in the analysis plan, versioned in the repository before any confirmatory run; they are stated here as prespecified:
 \begin{itemize}
   \setlength{\itemsep}{1pt}
   \setlength{\parskip}{0pt}
@@ -175,7 +175,7 @@ was fitted by bounded nonlinear least squares to the curve averaged over the 16 
 
 \section{Selected results}
 
-All 160 shards of both runs completed without failure (commits \texttt{acf5a27bc} and \texttt{1d6f458ca}); the reported arms took <<hs:h3_pareto:wall_time_shares_pct.total_sweep_core_hours:f1>> core-hours.
+All 160 shards of both runs completed without failure; the reported arms took <<hs:h3_pareto:wall_time_shares_pct.total_sweep_core_hours:f1>> core-hours.
 
 \subsection{Reference alignment and the library default (H5)}
 
@@ -348,7 +348,7 @@ Future work should test LIME with declared categorical features, $k$-means backg
 
 \section*{Data and code availability}
 \iffull
-All 16 datasets are public via OpenML. The analysis plan, experiment scripts, the compressed raw instance-level shards of both runs, aggregated statistical tables, and figure generators are openly archived at \paperhrepo{} and on Zenodo (version 0.18.0, \paperharchive{}).
+All 16 datasets are public via OpenML. The analysis plan, experiment scripts, the compressed raw instance-level shards of both runs, aggregated statistical tables, and figure generators are openly archived at \paperhrepo{} and on Zenodo (version 0.18.0, \paperharchive{}). The analysis plan was committed at \texttt{acf5a27bc}, before the first confirmatory shard; the first run is stamped with that commit and the re-run with \texttt{1d6f458ca}.
 \else
 All 16 datasets are public via OpenML. The analysis plan, experiment code, compressed raw instance-level shards of both runs, aggregated tables, and figure generators are available in a public repository whose link is omitted for double-blind review.
 \fi
