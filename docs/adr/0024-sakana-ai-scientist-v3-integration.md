@@ -103,14 +103,35 @@ integrate Sakana AI's **AI Scientist v3** (`The Agentic Scientist`,
     (`src/orchestrator/state.py:6`, `src/final_evaluation/runner.py:6`) and calls `os.killpg`
     (`src/investigation/runtime.py`), so `agsci doctor` and `agsci run` (including `--dry-run`)
     fail under native Win32 Python with `ModuleNotFoundError: No module named 'fcntl'`.
-  - *Local WSL2 + Docker Desktop on Windows (recommended local workflow):* Running `agsci` inside
-    a local WSL2 Linux distro (e.g., `wsl --install -d Ubuntu`) with Docker Desktop WSL2
-    integration enabled keeps the entire workflow on the local Windows workstation — no external
-    Linux server is required. Phase F POSIX validation (`uv run agsci --help` `exit 0`,
-    `agsci doctor` 15 ok, `agsci doctor examples/circpack` 22 ok / scaffold ready, and
-    `agsci run examples/circpack --dry-run` `exit 0` across all 6 containerized phases) was
-    verified locally inside an ephemeral Linux container on Docker Desktop mounting
-    `tools/sakana` read-only.
+  - *Local WSL2 + Docker Desktop on Windows (verified live 2026-11-30):* Local WSL2
+    `Ubuntu 26.04.1 LTS` (kernel `6.18.58.1-microsoft-standard-WSL2`) with Docker Desktop WSL2
+    integration enabled (`Docker 29.10.1`) and an isolated Linux venv on fast ext4 storage
+    (`UV_PROJECT_ENVIRONMENT="$HOME/.venvs/sakana"`) keeps 100% of the workflow on the local
+    Windows workstation — no external Linux server is required. Verified live inside WSL2:
+    `uv run agsci doctor` (**13 ok, 0 failures**; `docker daemon: reachable`, `gpus: 1 visible`,
+    `agent image: agentic-scientist/agent-cli:latest`) and
+    `uv run agsci doctor examples/circpack agent.name=gemini` (**21 ok, 0 failures**;
+    `task: circpack: scaffold ready`).
+- **Verified upstream `agsci run` defaults & project overrides:**
+  - `agsci run` defaults to `container.enabled=true`, `agent.name=claude`,
+    `investigation.execution.max_idea_cycles=3`, and all 6 phases including `paper`
+    (`task_drafting,investigation,ablations,final_evaluation,posthoc,paper`); external `review` is
+    off by default. Standalone `agsci investigate` defaults to `container.enabled=false` and 20
+    cycles and must not be used bare.
+  - Project campaigns launched through `run-campaign` therefore explicitly pass `agent.name=gemini`
+    (never `agent.reasoning_effort`, which Sakana rejects for Gemini) and explicit
+    `execution.phases=...` (starting with `execution.phases=investigation
+    investigation.execution.max_idea_cycles=1` for pilots; dropping `final_evaluation` on
+    hand-written tasks without `task_contract.json`).
+- **Tracked task definitions and provenance (Rule 8):**
+  - Raw campaign outputs remain gitignored (`tools/sakana/results/`, `sakana_runs/`).
+  - Tracked exploratory task definitions (`task.md`, `evaluate.py`, `capture.py`, `program_0/`,
+    vendored `resources/` with source commit SHA & SHA-256) live under
+    `exploratory/sakana_tasks/<study_id>/` and are owned by that study's lane in
+    `scripts/pubs/lanes.toml`.
+  - Each approved run records a tracked provenance entry (`SAKANA_PROVENANCE.md` / `provenance.json`)
+    in the study's report folder (`run_id`, pinned Sakana commit, Hydra overrides, seeds, and
+    SHA-256 of `evaluate.py`).
 - **Financial controls:** API token spend scales with
   `max_idea_cycles × max_program_evals_per_attempt × workers × phases` (default `agsci run` uses
   3 cycles; `preset=paper` uses 20 cycles; ablations default to 5 replications; optional `review`

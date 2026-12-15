@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-02, by `claude-2026-12-02-abstract-wording`: Resumen and Abstract reworded ("controladas y trazables" plus the random-forest limit); Paper G editor and Compilatio points recorded.
+**Last updated:** 2026-12-14, by `claude-2026-12-14-paper-h-l1off`: session end; Paper H rewritten on the re-run, claims registered, Zenodo 0.18.0 cited (PRs #181-#187); merged Paper H branches deleted.
 
 ## Current objective
 
@@ -16,8 +16,16 @@ Gürfidan). Wait for the decision; do not rebuild unless the journal asks. Recor
 
 **Paper G** (*Do faithfulness metrics agree?*, lane `paper-g`, *Informática y Sistemas*):
 **SUBMITTED 2026-11-17**, submission 8895 (acknowledged the same day). Pre-submission review,
-reviewer fixes, declarations and template compliance: PRs #143 and #144. Wait for the decision;
-do not rebuild unless the journal asks for a revision.
+reviewer fixes, declarations and template compliance: PRs #143 and #144. **Revision submitted;
+editor status "Under Revision"** (author, 2026-12-14). Wait for the decision. PRs #173 (revision 1)
+and #174 (its context update) are still open.
+
+**Paper H** (*How Many Samples Are Enough?*, lane `paper-h`, JCSI): **rewritten, not submitted.**
+The KernelSHAP arm was re-run with `l1_reg=False` (deviation 7), H1-H5 re-analysed, the verdicts
+accepted by the author (2026-12-14), the manuscript rewritten and its 225 claims registered: PR #181,
+on `main`. Results and verdicts: `docs/reports/paper_h/RESULTS_L1OFF_2026-12-13.md`. Archive: Zenodo 0.18.0,
+10.5281/zenodo.25207271 (release `paper-h-jcsi-2026-12-14`). The capped run
+stays in the paper as the library-default example. **Before submission:** open item 12.
 
 **Paper B, revision 1** (C&I 2067810): **SUBMITTED 2026-11-12** after the editor reopened the
 step left empty on 2026-11-10. Wait for the decision. The thesis objective below is unchanged.
@@ -78,7 +86,8 @@ Standing task **Task 3 / RCA-001 Phase 2**:
 | **D** | *Are explanations less reliable when the model is wrong? Post-hoc explanation quality on misclassified instances* | *Tecnología en Marcha*, AI special issue | **Submitted 2026-10-03** | Through the author account (date given by the author on 2026-10-22); number not recorded. Zenodo 0.5.0, [10.5281/zenodo.23130014](https://doi.org/10.5281/zenodo.23130014) |
 | **E** | *Do Explainers Agree on Which Features Matter? Instance-Level Agreement between SHAP and LIME* | *Advances in Artificial Intelligence Research* (AAIR, DergiPark) | **Revision 1 submitted 2026-11-25** (major revision of 2026-11-24; R1 minor, R2 and R3 major) | Revision: 21 items, `aair_journal/revision_1/` (manuscript 14 pp, changes marked, response 12 pp, supplement 9 pp); Zenodo 0.16.0, [10.5281/zenodo.24518192](https://doi.org/10.5281/zenodo.24518192). First submitted 2026-10-22; number not recorded. Word edition `docs/reports/paper_e/aair_journal/` (14 pages; intihal.net similarity 1%). Withdrawn from *Computación y Sistemas* (submission 6783 of 2026-10-04) by the author for its queue; withdrawal confirmed by the editor. Record: `aair_journal/AAIR_SUBMISSION.md`. Zenodo 0.8.0, [10.5281/zenodo.23142429](https://doi.org/10.5281/zenodo.23142429) |
 | **F** | *How Dataset-Dependent Are Tabular Explainability Benchmarks?* | *Journal of Computer Sciences Institute* | **Accepted by the reviewer; final version submitted 2026-10-25** (editor's request of the same day); to be published in Vol. 41 (2026) | Submitted 2026-10-12; submission 10503; 8 pages. Format corrections sent to the editor 2026-10-13. Zenodo 0.15.0, [10.5281/zenodo.23325483](https://doi.org/10.5281/zenodo.23325483). To be published in Vol. 41 (2026) (author, 2026-11-25). Final files: `herrera-vasquez-final.pdf` (no. 47982) and `.docx` (no. 47981), in `submission/final_2026-10-25/`. Review and what was done: `docs/reports/paper_f/README.md`, sections 9 and 10 |
-| **G** | *Do faithfulness metrics agree? Metric-dependent rankings of post-hoc explanations on tabular data* | *Informática y Sistemas* (UTM) | **Submitted 2026-11-17** (submission 8895; acknowledged the same day) | `docs/reports/paper_g/` (README, `review/BULLETPROOF_REVIEW_2026-11-17.md`); submitted files `submission/paper_g_blind.docx` (16 pp) and `Figure_1..5.png`, from PR #144 (`db0be47da`). Run: PR #123; analysis: #126-#140 |
+| **G** | *Do faithfulness metrics agree? Metric-dependent rankings of post-hoc explanations on tabular data* | *Informática y Sistemas* (UTM) | **Under revision**: revision submitted (author, 2026-12-14); first submitted 2026-11-17 (submission 8895) | `docs/reports/paper_g/` (README, `review/BULLETPROOF_REVIEW_2026-11-17.md`); submitted files `submission/paper_g_blind.docx` (16 pp) and `Figure_1..5.png`, from PR #144 (`db0be47da`). Run: PR #123; analysis: #126-#140 |
+| **H** | *How Many Samples Are Enough? Compute Budget Against Explanation Quality in Post-Hoc Tabular Explainability* | *Journal of Computer Sciences Institute* | **Rewritten 2026-12-14; not submitted** (open item 12) | `docs/reports/paper_h/` (RESULTS_L1OFF_2026-12-13, ANALYSIS_PLAN section 6 deviations 1-9; review `review/DEEP_REVISION_2026-12-12.md`); 8 pp; 225 claims registered (RCA-001). Runs: first (capped) `experiments/exp_h/full/`, re-run `experiments/exp_h/l1off/full/` (160 shards, `1d6f458ca`). Zenodo 0.18.0, [10.5281/zenodo.25207271](https://doi.org/10.5281/zenodo.25207271), both runs (0.17.0, 10.5281/zenodo.25124538, holds only the capped run) |
 
 - **No submitted paper is rebuilt, edited or re-analysed unless its journal asks for a
   revision.** Record every decision of a journal in this table and in the paper's README.
@@ -99,15 +108,17 @@ Standing task **Task 3 / RCA-001 Phase 2**:
   `paper/g-runs`, lock `paper-g-run-host`, never edited by hand) and
   `~/Documents/GitHub/xai-eval-framework` is a documentation clone.
 - **Paper G branches:** `paper/g-runs` frozen at `04c6dfd84` (merged, PR #123) and kept as the run record; the other Paper G branches were merged and deleted from GitHub on 2026-12-01.
-- `main` holds everything up to pull request #168 and this handoff. `paper/b-ci-revision-1` is
+- `main` holds everything up to pull request #187 and this handoff. `paper/b-ci-revision-1` is
   merged and behind `main`; kept until the editor confirms receipt, then deleted. `paper/b-rev1-runs` (raw cohort B2 rows and
   logs, 6,716 files, about 169 MB; merges cleanly) is ahead of `main`, **not merged**, and
   kept as a branch (author, 2026-12-01); the analyses it feeds are on `main`
   (`outputs/analysis/paper_b_rev1/`, `revision_1/results/`). `thesis/rca-001-phase-2`
   is merged (PR #167) and takes `main` when the thesis lane resumes.
 - **Branches on GitHub:** `main`, `pubs/research-ideas-backlog`, `thesis/rca-001-phase-2`,
-  `paper/b-ci-revision-1`, `paper/b-rev1-runs`, `paper/g-runs`. Eighteen merged branches were
-  deleted on 2026-12-01 (author). On the other machines: `git fetch --prune`, and do not push an
+  `paper/b-ci-revision-1`, `paper/b-rev1-runs`, `paper/g-runs`; open PRs:
+  `paper/g-editor-rev1-2026-12-07`, `pubs/context-paper-g-rev1-2026-12-07`. Eighteen merged branches
+  were deleted on 2026-12-01 (author); nine merged Paper H branches on 2026-12-14 (author), including
+  `pubs/paper-h-lane-and-sakana-hardening` of 2026-12-03. On the other machines: `git fetch --prune`, and do not push an
   old local copy of a deleted branch.
 - **Research ideas:** the full list (RI-001 to RI-020, with G1 to G12) is in
   `docs/planning/paper_ideas_g2_g6_2026-11-13.md`; `docs/planning/research_ideas.md` only points
@@ -162,6 +173,12 @@ Standing task **Task 3 / RCA-001 Phase 2**:
     in `docs/review/tesis_cambios_para_tutor_2026-10-12.md` and `.docx`, with the Resumen/Abstract
     rewording of 2026-12-02 (sweep log 2026-12-02); the author sends it after refreshing the Word
     table of contents of the thesis.
+12. **Paper H, before submission:** (a) the author reads the rewritten manuscript
+    (`docs/reports/paper_h/submission/paper_h_blind.pdf`); (b) the author confirms the generative-AI
+    declaration: on 2026-12-14 "manuscript review" became "references review" (PR #183); the
+    assistant also drafted much of the rewrite and reviewed the manuscript, and recommended naming
+    both; (c) check the Word files against the official JCSI template, which is not on the experiment
+    laptop (`paper_h_build_paper.py --reference-doc` took the styles from the previous file).
 
 ## Active constraints
 
@@ -204,37 +221,37 @@ The full list as it stood, with the reason for each: archive `undated-state-sect
   URL and at least 80% date from 2024 or later (`.aceconfig`).
 - **Permissions.** Pushing or merging `main` may be refused to the assistant: try once; if refused, leave it to the author.
 
-## Latest handoff - 2026-12-01, SESSION END (research ideas documented; GitHub cleaned; PRs #161 to #168 merged)
+## Latest handoff - 2026-12-14, SESSION END (Paper H rewritten on the KernelSHAP re-run; claims registered; Zenodo 0.18.0)
 
-Session `claude-2026-12-01-research-ideas` (experiment laptop, Windows; begun 2026-11-30). Lane
-`substrate`; lock released at the end of this handoff. Previous handoff: archive `2026-11-30.md`.
+Session `claude-2026-12-14-paper-h-l1off` (experiment laptop, Windows; begun 2026-12-12). Lanes
+`paper-h` (branch `paper/h-kernelshap-l1off`) and `substrate` (`pubs/*` branches); lock released at
+the end of this handoff. Previous handoff: archive `2026-12-13.md`.
 
 - **Completed:**
-  - Research ideas backlog committed (it was untracked) and pushed: PR #161, merged by the author.
-  - RI-001 to RI-020 documented in `docs/planning/paper_ideas_g2_g6_2026-11-13.md` as part of the
-    same doctoral study, with a table of correspondence to G1 to G12; `research_ideas.md` reduced
-    to a pointer (original text at `41a040f1f`). Corrected: the sources of RI-004, RI-005, RI-009
-    and RI-010; RI-017, RI-019 and RI-020 added to the priority sequence. PR #163 (`c672b6037`),
-    CI passed before and after the merge.
-  - The Sakana integration of the previous handoff was merged by PR #162.
-  - The five planning files of 2026-11-23 checked against PRs #148 to #151 and committed, each
-    marked as superseded (PR #165). The one gap found is closed: Ch. 5 names the Anchors/DiCE
-    format limit (PR #167, wording approved by the author; sweep log and tutor record updated).
-  - GitHub cleaned: 18 merged branches deleted on the author's instruction;
-    `paper/b-rev1-runs` kept (author). Branch protection set (item 5).
-  - GitHub CLI 2.106.0 installed and authenticated by the author on this laptop; pull requests
-    can be opened, checked and merged from a session, on the author's instruction.
-- **Current State:** one thesis paragraph changed (Ch. 5); no manuscript, claim or experiment. Papers B, C, D, E,
-  F (in press) and G wait for the journals.
-- **Next Steps:**
-  1. Sync: `git fetch origin`, `git switch main`, `git pull --ff-only`; switch to the lane branch,
-     merge `main`, then `check_lane.py claim` (the claim fails before `main` is taken).
-  2. Author: items 5, 8, 9 and 11 of "Open with the author".
-  3. Sakana setup still open: Docker Desktop WSL integration for Ubuntu and the Linux venv (not
-     verified), then the API key (archive `2026-11-30.md`).
-  4. Act only on a journal's decision; record it in the table above and the paper's README.
-- **Blockers/Issues:** `.aceconfig` includes `.ace/packs/ai-research/.aceconfig-ext`, which does not
-  exist on the experiment laptop. CI warns that `actions/checkout@v4` and `actions/setup-python@v5`
-  target the deprecated Node.js 20; nothing fails.
-- **Notes:** native Sakana on Windows needs WSL2 (`fcntl`, ADR-0024). `gh` may need its full path,
-  `C:/Program Files/GitHub CLI/gh.exe`, in a terminal opened before it was installed.
+  - KernelSHAP re-run with `l1_reg=False`: 160/160 shards, 0 failed, 512,000 rows (`2f1c8bfe9`). By
+    the author's decision it ran on the host of the first run (`JonaAsusROG`), not on the Linux host.
+  - H1-H5 re-analysis (`scripts/paper_h_reanalysis.py`, `6d071bf48`), output
+    `outputs/analysis/paper_h/l1off/full/`. Verdicts accepted by the author on 2026-12-14: H1 ordering
+    not supported and saturation at 512 withdrawn; H2 supported, safe multiple 4p; H3 supported for
+    rank fidelity, not for magnitude error; H4 partly supported; H5 partly supported (unchanged).
+  - Manuscript, figures and submission files rewritten (`5b3a40163`); deviations 8 (elbow
+    definitions as coded) and 9 (post hoc H4 tests) logged.
+  - 225 Paper H claims registered (`0d17ea08d`). PR #181 merged (`1f59889cb`).
+  - Declaration wording changed on the author's instruction (PR #183).
+  - Release v0.18.0 (`paper-h-jcsi-2026-12-14`, PR #184); Zenodo DOI 10.5281/zenodo.25207271, both
+    runs; cited in the full version of the manuscript. The archived manuscript predates that citation.
+- **Current State:** Paper H is on `main`, not submitted: 8 pp, abstract 737/800 characters, 225
+  claims registered. Everything of the session is merged (PRs #181-#186); `pubs-sync` passed on
+  `main` after each merge; 32 Paper H tests and `verify_claims` pass. No local change, stash or
+  unpushed commit on the experiment laptop; lane locks free.
+- **Next Steps:** open item 12, in its order; then submission by the author.
+- **Blockers/Issues:** none technical; item 12 waits for the author. Out of this session's scope and
+  untouched: Paper G PRs #173 and #174 (open; #174 edits this file and will need a rebase).
+- **Notes:**
+  - `paper_h.tex` is generated: edit `paper_h_template.tex`, run `build_paper_h.py`, then
+    `register_paper_h.py` on a `pubs/*` branch that contains the manuscript change. Neither half
+    passes `pubs-sync` alone.
+  - A change of text alone needs no new Zenodo version; a change of code or data does.
+  - Word files: `scripts/paper_h_build_paper.py --reference-doc FILE.docx` when the JCSI template is
+    absent; the reference used was the previous submission file stripped of its figures (scratch copy,
+    not kept). With the template in `docs/reports/paper_h/venue/template/`, no option is needed.

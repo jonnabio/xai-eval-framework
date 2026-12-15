@@ -16,10 +16,15 @@ Before scaffolding any task in `xai-eval-framework`, read and enforce `AGENTS.md
 Scientist v3 Governance) and `.aceconfig`:
 
 1. ACE remains the governing authority; frozen FOM-7 protocols take precedence.
-2. Separate exploratory Sakana tasks from confirmatory doctoral work — **never** scaffold or write
-   inside protected directories (`thesis/`, `experiments/`, `outputs/`, `pub/`, `docs/reports/`,
-   `src/`, `configs/experiments/`).
-3. Require explicit Principal Investigator approval before executing validation runs that incur
+2. Separate exploratory Sakana tasks from confirmatory doctoral work — place tracked Sakana
+   task scaffolds under `exploratory/sakana_tasks/<study_id>/` (owned by the study's lane in
+   `scripts/pubs/lanes.toml`) and **never** scaffold or write inside protected directories
+   (`thesis/`, `experiments/`, `outputs/`, `pub/`, `docs/reports/`, `src/`, `configs/experiments/`).
+3. Vendor any needed project helpers (loaders, metrics) into `resources/` inside the task folder
+   at a recorded repository commit SHA and SHA-256 hash so `src/` is never mounted into Sakana
+   containers. Ensure `requirements.txt` contains strictly pinned `name==version` wheels with
+   prebuilt Python 3.12 Linux wheels (the default Docker image has no C compiler).
+4. Require explicit Principal Investigator approval before executing validation runs that incur
    API or non-trivial compute costs.
 
 ## Canonical Upstream Skill

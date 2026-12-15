@@ -27,6 +27,23 @@ Before preparing or launching any campaign in `xai-eval-framework`, read and enf
 4. **Independent verification:** Sakana outputs are exploratory until independently verified under
    ACE and FOM-7 verification gates.
 
+## Mandatory `xai-eval-framework` Launch Defaults
+
+Upstream `agsci run` defaults to `agent.name=claude` and enables all 6 phases (including `paper`),
+while standalone `agsci investigate` defaults to `container.enabled=false`. Every campaign in
+this repository must therefore enforce:
+
+- **Use `agsci run`, never bare `agsci investigate`** (keeps `container.enabled=true` by default).
+- **Specify agent explicitly:** pass `agent.name=gemini` (do **not** pass `agent.reasoning_effort`,
+  which Sakana rejects for Gemini).
+- **Specify phases explicitly:** upstream `agsci run` runs `paper` by default, and hand-written
+  tasks without `task_contract.json` do not use `final_evaluation`. Start with a 1-cycle pilot:
+  `execution.phases=investigation investigation.execution.max_idea_cycles=1`.
+- **Record tracked provenance:** after any approved run, write a tracked `SAKANA_PROVENANCE.md`
+  (or `provenance.json`) in the study's report directory recording `run_id`, pinned Sakana commit,
+  exact Hydra overrides, seeds, and SHA-256 of `evaluate.py` (while raw run artifacts stay
+  gitignored under `sakana_runs/` or `tools/sakana/results/`).
+
 ## Canonical Upstream Skill
 
 Set `$AGSCI` to the repository's submodule root `tools/sakana` (do **not** compute

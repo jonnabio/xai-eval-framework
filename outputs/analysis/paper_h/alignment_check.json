@@ -1,0 +1,49 @@
+{
+  "dataset": "phoneme",
+  "seed": 42,
+  "background_size": 500,
+  "kernel_nsamples": 2048,
+  "versions": {
+    "shap": "0.50.0",
+    "xgboost": "3.1.2",
+    "scikit-learn": "1.7.1",
+    "python": "3.13.15"
+  },
+  "commit": "03f031d013a6cd41e198bbcbad310a1454da543a",
+  "pilot_console_values": {
+    "masker_before": 0.0274,
+    "masker_after": 3.1e-09,
+    "xgb_link_before": 0.0265,
+    "xgb_link_after": 5.19e-08
+  },
+  "masker": {
+    "model": "rf",
+    "n_instances": 10,
+    "before": {
+      "max_abs_diff": 0.02059015877621634,
+      "max_nmae": 0.13239053823538757,
+      "median_nmae": 0.10020727950028176,
+      "background_rows_used": 100
+    },
+    "after": {
+      "max_abs_diff": 2.356780146040016e-09,
+      "max_nmae": 2.0166871133498818e-08,
+      "median_nmae": 1.3863554796724669e-08,
+      "background_rows_used": 500
+    }
+  },
+  "xgb_link": {
+    "model": "xgb",
+    "n_instances": 10,
+    "before": {
+      "max_abs_diff": 0.03470532851748345,
+      "max_nmae": 0.43709640637316133,
+      "median_nmae": 0.19910212467149518
+    },
+    "after": {
+      "max_abs_diff": 3.208598846615729e-07,
+      "max_nmae": 6.257711759392822e-07,
+      "median_nmae": 2.1150338140376093e-07
+    }
+  }
+}
