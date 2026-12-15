@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-14, by `claude-2026-12-14-paper-h-l1off`: Paper H re-run, rewritten manuscript and claims merged (PR #181); Zenodo 0.18.0 published and cited.
+**Last updated:** 2026-12-14, by `claude-2026-12-14-paper-h-l1off`: session end; Paper H rewritten on the re-run, claims registered, Zenodo 0.18.0 cited (PRs #181-#186).
 
 ## Current objective
 
@@ -23,7 +23,8 @@ and #174 (its context update) are still open.
 **Paper H** (*How Many Samples Are Enough?*, lane `paper-h`, JCSI): **rewritten, not submitted.**
 The KernelSHAP arm was re-run with `l1_reg=False` (deviation 7), H1-H5 re-analysed, the verdicts
 accepted by the author (2026-12-14), the manuscript rewritten and its 225 claims registered: PR #181,
-on `main`. Results and verdicts: `docs/reports/paper_h/RESULTS_L1OFF_2026-12-13.md`. The capped run
+on `main`. Results and verdicts: `docs/reports/paper_h/RESULTS_L1OFF_2026-12-13.md`. Archive: Zenodo 0.18.0,
+10.5281/zenodo.25207271 (release `paper-h-jcsi-2026-12-14`). The capped run
 stays in the paper as the library-default example. **Before submission:** open item 12.
 
 **Paper B, revision 1** (C&I 2067810): **SUBMITTED 2026-11-12** after the editor reopened the
@@ -107,7 +108,7 @@ Standing task **Task 3 / RCA-001 Phase 2**:
   `paper/g-runs`, lock `paper-g-run-host`, never edited by hand) and
   `~/Documents/GitHub/xai-eval-framework` is a documentation clone.
 - **Paper G branches:** `paper/g-runs` frozen at `04c6dfd84` (merged, PR #123) and kept as the run record; the other Paper G branches were merged and deleted from GitHub on 2026-12-01.
-- `main` holds everything up to pull request #184 and this handoff. `paper/b-ci-revision-1` is
+- `main` holds everything up to pull request #186 (this handoff). `paper/b-ci-revision-1` is
   merged and behind `main`; kept until the editor confirms receipt, then deleted. `paper/b-rev1-runs` (raw cohort B2 rows and
   logs, 6,716 files, about 169 MB; merges cleanly) is ahead of `main`, **not merged**, and
   kept as a branch (author, 2026-12-01); the analyses it feeds are on `main`
@@ -116,8 +117,10 @@ Standing task **Task 3 / RCA-001 Phase 2**:
 - **Branches on GitHub:** `main`, `pubs/research-ideas-backlog`, `thesis/rca-001-phase-2`,
   `paper/b-ci-revision-1`, `paper/b-rev1-runs`, `paper/g-runs`,
   `pubs/paper-h-lane-and-sakana-hardening`; open PRs: `paper/g-editor-rev1-2026-12-07`,
-  `pubs/context-paper-g-rev1-2026-12-07`; merged, not deleted: `paper/h-budget-quality`,
-  `paper/h-kernelshap-l1off`, `pubs/paper-h-l1off-claims`. Eighteen merged branches were
+  `pubs/context-paper-g-rev1-2026-12-07`; merged, not deleted (the author's choice
+  to delete): `paper/h-budget-quality`, `paper/h-kernelshap-l1off`, `paper/h-ai-declaration`,
+  `pubs/paper-h-l1off-claims`, `pubs/release-0.18.0`, `pubs/paper-h-zenodo-0.18.0`,
+  `pubs/session-end-2026-12-14`, `pubs/session-end-2026-12-14-final`. Eighteen merged branches were
   deleted on 2026-12-01 (author). On the other machines: `git fetch --prune`, and do not push an
   old local copy of a deleted branch.
 - **Research ideas:** the full list (RI-001 to RI-020, with G1 to G12) is in
@@ -221,7 +224,7 @@ The full list as it stood, with the reason for each: archive `undated-state-sect
   URL and at least 80% date from 2024 or later (`.aceconfig`).
 - **Permissions.** Pushing or merging `main` may be refused to the assistant: try once; if refused, leave it to the author.
 
-## Latest handoff - 2026-12-14, SESSION END (Paper H: KernelSHAP re-run, re-analysis, rewrite and claims merged)
+## Latest handoff - 2026-12-14, SESSION END (Paper H rewritten on the KernelSHAP re-run; claims registered; Zenodo 0.18.0)
 
 Session `claude-2026-12-14-paper-h-l1off` (experiment laptop, Windows; begun 2026-12-12). Lanes
 `paper-h` (branch `paper/h-kernelshap-l1off`) and `substrate` (`pubs/*` branches); lock released at
@@ -240,12 +243,18 @@ the end of this handoff. Previous handoff: archive `2026-12-13.md`.
   - Declaration wording changed on the author's instruction (PR #183).
   - Release v0.18.0 (`paper-h-jcsi-2026-12-14`, PR #184); Zenodo DOI 10.5281/zenodo.25207271, both
     runs; cited in the full version of the manuscript. The archived manuscript predates that citation.
-- **Current State:** Paper H is on `main`, not submitted. The `pubs-sync` checks passed on PR #181;
-  79 tests passed locally (`tests/pubs` and the Paper H tests).
+- **Current State:** Paper H is on `main`, not submitted: 8 pp, abstract 737/800 characters, 225
+  claims registered. Everything of the session is merged (PRs #181-#186); `pubs-sync` passed on
+  `main` after each merge; 32 Paper H tests and `verify_claims` pass. No local change, stash or
+  unpushed commit on the experiment laptop; lane locks free.
 - **Next Steps:** open item 12, in its order; then submission by the author.
-- **Blockers/Issues:** none technical; (a) and (b) of item 12 wait for the author.
+- **Blockers/Issues:** none technical; item 12 waits for the author. Out of this session's scope and
+  untouched: Paper G PRs #173 and #174 (open; #174 edits this file and will need a rebase).
 - **Notes:**
   - `paper_h.tex` is generated: edit `paper_h_template.tex`, run `build_paper_h.py`, then
     `register_paper_h.py` on a `pubs/*` branch that contains the manuscript change. Neither half
     passes `pubs-sync` alone.
   - A change of text alone needs no new Zenodo version; a change of code or data does.
+  - Word files: `scripts/paper_h_build_paper.py --reference-doc FILE.docx` when the JCSI template is
+    absent; the reference used was the previous submission file stripped of its figures (scratch copy,
+    not kept). With the template in `docs/reports/paper_h/venue/template/`, no option is needed.
