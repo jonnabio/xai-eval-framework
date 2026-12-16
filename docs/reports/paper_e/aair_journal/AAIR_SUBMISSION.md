@@ -5,8 +5,9 @@ Open access, CC BY-NC 4.0. Writing rules: <https://dergipark.org.tr/en/pub/aair/
 (read 2026-10-21). Price policy: "No fee is charged from the author or institution under any
 name."
 
-**Status: SUBMITTED on 2026-10-22** (reported by the author; submission number not yet
-recorded). Do not rebuild or edit unless the journal asks for a revision.
+**Status: PUBLISHED on 2026-12-16**, Volume 6 (2026), DOI [10.54569/aair.2067827](https://doi.org/10.54569/aair.2067827); DergiPark
+article 2067827. Accepted 2026-12-01 after revision 1. Submitted on 2026-10-22 (reported by
+the author). Never rebuild or edit.
 
 ## 0. Submission record
 

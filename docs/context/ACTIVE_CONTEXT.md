@@ -6,13 +6,13 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-14, by `claude-2026-12-14-paper-g-status`: Paper G in review (similarity screening cleared 2026-12-10); Paper H handoff below unchanged.
+**Last updated:** 2026-12-16, by `claude-2026-12-16-paper-e-published`: Paper E published in AAIR Volume 6 (2026), DOI 10.54569/aair.2067827 (PRs #191, #192); Paper G in review, similarity screening cleared 2026-12-10 (PR #188, `claude-2026-12-14-paper-g-status`). Earlier: session end of 2026-12-14 (Paper H, PRs #181-#187).
 
 ## Current objective
 
-**Paper E, AAIR revision 1: SUBMITTED 2026-11-25** (major revision of 2026-11-24, editor Remzi
-Gürfidan). Wait for the decision; do not rebuild unless the journal asks. Record:
-`docs/reports/paper_e/aair_journal/revision_1/`.
+**Paper E: PUBLISHED 2026-12-16** in AAIR, Volume 6 (2026), DOI [10.54569/aair.2067827](https://doi.org/10.54569/aair.2067827); accepted 2026-12-01
+after revision 1 (submitted 2026-11-25; editor Remzi Gürfidan). No issue number or page range on
+the article page. Nothing to do; never rebuild or edit it. Record: `docs/reports/paper_e/README.md`.
 
 **Paper G** (*Do faithfulness metrics agree?*, lane `paper-g`, *Informática y Sistemas*):
 **SUBMITTED 2026-11-17**, submission 8895 (acknowledged the same day). Pre-submission review,
@@ -85,7 +85,7 @@ Standing task **Task 3 / RCA-001 Phase 2**:
 | **B** | *When Does SHAP Outperform LIME? Model- and Configuration-Dependent Results from a Paired Tabular Benchmark* | *Computers and Informatics* (C&I, DergiPark) | **Revision 1 submitted 2026-11-12** (2067810; major revision of 2026-11-06) | Revision C-000 – C-056, final check passes; 15 pp, supplement 52 pp; files from `ci_journal/revision_1/build/`. Record: `revision_1/README.md`, "Submission". Submitted 2026-10-21 |
 | **C** | *Do LLM Judges Agree on the Quality of Explanations? A Two-Panel Reliability Study* | *Tecnología en Marcha*, AI special issue | Submitted | 2026-10-06 (reported by the author); number not recorded. Fourth draft. Zenodo 0.12.0, [10.5281/zenodo.23165763](https://doi.org/10.5281/zenodo.23165763) |
 | **D** | *Are explanations less reliable when the model is wrong? Post-hoc explanation quality on misclassified instances* | *Tecnología en Marcha*, AI special issue | **Submitted 2026-10-03** | Through the author account (date given by the author on 2026-10-22); number not recorded. Zenodo 0.5.0, [10.5281/zenodo.23130014](https://doi.org/10.5281/zenodo.23130014) |
-| **E** | *Do Explainers Agree on Which Features Matter? Instance-Level Agreement between SHAP and LIME* | *Advances in Artificial Intelligence Research* (AAIR, DergiPark) | **Revision 1 submitted 2026-11-25** (major revision of 2026-11-24; R1 minor, R2 and R3 major) | Revision: 21 items, `aair_journal/revision_1/` (manuscript 14 pp, changes marked, response 12 pp, supplement 9 pp); Zenodo 0.16.0, [10.5281/zenodo.24518192](https://doi.org/10.5281/zenodo.24518192). First submitted 2026-10-22; number not recorded. Word edition `docs/reports/paper_e/aair_journal/` (14 pages; intihal.net similarity 1%). Withdrawn from *Computación y Sistemas* (submission 6783 of 2026-10-04) by the author for its queue; withdrawal confirmed by the editor. Record: `aair_journal/AAIR_SUBMISSION.md`. Zenodo 0.8.0, [10.5281/zenodo.23142429](https://doi.org/10.5281/zenodo.23142429) |
+| **E** | *Do Explainers Agree on Which Features Matter? Instance-Level Agreement between SHAP and LIME* | *Advances in Artificial Intelligence Research* (AAIR, DergiPark) | **Published 2026-12-16**, Vol. 6 (2026); accepted 2026-12-01 after revision 1 (submitted 2026-11-25; major revision of 2026-11-24; R1 minor, R2 and R3 major) | DOI [10.54569/aair.2067827](https://doi.org/10.54569/aair.2067827); DergiPark article 2067827. Revision: 21 items, `aair_journal/revision_1/` (manuscript 14 pp, changes marked, response 12 pp, supplement 9 pp); Zenodo 0.16.0, [10.5281/zenodo.24518192](https://doi.org/10.5281/zenodo.24518192). First submitted 2026-10-22. Word edition `docs/reports/paper_e/aair_journal/` (14 pages; intihal.net similarity 1%). Withdrawn from *Computación y Sistemas* (submission 6783 of 2026-10-04) by the author for its queue; withdrawal confirmed by the editor. Record: `aair_journal/AAIR_SUBMISSION.md`. Zenodo 0.8.0, [10.5281/zenodo.23142429](https://doi.org/10.5281/zenodo.23142429) |
 | **F** | *How Dataset-Dependent Are Tabular Explainability Benchmarks?* | *Journal of Computer Sciences Institute* | **Accepted by the reviewer; final version submitted 2026-10-25** (editor's request of the same day); to be published in Vol. 41 (2026) | Submitted 2026-10-12; submission 10503; 8 pages. Format corrections sent to the editor 2026-10-13. Zenodo 0.15.0, [10.5281/zenodo.23325483](https://doi.org/10.5281/zenodo.23325483). To be published in Vol. 41 (2026) (author, 2026-11-25). Final files: `herrera-vasquez-final.pdf` (no. 47982) and `.docx` (no. 47981), in `submission/final_2026-10-25/`. Review and what was done: `docs/reports/paper_f/README.md`, sections 9 and 10 |
 | **G** | *Do faithfulness metrics agree? Metric-dependent rankings of post-hoc explanations on tabular data* | *Informática y Sistemas* (UTM) | **In review**: revision 1 submitted; editor proceeding to review, similarity screening cleared 2026-12-10 (author, 2026-12-14); first submitted 2026-11-17 (submission 8895) | `docs/reports/paper_g/` (README, `review/BULLETPROOF_REVIEW_2026-11-17.md`); submitted files `submission/paper_g_blind.docx` (16 pp) and `Figure_1..5.png`, from PR #144 (`db0be47da`). Run: PR #123; analysis: #126-#140 |
 | **H** | *How Many Samples Are Enough? Compute Budget Against Explanation Quality in Post-Hoc Tabular Explainability* | *Journal of Computer Sciences Institute* | **Rewritten 2026-12-14; not submitted** (open item 12) | `docs/reports/paper_h/` (RESULTS_L1OFF_2026-12-13, ANALYSIS_PLAN section 6 deviations 1-9; review `review/DEEP_REVISION_2026-12-12.md`); 8 pp; 225 claims registered (RCA-001). Runs: first (capped) `experiments/exp_h/full/`, re-run `experiments/exp_h/l1off/full/` (160 shards, `1d6f458ca`). Zenodo 0.18.0, [10.5281/zenodo.25207271](https://doi.org/10.5281/zenodo.25207271), both runs (0.17.0, 10.5281/zenodo.25124538, holds only the capped run) |
@@ -143,7 +143,7 @@ Standing task **Task 3 / RCA-001 Phase 2**:
    `RESPUESTA_A_REVISORES_REVISION_1.pdf`) to editor Dra. Irene Arostegui.
 1. **Paper F:** final version submitted 2026-10-25; wait for the journal (proofs or
    publication, target issue 30 March 2027).
-2. Submission numbers of Papers C, D and E (AAIR). Paper B (C&I) is 2067810.
+2. Submission numbers of Papers C and D. Paper B (C&I) is 2067810; Paper E (AAIR) is DergiPark article 2067827.
 3. The final text of Paper F's comments to the editor (not shown to the session).
 4. **The publication licence of the book chapter**: whether it allows the ten figures
    the thesis now shares with it (`fig_d1` to `fig_d4`, `fig_d6` to `fig_d11`). Not
@@ -153,8 +153,9 @@ Standing task **Task 3 / RCA-001 Phase 2**:
    `paper/b-rev1-runs`: no force-push or deletion. Consequence to accept or change: the claim push
    to `main` of `scripts/managed_runner.ps1` and `.sh` is now refused.
 6. **Before deposit:** the prior-publication policy of each journal with a paper under
-   review (B at C&I, C, D, E, F), since the thesis now carries their results. Paper F's
-   comments to the editor state that the thesis is not deposited.
+   review (B at C&I, C, D, F), since the thesis now carries their results, and the licence of
+   Paper E, published in AAIR under CC BY-NC 4.0. Paper F's comments to the editor state that
+   the thesis is not deposited.
 7. The table of contents is refreshed by the author in Word after every render.
 8. **Issue #118 and the Linux publisher:** the Paper G publisher still runs on the run host and has
    posted 475 "refused a commit" comments since 2026-11-23 (last seen 2026-12-01). On that host:

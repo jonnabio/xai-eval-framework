@@ -1,9 +1,13 @@
 # Paper E — do explainers agree on which features matter?
 
-**Status: SUBMITTED on 2026-10-22 to *Advances in Artificial Intelligence Research*
-(AAIR, DergiPark); number not yet recorded. Record: [`aair_journal/AAIR_SUBMISSION.md`](aair_journal/AAIR_SUBMISSION.md).
-Withdrawn from *Computación y Sistemas* (reported by the author on 2026-10-21).** Do not
-rebuild or edit unless AAIR asks for a revision. The plan is
+**Status: PUBLISHED on 2026-12-16** in *Advances in Artificial Intelligence Research* (AAIR,
+DergiPark), Volume 6 (2026), Research Article, DOI [10.54569/aair.2067827](https://doi.org/10.54569/aair.2067827); DergiPark article
+2067827. No issue number or page range on the article page (read 2026-12-16). Accepted
+2026-12-01 after revision 1 (submitted 2026-11-25, [`aair_journal/revision_1/`](aair_journal/revision_1/README.md)).
+Never rebuild or edit any edition of this paper.
+
+History: submitted on 2026-10-22 to AAIR. Record: [`aair_journal/AAIR_SUBMISSION.md`](aair_journal/AAIR_SUBMISSION.md).
+Withdrawn from *Computación y Sistemas* (reported by the author on 2026-10-21). The plan is
 `docs/planning/paper_e_aair_plan_2026-10-21.md`. The CyS edition below (`submission/`,
 `paper_e_template.tex`, `paper_e.tex`, `tables/`, `figures/`) is kept unchanged as the
 record of that submission. Never rebuild or edit it.
@@ -224,6 +228,8 @@ manuscript source has the shortened title and still cites 0.7.0; the code and da
 exact.
 
 ## Open items
+
+All closed by the publication of 2026-12-16; the list is kept as the record.
 
 1. Author: read the draft and the interpretation.
 2. The reference to Paper A (RIMI) has no volume in the record; the journal style prints

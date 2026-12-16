@@ -50,6 +50,7 @@ TEMPLATE = G / "venue" / "template" / "IyS_article_template.docx"
 CSL = G / "venue" / "csl" / "apa.csl"
 BIB = G / "generated" / "references.json"
 MAX_PAGES, MIN_PAGES = 16, 8
+STEM = "paper_g_blind"  # --out: the revision builds into its own folder; submission/ is frozen
 
 M16 = ["m1_deletion", "m2_insertion", "m3_gap", "m4_corr", "m5_infidelity", "m6_sufficiency"]
 NUMERIC = ["magic_telescope", "phoneme", "qsar_biodeg"]
@@ -407,7 +408,7 @@ def build(text: str) -> None:
     body = G / "generated" / "paper_g_for_docx.md"
     # The manuscript's front matter (status note) is not part of the submitted file.
     body.write_text(equations_for_word(text), encoding="utf-8", newline="\n")
-    docx = SUB / "paper_g_blind.docx"
+    docx = SUB / f"{STEM}.docx"
     cmd = ["pandoc", str(body), "-o", str(docx), "--citeproc", "--csl", str(CSL),
            "--bibliography", str(BIB), "--resource-path", str(G), "-M",
            "reference-section-title=Bibliographic references", "-M", "link-citations=false",
@@ -419,7 +420,7 @@ def build(text: str) -> None:
         fix_docx(docx)
     subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(SUB),
                     str(docx)], check=True, capture_output=True)
-    pdf = SUB / "paper_g_blind.pdf"
+    pdf = SUB / f"{STEM}.pdf"
     pages = len(re.findall(rb"/Type\s*/Page[^s]", pdf.read_bytes()))
     for n, stem in enumerate(figures_in_order(text), 1):
         for ext in ("png", "svg"):
@@ -455,11 +456,12 @@ TAB = "`<w:r><w:tab/></w:r>`{=openxml}"
 
 def equations_for_word(text: str) -> str:
     """Template: an equation is centred, its number in parentheses at the right margin, and it is
-    separated from the text by a blank line. Each numbered display equation becomes an
+    separated from the text by a blank line. At the editor's request (revision 1, 2026-12-07) the
+    number carries the label "Equation", as the text cites it: "Equation (1)". Each numbered display equation becomes an
     "Equation" paragraph (centre and right tab stops, see EXTRA_STYLES): tab, formula, tab, (n)."""
     return re.sub(r"\$\$(.+?) \\qquad \((\d+)\)\$\$",
                   lambda m: (f'::: {{custom-style="Equation"}}\n{TAB}$\\displaystyle '
-                             f'{m.group(1).strip()}${TAB}({m.group(2)})\n:::'),
+                             f'{m.group(1).strip()}${TAB}Equation ({m.group(2)})\n:::'),
                   text, flags=re.S)
 
 
@@ -489,11 +491,18 @@ def strip_front(text: str) -> str:
 
 
 def main() -> int:
+    global SUB, STEM
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--render-only", action="store_true")
     ap.add_argument("--final", action="store_true")
     ap.add_argument("--evidence-map", action="store_true", help="also write EVIDENCE_MAP.md")
+    ap.add_argument("--out", help="build folder (submission/ is frozen since 2026-11-17)")
+    ap.add_argument("--stem", default=STEM, help="file name of the .docx and .pdf")
     args = ap.parse_args()
+    if args.out:
+        SUB, STEM = Path(args.out).resolve(), args.stem
+    elif not args.render_only:
+        raise SystemExit("submission/ is frozen (submitted 2026-11-17): pass --out")
     if args.evidence_map:
         (G / "EVIDENCE_MAP.md").write_text(evidence_map(), encoding="utf-8", newline="\n")
     text, problems = render(strip_front(SOURCE.read_text(encoding="utf-8")), args.final)
