@@ -91,7 +91,8 @@ Standing task **Task 3 / RCA-001 Phase 2**:
 | **H** | *How Many Samples Are Enough? Compute Budget Against Explanation Quality in Post-Hoc Tabular Explainability* | *Journal of Computer Sciences Institute* | **Rewritten 2026-12-14; not submitted** (open item 12) | `docs/reports/paper_h/` (RESULTS_L1OFF_2026-12-13, ANALYSIS_PLAN section 6 deviations 1-9; review `review/DEEP_REVISION_2026-12-12.md`); 8 pp; 225 claims registered (RCA-001). Runs: first (capped) `experiments/exp_h/full/`, re-run `experiments/exp_h/l1off/full/` (160 shards, `1d6f458ca`). Zenodo 0.18.0, [10.5281/zenodo.25207271](https://doi.org/10.5281/zenodo.25207271), both runs (0.17.0, 10.5281/zenodo.25124538, holds only the capped run) |
 
 - **No submitted paper is rebuilt, edited or re-analysed unless its journal asks for a
-  revision.** Record every decision of a journal in this table and in the paper's README.
+  revision.** Record every decision of a journal in this table, in the paper's README and in the
+  author's one-line control table, [`PUBLICATION_STATUS.md`](PUBLICATION_STATUS.md).
 - The combined Paper B+C was desk-rejected by TMLR (2026-10-02) and by *Inteligencia
   Artificial* (2026-10-04), then split into B and C (ADR-0022). It is not a current
   submission.
