@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-16, by `claude-2026-12-16-paper-e-published`: Paper E published in AAIR Volume 6 (2026), DOI 10.54569/aair.2067827 (PRs #191, #192); Paper G in review, similarity screening cleared 2026-12-10 (PR #188, `claude-2026-12-14-paper-g-status`). Earlier: session end of 2026-12-14 (Paper H, PRs #181-#187).
+**Last updated:** 2026-12-17, by `claude-2026-12-17-paper-h-ai-decl`: Paper H generative-AI declaration closed (author); open item 12 (a) and (c) remain. Earlier: 2026-12-16, Paper E published in AAIR Volume 6 (2026).
 
 ## Current objective
 
@@ -178,10 +178,8 @@ Standing task **Task 3 / RCA-001 Phase 2**:
     rewording of 2026-12-02 (sweep log 2026-12-02); the author sends it after refreshing the Word
     table of contents of the thesis.
 12. **Paper H, before submission:** (a) the author reads the rewritten manuscript
-    (`docs/reports/paper_h/submission/paper_h_blind.pdf`); (b) the author confirms the generative-AI
-    declaration: on 2026-12-14 "manuscript review" became "references review" (PR #183); the
-    assistant also drafted much of the rewrite and reviewed the manuscript, and recommended naming
-    both; (c) check the Word files against the official JCSI template, which is not on the experiment
+    (`docs/reports/paper_h/submission/paper_h_blind.pdf`), in progress on another laptop; (b) the
+    generative-AI declaration: **closed** (author, 2026-12-17); (c) check the Word files against the official JCSI template, which is not on the experiment
     laptop (`paper_h_build_paper.py --reference-doc` took the styles from the previous file).
 
 ## Active constraints
