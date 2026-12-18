@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-17, by `claude-2026-12-17-paper-h-ai-decl`: Paper H generative-AI declaration closed (author); open item 12 (a) and (c) remain. Earlier: 2026-12-16, Paper E published in AAIR Volume 6 (2026).
+**Last updated:** 2026-12-18, by `claude-2026-12-15-paper-h-hashes`: session end; Paper H hypotheses in plain words and commit hashes removed (PRs #189, #190); Paper E published (PRs #191, #192); Paper G in review (#188); control table `PUBLICATION_STATUS.md` (#193).
 
 ## Current objective
 
@@ -18,15 +18,16 @@ the article page. Nothing to do; never rebuild or edit it. Record: `docs/reports
 **SUBMITTED 2026-11-17**, submission 8895 (acknowledged the same day). Pre-submission review,
 reviewer fixes, declarations and template compliance: PRs #143 and #144. **Revision 1 submitted;
 the editor is proceeding to review** (2026-12-14): similarity screening cleared on 2026-12-10 (author,
-2026-12-14). Wait for the reviewers. PR #173 (revision 1 record, with this status in the Paper G
-README) passes CI and awaits merge; PR #174 (its old context update) is superseded and to be closed.
+2026-12-14). Wait for the reviewers. Revision 1 record: PR #173 (merged); PR #174 closed.
 
 **Paper H** (*How Many Samples Are Enough?*, lane `paper-h`, JCSI): **rewritten, not submitted.**
 The KernelSHAP arm was re-run with `l1_reg=False` (deviation 7), H1-H5 re-analysed, the verdicts
 accepted by the author (2026-12-14), the manuscript rewritten and its 225 claims registered: PR #181,
 on `main`. Results and verdicts: `docs/reports/paper_h/RESULTS_L1OFF_2026-12-13.md`. Archive: Zenodo 0.18.0,
 10.5281/zenodo.25207271 (release `paper-h-jcsi-2026-12-14`). The capped run
-stays in the paper as the library-default example. **Before submission:** open item 12.
+stays in the paper as the library-default example. On 2026-12-15 the hypotheses were restated in
+plain words with their thresholds and the commit hashes left the body (PRs #189, #190); title kept.
+**Before submission:** open item 12.
 
 **Paper B, revision 1** (C&I 2067810): **SUBMITTED 2026-11-12** after the editor reopened the
 step left empty on 2026-11-10. Wait for the decision. The thesis objective below is unchanged.
@@ -110,15 +111,16 @@ Standing task **Task 3 / RCA-001 Phase 2**:
   `paper/g-runs`, lock `paper-g-run-host`, never edited by hand) and
   `~/Documents/GitHub/xai-eval-framework` is a documentation clone.
 - **Paper G branches:** `paper/g-runs` frozen at `04c6dfd84` (merged, PR #123) and kept as the run record; the other Paper G branches were merged and deleted from GitHub on 2026-12-01.
-- `main` holds everything up to pull request #187 and this handoff. `paper/b-ci-revision-1` is
+- `main` holds everything up to pull request #194 and this handoff. `paper/b-ci-revision-1` is
   merged and behind `main`; kept until the editor confirms receipt, then deleted. `paper/b-rev1-runs` (raw cohort B2 rows and
   logs, 6,716 files, about 169 MB; merges cleanly) is ahead of `main`, **not merged**, and
   kept as a branch (author, 2026-12-01); the analyses it feeds are on `main`
   (`outputs/analysis/paper_b_rev1/`, `revision_1/results/`). `thesis/rca-001-phase-2`
   is merged (PR #167) and takes `main` when the thesis lane resumes.
 - **Branches on GitHub:** `main`, `pubs/research-ideas-backlog`, `thesis/rca-001-phase-2`,
-  `paper/b-ci-revision-1`, `paper/b-rev1-runs`, `paper/g-runs`; open PRs:
-  `paper/g-editor-rev1-2026-12-07`, `pubs/context-paper-g-rev1-2026-12-07`. Eighteen merged branches
+  `paper/b-ci-revision-1`, `paper/b-rev1-runs`, `paper/g-runs`, and the merged
+  `paper/g-editor-rev1-2026-12-07` (PR #173) and `pubs/publication-status-table-2026-12-16`
+  (PR #193), which the author may delete; no open PR. Eighteen merged branches
   were deleted on 2026-12-01 (author); nine merged Paper H branches on 2026-12-14 (author), including
   `pubs/paper-h-lane-and-sakana-hardening` of 2026-12-03. On the other machines: `git fetch --prune`, and do not push an
   old local copy of a deleted branch.
@@ -223,37 +225,43 @@ The full list as it stood, with the reason for each: archive `undated-state-sect
   URL and at least 80% date from 2024 or later (`.aceconfig`).
 - **Permissions.** Pushing or merging `main` may be refused to the assistant: try once; if refused, leave it to the author.
 
-## Latest handoff - 2026-12-14, SESSION END (Paper H rewritten on the KernelSHAP re-run; claims registered; Zenodo 0.18.0)
+## Latest handoff - 2026-12-18, SESSION END (Paper H hypotheses in plain words; Paper E published; control table in the repo)
 
-Session `claude-2026-12-14-paper-h-l1off` (experiment laptop, Windows; begun 2026-12-12). Lanes
-`paper-h` (branch `paper/h-kernelshap-l1off`) and `substrate` (`pubs/*` branches); lock released at
-the end of this handoff. Previous handoff: archive `2026-12-13.md`.
+Session `claude-2026-12-15-paper-h-hashes` and its sequels (experiment laptop, Windows; begun
+2026-12-15). Lanes `paper-h`, `paper-e` and `substrate` (`pubs/*` branches); every lock released at
+the end of this handoff. Previous handoff: archive `2026-12-14.md`.
 
 - **Completed:**
-  - KernelSHAP re-run with `l1_reg=False`: 160/160 shards, 0 failed, 512,000 rows (`2f1c8bfe9`). By
-    the author's decision it ran on the host of the first run (`JonaAsusROG`), not on the Linux host.
-  - H1-H5 re-analysis (`scripts/paper_h_reanalysis.py`, `6d071bf48`), output
-    `outputs/analysis/paper_h/l1off/full/`. Verdicts accepted by the author on 2026-12-14: H1 ordering
-    not supported and saturation at 512 withdrawn; H2 supported, safe multiple 4p; H3 supported for
-    rank fidelity, not for magnitude error; H4 partly supported; H5 partly supported (unchanged).
-  - Manuscript, figures and submission files rewritten (`5b3a40163`); deviations 8 (elbow
-    definitions as coded) and 9 (post hoc H4 tests) logged.
-  - 225 Paper H claims registered (`0d17ea08d`). PR #181 merged (`1f59889cb`).
-  - Declaration wording changed on the author's instruction (PR #183).
-  - Release v0.18.0 (`paper-h-jcsi-2026-12-14`, PR #184); Zenodo DOI 10.5281/zenodo.25207271, both
-    runs; cited in the full version of the manuscript. The archived manuscript predates that citation.
-- **Current State:** Paper H is on `main`, not submitted: 8 pp, abstract 737/800 characters, 225
-  claims registered. Everything of the session is merged (PRs #181-#186); `pubs-sync` passed on
-  `main` after each merge; 32 Paper H tests and `verify_claims` pass. No local change, stash or
-  unpushed commit on the experiment laptop; lane locks free.
-- **Next Steps:** open item 12, in its order; then submission by the author.
-- **Blockers/Issues:** none technical; item 12 waits for the author. Out of this session's scope and
-  untouched: Paper G PRs #173 and #174 (open; #174 edits this file and will need a rebase).
+  - Paper H: commit hashes removed from the body (Sec. 1.2 and 3); the plan and run commits now
+    appear only in the Data and code availability statement of the full version (PR #189).
+  - Paper H: H1-H5 restated in plain words with every prespecified threshold, after a definitions
+    sentence (B, nsamples, p, K, rho, nMAE; label `sec:metrics` on Sec. 2.3); the lead-in points to
+    the archived plan for the formal statements (PR #190). Title kept (author, 2026-12-15).
+    "Selected results" is the JCSI template heading and stays.
+  - Paper E published 2026-12-16, AAIR Vol. 6 (2026), DOI 10.54569/aair.2067827: paper records
+    (PR #191) and context (PR #192). A LinkedIn post was drafted for the author (not kept in the repo).
+  - PR #188 (Paper G in review) merged after resolving its conflict with #192.
+  - The author's one-line control table is now `docs/context/PUBLICATION_STATUS.md` (PR #193).
+  - Paper H generative-AI declaration closed by the author in another session (PR #194).
+  - Merged branches deleted: `paper/h-drop-commit-hashes`, `paper/h-plain-hypotheses`,
+    `paper/e-published-2026-12-16`, `pubs/context-paper-e-published-2026-12-16`,
+    `pubs/paper-g-review-2026-12-14`.
+- **Current State:** Paper H on `main`: 8 pp, abstract 737/800, 225 claims registered and current
+  (`register_paper_h.py --check`, `build_paper_h.py --check`, 32 tests, `verify_claims`, `verify_sync`
+  and `verify_exp4_reconstruction` pass). No open PR, no local change or stash; lane locks free.
+- **Next Steps:**
+  1. Open item 12 of Paper H: (a) the author's read (in progress on another laptop), then (c) the
+     Word files against the official JCSI template; then submission by the author.
+  2. On each journal decision: update `PUBLICATION_STATUS.md`, the Publication status table and the
+     paper's README in the same change.
+- **Blockers/Issues:** none technical. Open for the author: Paper F's issue (Vol. 41 (2026) or the
+  30 March 2027 target); the licence of Paper E (CC BY-NC 4.0) before thesis deposit (item 6).
 - **Notes:**
-  - `paper_h.tex` is generated: edit `paper_h_template.tex`, run `build_paper_h.py`, then
-    `register_paper_h.py` on a `pubs/*` branch that contains the manuscript change. Neither half
-    passes `pubs-sync` alone.
-  - A change of text alone needs no new Zenodo version; a change of code or data does.
-  - Word files: `scripts/paper_h_build_paper.py --reference-doc FILE.docx` when the JCSI template is
-    absent; the reference used was the previous submission file stripped of its figures (scratch copy,
-    not kept). With the template in `docs/reports/paper_h/venue/template/`, no option is needed.
+  - Paper H text change: edit `paper_h_template.tex`, run `build_paper_h.py`, then
+    `scripts/paper_h_build_paper.py --reference-doc FILE.docx`. Without the JCSI template, the
+    reference is the last `herrera-vasquez.docx` with its body emptied and only the header logo
+    (`word/media/image1.png`, used by header 2) kept: dropping it loses the logo. A text change with
+    no new number needs no re-registration and no new Zenodo version.
+  - Template and context files are CRLF in the working copy: match edits on `\r\n`.
+  - Merging may be refused to the assistant by the permission classifier; the author approves the
+    exact command.
