@@ -11,7 +11,8 @@ LaTeX PDFs go to submission/latex/. --reference-doc keeps the old pandoc route, 
 
 Checks enforced automatically:
 1. Abstract length strictly <= 800 characters (spaces included), per JCSI rules.
-2. Exact PDF page count in [4, 8] pages for both blind and full builds (JCSI hard limit).
+2. PDF page count in [4, 8]: binding for the Word-printed PDFs (build_paper_h_docx.py); a warning
+   for the LaTeX check copies (author, 2026-12-20).
 3. Clean BibTeX / cross-reference resolution (no undefined citations or references).
 4. Number check of every Word file (RCA-002 guard, as in the Paper E builder, RCA-007): signs and
    bare numbers are passed to pandoc as text, never as one-character Word equations, and every
@@ -262,9 +263,12 @@ def main(argv: list[str] | None = None) -> int:
     p_blind = compile_pdf("blind", blind_pdf)
     p_full = compile_pdf("full", full_pdf)
     print(f"[build] paper_h_blind.pdf: {p_blind} pages | herrera-vasquez.pdf: {p_full} pages")
+    # A warning only (author, 2026-12-20): the journal receives the Word files, whose page count
+    # build_paper_h_docx.py checks strictly; LaTeX fills lines differently from Word.
     for name, pg in (("blind", p_blind), ("full", p_full)):
         if not (4 <= pg <= 8):
-            raise RuntimeError(f"JCSI page limit violated on {name} PDF: {pg} pages (must be 4..8)")
+            print(f"[warn] LaTeX check copy ({name}) has {pg} pages; the binding check is the "
+                  "Word page count (4..8) below")
 
     if not args.no_docx:
         if args.reference_doc:
