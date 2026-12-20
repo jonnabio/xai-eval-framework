@@ -2,6 +2,9 @@
 
 **Status:** Ideas only, recorded 2026-11-13; G7 to G12 added 2026-11-17 from the limitations of Paper G. None of G2 to G12 is started, and none has a lane.
 Research ideas RI-001 to RI-020 added 2026-11-30 (last section).
+**Update 2026-12-20:** G2 / RI-006 became Paper H (lane `paper-h`; rewritten, not submitted).
+G3 / RI-002 is started as Paper I (lane `paper-i`, ADR-0025): both retraining factors, reported in
+the thesis, venue to be decided. Boundaries with Papers D to H: ADR-0025, point 3.
 **Origin:** Session of 2026-11-13. The author asked for candidates for a seventh paper
 (Paper G). G1, agreement between faithfulness metrics, was chosen and is being developed
 in `docs/reports/paper_g/`. The other five are kept here for later.
