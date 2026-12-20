@@ -64,7 +64,7 @@ Canc\'un, Quintana Roo, Mexico\par}
 \medskip
 \textbf{Abstract}\par
 \smallskip
-KernelSHAP and LIME budgets are usually left at library defaults. Across 16 tabular datasets, two tree ensembles and five seeds, KernelSHAP was scored against exact TreeSHAP and LIME against a 50,000-sample anchor. Full-regression KernelSHAP reached $\rho \ge 0.95$ and $\mathrm{nMAE} \le 0.10$ on average at 1,024 coalitions, but not on the two widest tables. Blowups peaked near the feature count $p$ and were absent from $4p$. Backgrounds of 50--100 rows kept 95--97\% of the rank fidelity of 500 rows 4.4--7.9 times faster, with 2.3--2.9 times the error. At 2,048 coalitions KernelSHAP was more stable than LIME on all 16 datasets. The \texttt{shap} default keeps only 10 features, which held mean $\rho$ below 0.80; low-dimensional checks miss it.
+KernelSHAP and LIME budgets are usually left at library defaults, with no evidence of where added compute stops helping. Across 16 tabular datasets, two tree ensembles and five seeds, KernelSHAP was scored against exact TreeSHAP and LIME against a 50,000-sample anchor. The main finding is that the budget must follow the width of the table, not a fixed default. KernelSHAP blowups peaked near the feature count $p$ and vanished from $4p$. With full regression, 1,024 coalitions reached $\rho \ge 0.95$ on average, and KernelSHAP was more stable than LIME on every dataset at 2,048. Backgrounds of 50--100 rows kept the rankings 4.4--7.9 times faster, but not the magnitudes. The \texttt{shap} default silently keeps 10 features (mean $\rho$ below 0.80), a fault that low-dimensional checks cannot reveal.
 
 \medskip
 \textit{Keywords}: explainable artificial intelligence; KernelSHAP; LIME; sample budget; tabular data
