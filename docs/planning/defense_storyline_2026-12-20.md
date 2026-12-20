@@ -99,7 +99,7 @@ targeted SHAP–LIME follow-up is positive in 15 of 15 blocks, p_Holm = 3.05 × 
 *Figure:* critical-difference diagram or per-method profile.
 
 **10. H3: SHAP vs LIME, quality against cost.** d_z = +4.82 (faithfulness), +3.00 (stability), 75 of 75
-pairs positive. LIME pays back in latency: 52–122 ms per instance on logreg, XGBoost and MLP. Headline:
+pairs positive. **Caution (see section 8): Paper B's revision 1 does not reproduce the stability advantage; keep the headline on faithfulness and present stability as conditional.** LIME pays back in latency: 52–122 ms per instance on logreg, XGBoost and MLP. Headline:
 **"SHAP is more faithful and more stable in every paired cell; LIME is the fast option."**
 
 **11. But the average hides the families.** SHAP's mean faithfulness 0.808 reaches ≥ 0.80 only on logreg
@@ -230,3 +230,42 @@ They show the thesis opened a research line. Before the deposit, also check item
 1. Author: agree or change the one-sentence thesis (section 1); everything else follows from it.
 2. Confirm the slot length and language with the university.
 3. Build the deck (Spanish slide titles from the headlines above), then a dry run timed against section 3.
+
+## 8. How the eight papers map to the storyline
+
+| Paper | Status (2026-12-18) | Where it sits | Slides | Element of the tuple it supports |
+|---|---|---|---|---|
+| **A**: framework, operation protocol, multi-metric benchmark | Published (RIMI) | Act II core: FOM-7, EXP1/EXP2, Friedman for H1/H2 (χ² 42.12, 40.68), 275 analysable runs, caveats | 4, 6–9, 12, 13 | Protocol |
+| **B**: *When does SHAP outperform LIME?* | Revision 1 submitted (C&I) | Act II H3, then the turn of Act III | 10, 11, 16 | Method × configuration × feature space |
+| **C**: LLM judges, two panels | Submitted | Act II, Gap 3 / P2; Act III judges agree on method and form | 15, 21 | Instrument |
+| **D**: explanations when the model is wrong | Submitted | Act III, error | 18 | Data regime (correct vs wrong predictions) |
+| **E**: SHAP–LIME agreement per instance | Published (AAIR) | Act III, explainer | 19 | Method |
+| **F**: dataset dependence, 16 datasets | Accepted (JCSI, Vol. 41) | Act III, dataset | 20 | Feature space / dataset |
+| **G**: do faithfulness metrics agree? | In review | Beyond the thesis | optional | Metric |
+| **H**: how many samples are enough? | Not submitted | Beyond the thesis | optional | Configuration (budget, library defaults) |
+
+**What this shows.** Each paper isolates one element of the tuple in the one-sentence thesis, so the
+publication list reads as the storyline itself: A builds the protocol, B produces the verdict and
+finds it is conditional, C tests the instrument, and D, E, F, G and H each vary one element.
+
+**Gaps and risks:**
+
+1. **Paper B revision 1 versus the thesis (the main risk).** The revised abstract (cohort B2, one
+   recorded host) reports SHAP's fidelity lead in all 25 model-seed cells on Adult, but *its stability
+   advantage over LIME and Anchors is not significant*, and LIME is the more stable explainer on six
+   further datasets and on Adult with category-preserving noise or a wider kernel. The thesis still
+   prints H3 stability d_z = 3.00 (75 of 75) from EXP2. The reconciliation of 2026-11-23/24 kept Paper B's
+   revision-1 numbers out of the thesis on purpose. A committee member who has read Paper B will ask.
+   Options for the author and tutor (decision not taken here): (a) keep the thesis as is and say at the
+   defense that a later re-run with stricter provenance confirms the faithfulness lead and makes the
+   stability result conditional, which is the argument of Act III; (b) add a disclosed paragraph to Ch. 6
+   or Ch. 7 before deposit. Either way, slide 10 should lead with faithfulness.
+2. **The taxonomy has no paper built around it.** It is defended from Chapter 5 alone (and in part in the
+   CIFIE chapter). Expect more questions on how it was built (`sec-taxonomia-metodo`).
+3. **G and H are not in the thesis.** Present them only as later work, without numbers.
+4. **Prior publication** (`ACTIVE_CONTEXT.md` item 6): the thesis carries results of B, C, D and F while
+   they are under review, and E is CC BY-NC 4.0. Check before deposit.
+
+Note: `publications/book_chapters/2026_cifie_xai_fom7/` already holds three narrative documents
+(`STORY_PhD_NARRATIVE_BEGINNER`, `_INTERMIDIATE`, `_PhD`) that explain the research at three levels; they
+can feed the speaker notes.
