@@ -532,7 +532,7 @@ def scale_figures(xml: str, rels: dict[str, str], media: dict[str, bytes]) -> st
 
 
 ABSTRACT_LATEX = [
-    (r"\$\\rho\$", "ρ"), (r"\\rho", "ρ"), (r"\\ge\b", "≥"), (r"\\le\b", "≤"),
+    (r"\\rho", "ρ"), (r"\\ge\b", "≥"), (r"\\le\b", "≤"),
     (r"\\mathrm\{([^}]*)\}", r"\1"), (r"\\texttt\{([^}]*)\}", r"\1"), (r"\\times\b", "×"),
     (r"---", "—"), (r"--", "–"), (r"\\%", "%"), (r"~", "\u00a0"),
 ]
@@ -543,9 +543,8 @@ def abstract_text(latex: str) -> str:
     text = " ".join(latex.split())
     for pat, rep in ABSTRACT_LATEX:
         text = re.sub(pat, rep, text)
-    text = re.sub(r"\$\s*", "$", text)
-    text = re.sub(r"\$([^$]*?)\s*\$", lambda m: "$" + m.group(1) + "$", text)
-    return text
+    # Spaces are trimmed inside the math only; the space after a closing $ is text.
+    return re.sub(r"\$([^$]*)\$", lambda m: "$" + m.group(1).strip() + "$", text)
 
 
 def abstract_runs(latex: str) -> str:
@@ -556,10 +555,11 @@ def abstract_runs(latex: str) -> str:
         if not part:
             continue
         if i % 2:   # math: letters in italics, symbols upright
-            for piece in re.split(r"([A-Za-z])", part):
+            # Single-letter variables (p, ρ) in italics; names such as nMAE stay upright.
+            for piece in re.split(r"((?<![A-Za-z])[A-Za-zρ](?![A-Za-z]))", part):
                 if not piece:
                     continue
-                ital = re.fullmatch(r"[A-Za-z]", piece) is not None
+                ital = re.fullmatch(r"[A-Za-zρ]", piece) is not None
                 rpr = ("<w:rPr><w:i/><w:iCs/><w:lang w:val=\"en-GB\"/></w:rPr>" if ital else
                        "<w:rPr><w:lang w:val=\"en-GB\"/></w:rPr>")
                 runs.append(f'<w:r>{rpr}<w:t xml:space="preserve">{escape(piece)}</w:t></w:r>')
