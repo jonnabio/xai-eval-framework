@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-21, by `claude-2026-12-21-branch-cleanup`: four merged branches deleted; branch list refreshed.
+**Last updated:** 2026-12-21, by `claude-2026-12-21-paper-i-context`: Paper I (RI-002 / G3) entry added: lane, ADR-0025, plan draft 0 (PR #198 open).
 
 ## Current objective
 
@@ -28,6 +28,13 @@ on `main`. Results and verdicts: `docs/reports/paper_h/RESULTS_L1OFF_2026-12-13.
 stays in the paper as the library-default example. On 2026-12-15 the hypotheses were restated in
 plain words with their thresholds and the commit hashes left the body (PRs #189, #190); title kept.
 **Before submission:** open item 12.
+
+**Paper I** (*Same accuracy, different explanation?*, RI-002 / G3, lane `paper-i`): **planning.**
+Attribution stability under retraining. Decided by the author on 2026-12-20 (ADR-0025, PR #197):
+both retraining factors crossed (model seed; bootstrap of the training data), reported in the
+thesis follow-up chapter (proposed name *Estudio de Estabilidad ante el Reentrenamiento*), venue
+later. Analysis plan draft 0, **not prespecified**: `docs/reports/paper_i/ANALYSIS_PLAN.md`, PR #198
+(open, branch `paper/i-analysis-plan`). No code, no run. Next: open item 13.
 
 **Paper B, revision 1** (C&I 2067810): **SUBMITTED 2026-11-12** after the editor reopened the
 step left empty on 2026-11-10. Wait for the decision. The thesis objective below is unchanged.
@@ -90,6 +97,7 @@ Standing task **Task 3 / RCA-001 Phase 2**:
 | **F** | *How Dataset-Dependent Are Tabular Explainability Benchmarks?* | *Journal of Computer Sciences Institute* | **Accepted by the reviewer; final version submitted 2026-10-25** (editor's request of the same day); to be published in Vol. 41 (2026) | Submitted 2026-10-12; submission 10503; 8 pages. Format corrections sent to the editor 2026-10-13. Zenodo 0.15.0, [10.5281/zenodo.23325483](https://doi.org/10.5281/zenodo.23325483). To be published in Vol. 41 (2026) (author, 2026-11-25). Final files: `herrera-vasquez-final.pdf` (no. 47982) and `.docx` (no. 47981), in `submission/final_2026-10-25/`. Review and what was done: `docs/reports/paper_f/README.md`, sections 9 and 10 |
 | **G** | *Do faithfulness metrics agree? Metric-dependent rankings of post-hoc explanations on tabular data* | *Informática y Sistemas* (UTM) | **In review**: revision 1 submitted; editor proceeding to review, similarity screening cleared 2026-12-10 (author, 2026-12-14); first submitted 2026-11-17 (submission 8895) | `docs/reports/paper_g/` (README, `review/BULLETPROOF_REVIEW_2026-11-17.md`); submitted files `submission/paper_g_blind.docx` (16 pp) and `Figure_1..5.png`, from PR #144 (`db0be47da`). Run: PR #123; analysis: #126-#140 |
 | **H** | *How Many Samples Are Enough? Compute Budget Against Explanation Quality in Post-Hoc Tabular Explainability* | *Journal of Computer Sciences Institute* | **Built in the JCSI template 2026-12-20; not submitted** (open item 12a) | `docs/reports/paper_h/` (RESULTS_L1OFF_2026-12-13, ANALYSIS_PLAN section 6 deviations 1-9; review `review/DEEP_REVISION_2026-12-12.md`); 8 pp; 225 claims registered (RCA-001). Runs: first (capped) `experiments/exp_h/full/`, re-run `experiments/exp_h/l1off/full/` (160 shards, `1d6f458ca`). Zenodo 0.18.0, [10.5281/zenodo.25207271](https://doi.org/10.5281/zenodo.25207271), both runs (0.17.0, 10.5281/zenodo.25124538, holds only the capped run) |
+| **I** | *Same accuracy, different explanation? Separating retraining variance from explainer noise in tabular attributions* (working title) | To be decided | **Planning**; analysis plan draft 0, not prespecified (PR #198) | `docs/reports/paper_i/`; ADR-0025; lane `paper-i` (PR #197). No run |
 
 - **No submitted paper is rebuilt, edited or re-analysed unless its journal asks for a
   revision.** Record every decision of a journal in this table, in the paper's README and in the
@@ -176,6 +184,12 @@ Standing task **Task 3 / RCA-001 Phase 2**:
 12. **Paper H, before submission:** (a) the author reads the rewritten manuscript
     (`docs/reports/paper_h/submission/paper_h_blind.pdf`), in progress on another laptop; (b) the
     generative-AI declaration: **closed** (author, 2026-12-17); (c) Word files in the official JCSI template: **closed** (PR #196, 2026-12-20).
+13. **Paper I, before any run:** (a) the **[decide]** items of the plan draft (split seed, grid
+    5 x 5 or 6 x 6, XGBoost subsampling, AUC tolerance, background K, LIME reference, H3 threshold,
+    pilot budget rule, compute ceiling); (b) DOI-verified literature search; (c) `paper_i_*` code and
+    tests; (d) pilot, with the author's approval; then the plan committed as prespecified. Also for the
+    author: report the fourth follow-up study to the tutor (ADR-0023 was agreed for three), and
+    decide whether Papers G and H enter the thesis too (ADR-0025, point 6).
 
 ## Active constraints
 
