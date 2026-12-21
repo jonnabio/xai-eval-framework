@@ -4,12 +4,15 @@
 Usage:
     python scripts/paper_h_build_paper.py [--no-docx] [--reference-doc FILE.docx]
 
-The JCSI template is not in git. Without it, pass an earlier submission .docx built with it as
---reference-doc: pandoc takes the styles, headers and footers from that file.
+The submission files (herrera-vasquez.docx/.pdf, paper_h_blind.docx/.pdf) are written by
+docs/reports/paper_h/scripts/build_paper_h_docx.py inside the journal's own Word template
+(venue/template/, downloaded from the journal site, not in git); this script calls it. The
+LaTeX PDFs go to submission/latex/. --reference-doc keeps the old pandoc route, to latex/ only.
 
 Checks enforced automatically:
 1. Abstract length strictly <= 800 characters (spaces included), per JCSI rules.
-2. Exact PDF page count in [4, 8] pages for both blind and full builds (JCSI hard limit).
+2. PDF page count in [4, 8]: binding for the Word-printed PDFs (build_paper_h_docx.py); a warning
+   for the LaTeX check copies (author, 2026-12-20).
 3. Clean BibTeX / cross-reference resolution (no undefined citations or references).
 4. Number check of every Word file (RCA-002 guard, as in the Paper E builder, RCA-007): signs and
    bare numbers are passed to pandoc as text, never as one-character Word equations, and every
@@ -251,18 +254,31 @@ def main(argv: list[str] | None = None) -> int:
     if abs_len > 800:
         raise RuntimeError(f"Abstract exceeds JCSI 800-char limit ({abs_len} > 800)")
 
-    blind_pdf = BUILD_DIR / "paper_h_blind.pdf"
-    full_pdf = BUILD_DIR / "herrera-vasquez.pdf"
+    # The submitted files are the Word files in the journal's template and the PDFs Word prints
+    # from them (docs/reports/paper_h/scripts/build_paper_h_docx.py, 2026-12-20). The LaTeX
+    # PDFs are a check of the page count and of the references, kept apart in latex/.
+    (BUILD_DIR / "latex").mkdir(parents=True, exist_ok=True)
+    blind_pdf = BUILD_DIR / "latex" / "paper_h_blind.pdf"
+    full_pdf = BUILD_DIR / "latex" / "herrera-vasquez.pdf"
     p_blind = compile_pdf("blind", blind_pdf)
     p_full = compile_pdf("full", full_pdf)
     print(f"[build] paper_h_blind.pdf: {p_blind} pages | herrera-vasquez.pdf: {p_full} pages")
+    # A warning only (author, 2026-12-20): the journal receives the Word files, whose page count
+    # build_paper_h_docx.py checks strictly; LaTeX fills lines differently from Word.
     for name, pg in (("blind", p_blind), ("full", p_full)):
         if not (4 <= pg <= 8):
-            raise RuntimeError(f"JCSI page limit violated on {name} PDF: {pg} pages (must be 4..8)")
+            print(f"[warn] LaTeX check copy ({name}) has {pg} pages; the binding check is the "
+                  "Word page count (4..8) below")
 
     if not args.no_docx:
-        build_docx("blind", BUILD_DIR / "paper_h_blind.docx", args.reference_doc)
-        build_docx("full", BUILD_DIR / "herrera-vasquez.docx", args.reference_doc)
+        if args.reference_doc:
+            # The old route: pandoc with the styles of a reference file, not the template.
+            build_docx("blind", BUILD_DIR / "latex" / "paper_h_blind_pandoc.docx", args.reference_doc)
+            build_docx("full", BUILD_DIR / "latex" / "herrera-vasquez_pandoc.docx", args.reference_doc)
+        else:
+            builder = PAPER_DIR / "scripts" / "build_paper_h_docx.py"
+            if subprocess.run([sys.executable, str(builder)], cwd=ROOT).returncode:
+                raise RuntimeError("the Word build in the journal's template failed")
 
     print("[paper_h_build_paper] SUCCESS: all JCSI constraints satisfied.")
     return 0
