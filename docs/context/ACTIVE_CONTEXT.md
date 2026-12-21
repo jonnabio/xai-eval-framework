@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-20, by `claude-2026-12-20-session-end`: session end; Paper H built in the JCSI Word template, new abstract, two references (PR #196).
+**Last updated:** 2026-12-21, by `claude-2026-12-21-branch-cleanup`: four merged branches deleted; branch list refreshed.
 
 ## Current objective
 
@@ -110,20 +110,14 @@ Standing task **Task 3 / RCA-001 Phase 2**:
   is Paper G's only recorded host. On it, `~/xai-eval-framework` is the run clone (branch
   `paper/g-runs`, lock `paper-g-run-host`, never edited by hand) and
   `~/Documents/GitHub/xai-eval-framework` is a documentation clone.
-- **Paper G branches:** `paper/g-runs` frozen at `04c6dfd84` (merged, PR #123) and kept as the run record; the other Paper G branches were merged and deleted from GitHub on 2026-12-01.
-- `main` holds everything up to pull request #194 and this handoff. `paper/b-ci-revision-1` is
-  merged and behind `main`; kept until the editor confirms receipt, then deleted. `paper/b-rev1-runs` (raw cohort B2 rows and
-  logs, 6,716 files, about 169 MB; merges cleanly) is ahead of `main`, **not merged**, and
-  kept as a branch (author, 2026-12-01); the analyses it feeds are on `main`
-  (`outputs/analysis/paper_b_rev1/`, `revision_1/results/`). `thesis/rca-001-phase-2`
-  is merged (PR #167) and takes `main` when the thesis lane resumes.
-- **Branches on GitHub:** `main`, `pubs/research-ideas-backlog`, `thesis/rca-001-phase-2`,
-  `paper/b-ci-revision-1`, `paper/b-rev1-runs`, `paper/g-runs`, and the merged
-  `paper/g-editor-rev1-2026-12-07` (PR #173) and `pubs/publication-status-table-2026-12-16`
-  (PR #193), which the author may delete; no open PR. Eighteen merged branches
-  were deleted on 2026-12-01 (author); nine merged Paper H branches on 2026-12-14 (author), including
-  `pubs/paper-h-lane-and-sakana-hardening` of 2026-12-03. On the other machines: `git fetch --prune`, and do not push an
-  old local copy of a deleted branch.
+- **Merged branches deleted 2026-12-21 (author):** `paper/b-ci-revision-1`, `paper/g-editor-rev1-2026-12-07`, `paper/g-runs` (run record is on `main`, PR #123) and `thesis/rca-001-phase-2` (PR #167; the thesis lane branches from `main` when it resumes).
+- `paper/b-rev1-runs` (raw cohort B2 rows and logs, 6,716 files, about 169 MB; merges cleanly) is
+  ahead of `main`, **not merged**, and kept on GitHub only (author, 2026-12-01; protected); the
+  analyses it feeds are on `main` (`outputs/analysis/paper_b_rev1/`, `revision_1/results/`).
+- **Branches on GitHub (2026-12-21):** `main`, `paper/b-rev1-runs`, `paper/i-analysis-plan`,
+  `pubs/research-ideas-backlog`, `pubs/publication-status-table-2026-12-16` (merged, PR #193) and
+  `claude/compassionate-bell-cdm2q7` (not from this laptop; not checked). On the other machines:
+  `git fetch --prune`, and do not push an old local copy of a deleted branch.
 - **Research ideas:** the full list (RI-001 to RI-020, with G1 to G12) is in
   `docs/planning/paper_ideas_g2_g6_2026-11-13.md`; `docs/planning/research_ideas.md` only points
   to it. The branch `pubs/research-ideas-backlog` is kept on GitHub (author, 2026-11-30) and takes
