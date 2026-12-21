@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-21, by `claude-2026-12-21-paper-i-context`: Paper I (RI-002 / G3) entry added: lane, ADR-0025, plan draft 0 (PR #198 open).
+**Last updated:** 2026-12-21, by `claude-2026-12-21-paper-i-delivery`: session end; Paper I design accepted, Gemini brief written, Sakana not used for Paper I.
 
 ## Current objective
 
@@ -33,8 +33,11 @@ plain words with their thresholds and the commit hashes left the body (PRs #189,
 Attribution stability under retraining. Decided by the author on 2026-12-20 (ADR-0025, PR #197):
 both retraining factors crossed (model seed; bootstrap of the training data), reported in the
 thesis follow-up chapter (proposed name *Estudio de Estabilidad ante el Reentrenamiento*), venue
-later. Analysis plan draft 0, **not prespecified**: `docs/reports/paper_i/ANALYSIS_PLAN.md`, PR #198
-(open, branch `paper/i-analysis-plan`). No code, no run. Next: open item 13.
+later. Analysis plan **draft 1**: every design proposal accepted by the author (2026-12-21); **not
+prespecified**. No Sakana module (author, 2026-12-21; ADR-0025, point 7). The work is handed to the
+Gemini agent through `docs/reports/paper_i/AGENT_BRIEF_GEMINI.md` (work packages WP1 to WP6, stop
+points for the author, kickoff message). Plan and brief: PR #198 (branch `paper/i-analysis-plan`).
+No code, no run. Next: open item 13.
 
 **Paper B, revision 1** (C&I 2067810): **SUBMITTED 2026-11-12** after the editor reopened the
 step left empty on 2026-11-10. Wait for the decision. The thesis objective below is unchanged.
@@ -97,7 +100,7 @@ Standing task **Task 3 / RCA-001 Phase 2**:
 | **F** | *How Dataset-Dependent Are Tabular Explainability Benchmarks?* | *Journal of Computer Sciences Institute* | **Accepted by the reviewer; final version submitted 2026-10-25** (editor's request of the same day); to be published in Vol. 41 (2026) | Submitted 2026-10-12; submission 10503; 8 pages. Format corrections sent to the editor 2026-10-13. Zenodo 0.15.0, [10.5281/zenodo.23325483](https://doi.org/10.5281/zenodo.23325483). To be published in Vol. 41 (2026) (author, 2026-11-25). Final files: `herrera-vasquez-final.pdf` (no. 47982) and `.docx` (no. 47981), in `submission/final_2026-10-25/`. Review and what was done: `docs/reports/paper_f/README.md`, sections 9 and 10 |
 | **G** | *Do faithfulness metrics agree? Metric-dependent rankings of post-hoc explanations on tabular data* | *Informática y Sistemas* (UTM) | **In review**: revision 1 submitted; editor proceeding to review, similarity screening cleared 2026-12-10 (author, 2026-12-14); first submitted 2026-11-17 (submission 8895) | `docs/reports/paper_g/` (README, `review/BULLETPROOF_REVIEW_2026-11-17.md`); submitted files `submission/paper_g_blind.docx` (16 pp) and `Figure_1..5.png`, from PR #144 (`db0be47da`). Run: PR #123; analysis: #126-#140 |
 | **H** | *How Many Samples Are Enough? Compute Budget Against Explanation Quality in Post-Hoc Tabular Explainability* | *Journal of Computer Sciences Institute* | **Built in the JCSI template 2026-12-20; not submitted** (open item 12a) | `docs/reports/paper_h/` (RESULTS_L1OFF_2026-12-13, ANALYSIS_PLAN section 6 deviations 1-9; review `review/DEEP_REVISION_2026-12-12.md`); 8 pp; 225 claims registered (RCA-001). Runs: first (capped) `experiments/exp_h/full/`, re-run `experiments/exp_h/l1off/full/` (160 shards, `1d6f458ca`). Zenodo 0.18.0, [10.5281/zenodo.25207271](https://doi.org/10.5281/zenodo.25207271), both runs (0.17.0, 10.5281/zenodo.25124538, holds only the capped run) |
-| **I** | *Same accuracy, different explanation? Separating retraining variance from explainer noise in tabular attributions* (working title) | To be decided | **Planning**; analysis plan draft 0, not prespecified (PR #198) | `docs/reports/paper_i/`; ADR-0025; lane `paper-i` (PR #197). No run |
+| **I** | *Same accuracy, different explanation? Separating retraining variance from explainer noise in tabular attributions* (working title) | To be decided | **Planning**; analysis plan draft 1 (design accepted 2026-12-21), not prespecified (PR #198) | `docs/reports/paper_i/`; ADR-0025; lane `paper-i` (PR #197). No run |
 
 - **No submitted paper is rebuilt, edited or re-analysed unless its journal asks for a
   revision.** Record every decision of a journal in this table, in the paper's README and in the
@@ -184,11 +187,11 @@ Standing task **Task 3 / RCA-001 Phase 2**:
 12. **Paper H, before submission:** (a) the author reads the rewritten manuscript
     (`docs/reports/paper_h/submission/paper_h_blind.pdf`), in progress on another laptop; (b) the
     generative-AI declaration: **closed** (author, 2026-12-17); (c) Word files in the official JCSI template: **closed** (PR #196, 2026-12-20).
-13. **Paper I, before any run:** (a) the **[decide]** items of the plan draft (split seed, grid
-    5 x 5 or 6 x 6, XGBoost subsampling, AUC tolerance, background K, LIME reference, H3 threshold,
-    pilot budget rule, compute ceiling); (b) DOI-verified literature search; (c) `paper_i_*` code and
-    tests; (d) pilot, with the author's approval; then the plan committed as prespecified. Also for the
-    author: report the fourth follow-up study to the tutor (ADR-0023 was agreed for three), and
+13. **Paper I, before any run:** (a) design decisions: **closed** (all proposals accepted,
+    2026-12-21); (b) DOI-verified literature search (WP1); (c) `paper_i_*` code and tests (WP2);
+    (d) pilot, with the author's approval (WP3); then the plan committed as prespecified (WP4). Done by
+    the Gemini agent from `docs/reports/paper_i/AGENT_BRIEF_GEMINI.md`, after PR #198 is merged. Also
+    for the author: report the fourth follow-up study to the tutor (ADR-0023 was agreed for three), and
     decide whether Papers G and H enter the thesis too (ADR-0025, point 6).
 
 ## Active constraints
@@ -232,42 +235,34 @@ The full list as it stood, with the reason for each: archive `undated-state-sect
   URL and at least 80% date from 2024 or later (`.aceconfig`).
 - **Permissions.** Pushing or merging `main` may be refused to the assistant: try once; if refused, leave it to the author.
 
-## Latest handoff - 2026-12-20, SESSION END (Paper H built in the JCSI Word template; new abstract; two references)
+## Latest handoff - 2026-12-21, SESSION END (Paper I: lane, ADR-0025, plan draft 1, Gemini brief; no Sakana)
 
-Session `claude-2026-12-20-paper-h-*` (this laptop, Windows; begun 2026-12-17). Lane `paper-h`; every
-lock released at the end of this handoff. Previous handoff: archive `2026-12-18.md`.
+Session `claude-2026-12-20-paper-i` and its sequels (experiment laptop, Windows; begun 2026-12-20).
+Lanes `paper-i` and `substrate` (`pubs/*` branches); every lock released at the end of this handoff.
+Previous handoff: archive `2026-12-20.md`.
 
 - **Completed:**
-  - Paper H Word files rebuilt inside the official JCSI template (`JCSI_template_2025.docx`, same
-    SHA-256 as the journal download and as Paper F's copy) by the new
-    `docs/reports/paper_h/scripts/build_paper_h_docx.py`: two columns, template styles, [n] references
-    in first-citation order, equations (1)-(5) at the right margin, table and figure alt text, files
-    `submission/herrera-vasquez.docx/.pdf` and `paper_h_blind.docx/.pdf` (PDFs printed by Word, 8 pp).
-    Audited against the author guidelines (item 12(c) closed) (PR #196).
-  - Abstract: spaces after math restored ("count p and", "0.95 and", "0.10 on"); nMAE upright, rho
-    italic; then rewritten to state the finding (budget must follow table width), 778/800 characters,
-    approved by the author 2026-12-20.
-  - Literature check of H1-H5 (five searches); two references added to the related work, DOIs
-    resolved and DataCite-checked: Chen et al., NeurIPS 2025 (10.48550/arXiv.2506.05216) and Alkan and
-    Dondio 2026 preprint (10.48550/arXiv.2612.10772). Nothing found quantifies the shap 10-feature cap.
-  - `scripts/paper_h_build_paper.py`: LaTeX copies now go to `submission/latex/` and their page check
-    is a warning (author, 2026-12-20); the Word page check (4-8) stays strict.
-  - PRs #194 (AI declaration) and #196 merged; merged branches deleted.
-- **Current State:** Paper H on `main`: Word files 8 pp; LaTeX check copies 9 pp (warned); 225 claims
-  registered; `verify_claims` (2,847), `verify_sync`, number check in Word (220/221 decimals) pass.
-  Not submitted.
+  - Assessment of the RI-002 recommendation: right choice, but "no overlap" was false (Papers E, F,
+    G), Paper H's 4p bound guards blowups not accuracy, and "Rashomon set" overclaims.
+  - Lane `paper-i` and ADR-0025 (PR #197): both retraining factors, Paper I in the thesis (proposed
+    name *Estudio de Estabilidad ante el Reentrenamiento*), venue later, boundaries with D to H.
+  - Context entry for Paper I (PR #200). Backlog: G2 is Paper H, G3 is Paper I.
+  - Analysis plan draft 0, then draft 1 with every proposal accepted by the author (2026-12-21):
+    split seed 20261220, 5 x 5 seed-by-bootstrap grid, XGBoost subsampling 0.8, AUC tolerance 0.01,
+    K = 100, LIME reference at the training mean, tau = 0.8, pilot budget rule (fallback added),
+    4-day ceiling (PR #198).
+  - `docs/reports/paper_i/AGENT_BRIEF_GEMINI.md` (PR #198): the Gemini agent's work packages WP1 to
+    WP6 under ACE, invariants with tests, stop points, kickoff message.
+  - Sakana: a calibration run on the Paper H task was proposed; the author judged it not worth it.
+    Not used for Paper I (ADR-0025, point 7).
+- **Current State:** PR #198 open (plan draft 1 and brief); this handoff in its own `pubs/*` PR. No
+  code and no run for Paper I. Paper H unchanged: item 12(a), the author's final read.
 - **Next Steps:**
-  1. Item 12(a): the author confirms the final read of `submission/herrera-vasquez.pdf` (related work
-     changed; Table 3 wraps cells). Then record Paper H as ready and the author submits
-     `herrera-vasquez.docx` + `.pdf` (blind pair if asked), declaring the AI tools also in the system.
-  2. On submission: update `PUBLICATION_STATUS.md`, the Publication status table and the paper README.
-- **Blockers/Issues:** none technical. One unexplained transient failure of the Word step inside
-  `paper_h_build_paper.py` (running the builder alone passed). Open for the author: Paper F issue;
-  Paper E licence before thesis deposit (item 6).
+  1. Merge PR #198, then start the Gemini session with the brief's kickoff message (WP1, literature).
+  2. Paper H: the author's final read, then submission (item 12).
+- **Blockers/Issues:** none technical. Open for the author: the tutor and the fourth follow-up study;
+  Papers G and H in the thesis (ADR-0025, point 6).
 - **Notes:**
-  - Paper H text change: edit `paper_h_template.tex`, run `build_paper_h.py` (its "1 unfilled token"
-    is the header-comment example), then `.venv/Scripts/python.exe scripts/paper_h_build_paper.py`.
-  - The JCSI template sits in `docs/reports/paper_h/venue/template/` (git-ignored); copy it from
-    `docs/reports/paper_f/venue/template/` on another laptop. Close the PDFs in the editor before a
-    build: Word cannot overwrite an open file.
-  - Template and context files are CRLF in the working copy: match edits on `\r\n`.
+  - Merges are refused to the assistant unless the author approves the exact command.
+  - The brief, not this file, is the Gemini agent's working instruction; it is subordinate to
+    `AGENTS.md`, `.aceconfig`, ADR-0025 and the plan.

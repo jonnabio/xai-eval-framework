@@ -50,6 +50,11 @@ three claims made for it overstated:
    is that every paper is reflected in the thesis. Whether G and H enter the chapter with Paper I
    is for the author to decide.
 
+7. **No Sakana module** (author, 2026-12-21). Paper H's two Sakana campaigns (2026-12-04 and
+   2026-12-05) produced no valid candidate. A bounded calibration run was proposed and judged not
+   worth its cost. Paper I is carried out under ACE only. The interactive Gemini agent works from
+   `docs/reports/paper_i/AGENT_BRIEF_GEMINI.md`. ADR-0024 is unchanged for other studies.
+
 ## Consequences
 
 - A new paper enters the thesis after the tutor's note of 2026-10-12 asked for no change; the
