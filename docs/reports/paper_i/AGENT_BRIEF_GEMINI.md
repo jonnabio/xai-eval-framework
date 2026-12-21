@@ -1,4 +1,4 @@
-# Paper I: brief for the Gemini agent (ACE governance, with Sakana as an optional exploratory module)
+# Paper I: brief for the Gemini agent (ACE governance)
 
 **For:** the interactive Gemini agent working in this repository (Antigravity or Gemini CLI).
 **From:** the Principal Investigator's session of 2026-12-21.
@@ -6,7 +6,7 @@
 **Binding sources, in this order:** `AGENTS.md` (through `GEMINI.md`), `.aceconfig`,
 `docs/context/ACTIVE_CONTEXT.md`, `docs/rca/regression-guards.yaml`,
 [ADR-0025](../../adr/0025-paper-i-retraining-stability.md),
-[ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) (draft 1), [ADR-0024](../../adr/0024-sakana-ai-scientist-v3-integration.md).
+[ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) (draft 1).
 If this brief and one of those sources disagree, the source wins. Tell the PI about the conflict.
 
 ---
@@ -14,23 +14,22 @@ If this brief and one of those sources disagree, the source wins. Tell the PI ab
 ## 0. What you are doing, and what you are not
 
 You carry Paper I from an accepted design (plan draft 1) to a **prespecified plan, a pilot and a
-confirmatory run**. Everything is under ACE: your work is the confirmatory study.
+confirmatory run**, under ACE only.
 
-Sakana AI Scientist v3 is **optional and exploratory**. It may be used only for the separate
-exploratory module of Sec. 6, and only after the PI approves that module. No Sakana output enters
-the confirmatory analysis, the thesis or a manuscript without independent reproduction under ACE
-(`AGENTS.md`, rules 5 to 7).
+**Sakana AI Scientist v3 is not used for Paper I** (PI, 2026-12-21; ADR-0025, point 7). Paper H's
+two Sakana campaigns produced no valid candidate, and the PI judged a further calibration run not
+worth its cost. Do not scaffold a Sakana task, run `agsci`, or propose a Sakana module for this
+study. The `setup-task` and `run-campaign` skills in `.agents/skills/` do not apply here.
 
 You do **not**:
 
 - change the research question, the hypotheses H1 to H4, their thresholds or any design value that
   the PI accepted on 2026-12-21 (plan Sec. 2 to 7). If one looks wrong, stop and report it;
-- run the pilot, the full run or any Sakana campaign without the PI's explicit approval of that
-  exact step (`AGENTS.md`, rule 10);
+- run the pilot or the full run without the PI's explicit approval of that exact step (`AGENTS.md`, rule 10);
 - print, reuse or re-derive any value of Papers A to H (ADR-0025, point 3);
 - write in `thesis/`, `pub/` or another paper's folder;
 - reuse the EXP2 runner (`src/experiment/runner.py`; RCA-006);
-- commit secrets. `tools/sakana/.env` is never read aloud, printed or committed.
+- commit secrets, or read, print or commit any `.env` file.
 
 ## 1. Start of every session
 
@@ -164,65 +163,12 @@ handoff, 300 lines at most. The replaced handoff moves verbatim to `docs/context
 (`.ace/standards/context.md`), and `python scripts/pubs/check_active_context.py` must pass. Update
 open item 13. Release the lane lock: `python scripts/pubs/check_lane.py release --owner <id>`.
 
-## 6. Optional Sakana module (exploratory; needs the PI's approval before anything is built)
-
-### 6.1 Proposal to put to the PI
-
-Paper H's Sakana module ran two approved campaigns (2026-12-04 and 2026-12-05) and produced **no
-valid candidate**: rate limits, provider errors and NumPy 2 incompatibilities
-(`docs/reports/paper_h/SAKANA_PROVENANCE.md`). A Sakana module for Paper I is therefore worth
-proposing only with a narrow, cheap task. Candidate:
-
-> **Task `paper_i_ri002`: a retraining-robust attribution from one model.** Given one fitted model,
-> its training data, an instance and a model-call budget, return attributions that agree as closely
-> as possible with the *grid-mean* exact TreeSHAP attribution of a hidden set of retrained models.
-> Score: Spearman and top-5 overlap with the grid mean, minus an error term. Baseline: exact TreeSHAP
-> of the one model.
-
-The question is exploratory: can an explanation of one fit be pushed towards the explanation of the
-task? It does not touch H1 to H4.
-
-### 6.2 Rules if the PI approves it
-
-1. **Before WP4**, add the module to the plan as a separately labelled exploratory section, as
-   Paper H's plan Sec. 1 did. It is not added after the confirmatory results.
-2. **Lane ownership first:** a shared `pubs/*` commit adds `exploratory/sakana_tasks/paper_i_ri002/**`
-   to the `paper-i` lane in `scripts/pubs/lanes.toml`, merged to `main` before the task is created.
-3. **Data disjoint from the confirmatory pool:** the task uses scikit-learn built-in and synthetic
-   tables only, with a held-out set, never any of the 16 OpenML datasets of Paper I. The search
-   cannot then tune itself to the confirmatory data.
-4. **Scaffold with the `setup-task` skill** (`.agents/skills/setup-task/SKILL.md`, which delegates to
-   `tools/sakana/skills/setup-task/`). Vendor helpers into `resources/` with the source commit and
-   SHA-256. Pin `requirements.txt` to Python 3.12 binary wheels and check NumPy 2 compatibility.
-   `check_task.py` must pass, the baseline must score, and negative programs must give
-   `correct = False`.
-5. **Environment:** Sakana needs Linux. On the experiment laptop use WSL2 (Ubuntu) with Docker
-   Desktop: native Windows fails on `fcntl`. Preflight `agsci doctor` and `agsci run ... --dry-run`
-   need no approval.
-6. **Launch only with the `run-campaign` skill** and the project defaults: `agsci run` (never bare
-   `agsci investigate`), `container.enabled=true`, image `agentic-scientist/agent-cli:latest`,
-   `agent.name=gemini` without `agent.reasoning_effort`, and explicit phases. The first run is a
-   1-cycle pilot: `execution.phases=investigation investigation.execution.max_idea_cycles=1`.
-   Results go to `$HOME/sakana_runs/paper_i_ri002` or `tools/sakana/results/`, which are gitignored.
-   Never mount `thesis/`, `experiments/`, `outputs/`, `pub/`, `docs/reports/`, `src/` or
-   `configs/experiments/` writable.
-7. **Cost:** before each launch, give the PI the agent and model, cycles, evals per attempt, workers
-   and phases, and an estimated cost. The external `review` phase is not used without separate
-   approval. Credentials stay in `tools/sakana/.env`. On 2026-12-01 its `GEMINI_API_KEY` was empty;
-   the PI fills it, never you.
-8. **Provenance:** after each approved run, record in `docs/reports/paper_i/SAKANA_PROVENANCE.md` the
-   run id, the Sakana commit (`f8ae47d3…`), the image, the exact overrides, the seeds, the SHA-256 of
-   `evaluate.py`, the tokens and cost, and the outcome, as Paper H's log does.
-9. **Independent reproduction:** a winning program is re-implemented or re-run under ACE in
-   `scripts/paper_i_*`, with tests, on the 16 OpenML datasets, after the confirmatory analysis is
-   frozen. Until then it is reported only as exploratory, if at all.
-
-## 7. When to stop and ask the PI
+## 6. When to stop and ask the PI
 
 Stop, report and wait whenever:
 
 - a package ends with **STOP** above;
-- a run, pilot, campaign or any API spend is next;
+- a pilot or full run is next;
 - an invariant, a test or a gate fails, and the fix would change what is measured;
 - literature undermines a hypothesis or the novelty;
 - an accepted value of the plan seems wrong;
@@ -231,3 +177,14 @@ Stop, report and wait whenever:
 
 Report in plain words: what was done, what was verified (with the command and its result), what is
 open, and the exact decision needed.
+
+## Appendix. Kickoff message for the Gemini session
+
+Paste this as the first message of a new Gemini session in this repository:
+
+> You are the research agent for Paper I in `xai-eval-framework`. Read
+> `docs/reports/paper_i/AGENT_BRIEF_GEMINI.md` in full and follow it. It is subordinate to `AGENTS.md`,
+> `.aceconfig`, ADR-0025 and `docs/reports/paper_i/ANALYSIS_PLAN.md`. Start with Sec. 1 (session start),
+> then begin work package WP1 (literature). Do not use Sakana. Stop at every point the brief marks
+> **STOP** and report to me in plain words: what you did, what you verified (command and result), what
+> is open, and the decision you need from me.
