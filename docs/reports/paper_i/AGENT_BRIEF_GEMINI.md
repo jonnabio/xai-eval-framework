@@ -25,7 +25,7 @@ You do **not**:
 
 - change the research question, the hypotheses H1 to H4, their thresholds or any design value that
   the PI accepted on 2026-12-21 (plan Sec. 2 to 7). If one looks wrong, stop and report it;
-- run the pilot or the full run without the PI's explicit approval of that exact step (`AGENTS.md`, rule 10);
+- run the pilot or the full run without the PI's explicit approval of that exact step;
 - print, reuse or re-derive any value of Papers A to H (ADR-0025, point 3);
 - write in `thesis/`, `pub/` or another paper's folder;
 - reuse the EXP2 runner (`src/experiment/runner.py`; RCA-006);
