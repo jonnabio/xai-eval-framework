@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-18, by `claude-2026-12-15-paper-h-hashes`: session end; Paper H hypotheses in plain words and commit hashes removed (PRs #189, #190); Paper E published (PRs #191, #192); Paper G in review (#188); control table `PUBLICATION_STATUS.md` (#193).
+**Last updated:** 2026-12-20, by `claude-2026-12-20-session-end`: session end; Paper H built in the JCSI Word template, new abstract, two references (PR #196).
 
 ## Current objective
 
@@ -89,7 +89,7 @@ Standing task **Task 3 / RCA-001 Phase 2**:
 | **E** | *Do Explainers Agree on Which Features Matter? Instance-Level Agreement between SHAP and LIME* | *Advances in Artificial Intelligence Research* (AAIR, DergiPark) | **Published 2026-12-16**, Vol. 6 (2026); accepted 2026-12-01 after revision 1 (submitted 2026-11-25; major revision of 2026-11-24; R1 minor, R2 and R3 major) | DOI [10.54569/aair.2067827](https://doi.org/10.54569/aair.2067827); DergiPark article 2067827. Revision: 21 items, `aair_journal/revision_1/` (manuscript 14 pp, changes marked, response 12 pp, supplement 9 pp); Zenodo 0.16.0, [10.5281/zenodo.24518192](https://doi.org/10.5281/zenodo.24518192). First submitted 2026-10-22. Word edition `docs/reports/paper_e/aair_journal/` (14 pages; intihal.net similarity 1%). Withdrawn from *Computación y Sistemas* (submission 6783 of 2026-10-04) by the author for its queue; withdrawal confirmed by the editor. Record: `aair_journal/AAIR_SUBMISSION.md`. Zenodo 0.8.0, [10.5281/zenodo.23142429](https://doi.org/10.5281/zenodo.23142429) |
 | **F** | *How Dataset-Dependent Are Tabular Explainability Benchmarks?* | *Journal of Computer Sciences Institute* | **Accepted by the reviewer; final version submitted 2026-10-25** (editor's request of the same day); to be published in Vol. 41 (2026) | Submitted 2026-10-12; submission 10503; 8 pages. Format corrections sent to the editor 2026-10-13. Zenodo 0.15.0, [10.5281/zenodo.23325483](https://doi.org/10.5281/zenodo.23325483). To be published in Vol. 41 (2026) (author, 2026-11-25). Final files: `herrera-vasquez-final.pdf` (no. 47982) and `.docx` (no. 47981), in `submission/final_2026-10-25/`. Review and what was done: `docs/reports/paper_f/README.md`, sections 9 and 10 |
 | **G** | *Do faithfulness metrics agree? Metric-dependent rankings of post-hoc explanations on tabular data* | *Informática y Sistemas* (UTM) | **In review**: revision 1 submitted; editor proceeding to review, similarity screening cleared 2026-12-10 (author, 2026-12-14); first submitted 2026-11-17 (submission 8895) | `docs/reports/paper_g/` (README, `review/BULLETPROOF_REVIEW_2026-11-17.md`); submitted files `submission/paper_g_blind.docx` (16 pp) and `Figure_1..5.png`, from PR #144 (`db0be47da`). Run: PR #123; analysis: #126-#140 |
-| **H** | *How Many Samples Are Enough? Compute Budget Against Explanation Quality in Post-Hoc Tabular Explainability* | *Journal of Computer Sciences Institute* | **Rewritten 2026-12-14; not submitted** (open item 12) | `docs/reports/paper_h/` (RESULTS_L1OFF_2026-12-13, ANALYSIS_PLAN section 6 deviations 1-9; review `review/DEEP_REVISION_2026-12-12.md`); 8 pp; 225 claims registered (RCA-001). Runs: first (capped) `experiments/exp_h/full/`, re-run `experiments/exp_h/l1off/full/` (160 shards, `1d6f458ca`). Zenodo 0.18.0, [10.5281/zenodo.25207271](https://doi.org/10.5281/zenodo.25207271), both runs (0.17.0, 10.5281/zenodo.25124538, holds only the capped run) |
+| **H** | *How Many Samples Are Enough? Compute Budget Against Explanation Quality in Post-Hoc Tabular Explainability* | *Journal of Computer Sciences Institute* | **Built in the JCSI template 2026-12-20; not submitted** (open item 12a) | `docs/reports/paper_h/` (RESULTS_L1OFF_2026-12-13, ANALYSIS_PLAN section 6 deviations 1-9; review `review/DEEP_REVISION_2026-12-12.md`); 8 pp; 225 claims registered (RCA-001). Runs: first (capped) `experiments/exp_h/full/`, re-run `experiments/exp_h/l1off/full/` (160 shards, `1d6f458ca`). Zenodo 0.18.0, [10.5281/zenodo.25207271](https://doi.org/10.5281/zenodo.25207271), both runs (0.17.0, 10.5281/zenodo.25124538, holds only the capped run) |
 
 - **No submitted paper is rebuilt, edited or re-analysed unless its journal asks for a
   revision.** Record every decision of a journal in this table, in the paper's README and in the
@@ -181,8 +181,7 @@ Standing task **Task 3 / RCA-001 Phase 2**:
     table of contents of the thesis.
 12. **Paper H, before submission:** (a) the author reads the rewritten manuscript
     (`docs/reports/paper_h/submission/paper_h_blind.pdf`), in progress on another laptop; (b) the
-    generative-AI declaration: **closed** (author, 2026-12-17); (c) check the Word files against the official JCSI template, which is not on the experiment
-    laptop (`paper_h_build_paper.py --reference-doc` took the styles from the previous file).
+    generative-AI declaration: **closed** (author, 2026-12-17); (c) Word files in the official JCSI template: **closed** (PR #196, 2026-12-20).
 
 ## Active constraints
 
@@ -225,43 +224,42 @@ The full list as it stood, with the reason for each: archive `undated-state-sect
   URL and at least 80% date from 2024 or later (`.aceconfig`).
 - **Permissions.** Pushing or merging `main` may be refused to the assistant: try once; if refused, leave it to the author.
 
-## Latest handoff - 2026-12-18, SESSION END (Paper H hypotheses in plain words; Paper E published; control table in the repo)
+## Latest handoff - 2026-12-20, SESSION END (Paper H built in the JCSI Word template; new abstract; two references)
 
-Session `claude-2026-12-15-paper-h-hashes` and its sequels (experiment laptop, Windows; begun
-2026-12-15). Lanes `paper-h`, `paper-e` and `substrate` (`pubs/*` branches); every lock released at
-the end of this handoff. Previous handoff: archive `2026-12-14.md`.
+Session `claude-2026-12-20-paper-h-*` (this laptop, Windows; begun 2026-12-17). Lane `paper-h`; every
+lock released at the end of this handoff. Previous handoff: archive `2026-12-18.md`.
 
 - **Completed:**
-  - Paper H: commit hashes removed from the body (Sec. 1.2 and 3); the plan and run commits now
-    appear only in the Data and code availability statement of the full version (PR #189).
-  - Paper H: H1-H5 restated in plain words with every prespecified threshold, after a definitions
-    sentence (B, nsamples, p, K, rho, nMAE; label `sec:metrics` on Sec. 2.3); the lead-in points to
-    the archived plan for the formal statements (PR #190). Title kept (author, 2026-12-15).
-    "Selected results" is the JCSI template heading and stays.
-  - Paper E published 2026-12-16, AAIR Vol. 6 (2026), DOI 10.54569/aair.2067827: paper records
-    (PR #191) and context (PR #192). A LinkedIn post was drafted for the author (not kept in the repo).
-  - PR #188 (Paper G in review) merged after resolving its conflict with #192.
-  - The author's one-line control table is now `docs/context/PUBLICATION_STATUS.md` (PR #193).
-  - Paper H generative-AI declaration closed by the author in another session (PR #194).
-  - Merged branches deleted: `paper/h-drop-commit-hashes`, `paper/h-plain-hypotheses`,
-    `paper/e-published-2026-12-16`, `pubs/context-paper-e-published-2026-12-16`,
-    `pubs/paper-g-review-2026-12-14`.
-- **Current State:** Paper H on `main`: 8 pp, abstract 737/800, 225 claims registered and current
-  (`register_paper_h.py --check`, `build_paper_h.py --check`, 32 tests, `verify_claims`, `verify_sync`
-  and `verify_exp4_reconstruction` pass). No open PR, no local change or stash; lane locks free.
+  - Paper H Word files rebuilt inside the official JCSI template (`JCSI_template_2025.docx`, same
+    SHA-256 as the journal download and as Paper F's copy) by the new
+    `docs/reports/paper_h/scripts/build_paper_h_docx.py`: two columns, template styles, [n] references
+    in first-citation order, equations (1)-(5) at the right margin, table and figure alt text, files
+    `submission/herrera-vasquez.docx/.pdf` and `paper_h_blind.docx/.pdf` (PDFs printed by Word, 8 pp).
+    Audited against the author guidelines (item 12(c) closed) (PR #196).
+  - Abstract: spaces after math restored ("count p and", "0.95 and", "0.10 on"); nMAE upright, rho
+    italic; then rewritten to state the finding (budget must follow table width), 778/800 characters,
+    approved by the author 2026-12-20.
+  - Literature check of H1-H5 (five searches); two references added to the related work, DOIs
+    resolved and DataCite-checked: Chen et al., NeurIPS 2025 (10.48550/arXiv.2506.05216) and Alkan and
+    Dondio 2026 preprint (10.48550/arXiv.2612.10772). Nothing found quantifies the shap 10-feature cap.
+  - `scripts/paper_h_build_paper.py`: LaTeX copies now go to `submission/latex/` and their page check
+    is a warning (author, 2026-12-20); the Word page check (4-8) stays strict.
+  - PRs #194 (AI declaration) and #196 merged; merged branches deleted.
+- **Current State:** Paper H on `main`: Word files 8 pp; LaTeX check copies 9 pp (warned); 225 claims
+  registered; `verify_claims` (2,847), `verify_sync`, number check in Word (220/221 decimals) pass.
+  Not submitted.
 - **Next Steps:**
-  1. Open item 12 of Paper H: (a) the author's read (in progress on another laptop), then (c) the
-     Word files against the official JCSI template; then submission by the author.
-  2. On each journal decision: update `PUBLICATION_STATUS.md`, the Publication status table and the
-     paper's README in the same change.
-- **Blockers/Issues:** none technical. Open for the author: Paper F's issue (Vol. 41 (2026) or the
-  30 March 2027 target); the licence of Paper E (CC BY-NC 4.0) before thesis deposit (item 6).
+  1. Item 12(a): the author confirms the final read of `submission/herrera-vasquez.pdf` (related work
+     changed; Table 3 wraps cells). Then record Paper H as ready and the author submits
+     `herrera-vasquez.docx` + `.pdf` (blind pair if asked), declaring the AI tools also in the system.
+  2. On submission: update `PUBLICATION_STATUS.md`, the Publication status table and the paper README.
+- **Blockers/Issues:** none technical. One unexplained transient failure of the Word step inside
+  `paper_h_build_paper.py` (running the builder alone passed). Open for the author: Paper F issue;
+  Paper E licence before thesis deposit (item 6).
 - **Notes:**
-  - Paper H text change: edit `paper_h_template.tex`, run `build_paper_h.py`, then
-    `scripts/paper_h_build_paper.py --reference-doc FILE.docx`. Without the JCSI template, the
-    reference is the last `herrera-vasquez.docx` with its body emptied and only the header logo
-    (`word/media/image1.png`, used by header 2) kept: dropping it loses the logo. A text change with
-    no new number needs no re-registration and no new Zenodo version.
+  - Paper H text change: edit `paper_h_template.tex`, run `build_paper_h.py` (its "1 unfilled token"
+    is the header-comment example), then `.venv/Scripts/python.exe scripts/paper_h_build_paper.py`.
+  - The JCSI template sits in `docs/reports/paper_h/venue/template/` (git-ignored); copy it from
+    `docs/reports/paper_f/venue/template/` on another laptop. Close the PDFs in the editor before a
+    build: Word cannot overwrite an open file.
   - Template and context files are CRLF in the working copy: match edits on `\r\n`.
-  - Merging may be refused to the assistant by the permission classifier; the author approves the
-    exact command.
