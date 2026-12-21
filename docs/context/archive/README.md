@@ -7,6 +7,7 @@ Read this index, pick the file by date and title, and read only that file
 
 | File | Sections |
 |---|---|
+| [2026-12-20.md](2026-12-20.md) | Latest handoff - 2026-12-20, SESSION END (Paper H built in the JCSI Word template; new abstract; two references) |
 | [2026-12-18.md](2026-12-18.md) | Latest handoff - 2026-12-18, SESSION END (Paper H hypotheses in plain words; Paper E published; control table in the repo) |
 | [2026-12-14.md](2026-12-14.md) | Latest handoff - 2026-12-14, SESSION END (Paper H rewritten on the KernelSHAP re-run; claims registered; Zenodo 0.18.0) |
 | [2026-12-13.md](2026-12-13.md) | Latest handoff - 2026-12-13, SESSION END (Paper H deep revision: KernelSHAP cap found; re-run handed to the Linux host) |
