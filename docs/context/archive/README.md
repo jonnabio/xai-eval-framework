@@ -7,6 +7,7 @@ Read this index, pick the file by date and title, and read only that file
 
 | File | Sections |
 |---|---|
+| [2026-12-21.md](2026-12-21.md) | Latest handoff - 2026-12-21, SESSION END (Paper I: lane, ADR-0025, plan draft 1, Gemini brief; no Sakana) |
 | [2026-12-20.md](2026-12-20.md) | Latest handoff - 2026-12-20, SESSION END (Paper H built in the JCSI Word template; new abstract; two references) |
 | [2026-12-18.md](2026-12-18.md) | Latest handoff - 2026-12-18, SESSION END (Paper H hypotheses in plain words; Paper E published; control table in the repo) |
 | [2026-12-14.md](2026-12-14.md) | Latest handoff - 2026-12-14, SESSION END (Paper H rewritten on the KernelSHAP re-run; claims registered; Zenodo 0.18.0) |
