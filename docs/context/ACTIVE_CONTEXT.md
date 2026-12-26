@@ -20,7 +20,7 @@ reviewer fixes, declarations and template compliance: PRs #143 and #144. **Revis
 the editor is proceeding to review** (2026-12-14): similarity screening cleared on 2026-12-10 (author,
 2026-12-14). Wait for the reviewers. Revision 1 record: PR #173 (merged); PR #174 closed.
 
-**Paper H** (*How Many Samples Are Enough?*, lane `paper-h`, JCSI): **Submitted to JCSI (author report, 2026-12-26).**
+**Paper H** (*How Many Samples Are Enough?*, lane `paper-h`, JCSI): **Submitted to JCSI (author report, 2026-12-26), ID 11066.**
 The KernelSHAP arm was re-run with `l1_reg=False` (deviation 7), H1-H5 re-analysed, the verdicts
 accepted by the author (2026-12-14), the manuscript rewritten and its 225 claims registered: PR #181,
 on `main`. Results and verdicts: `docs/reports/paper_h/RESULTS_L1OFF_2026-12-13.md`. Archive: Zenodo 0.18.0,
@@ -99,7 +99,7 @@ Standing task **Task 3 / RCA-001 Phase 2**:
 | **E** | *Do Explainers Agree on Which Features Matter? Instance-Level Agreement between SHAP and LIME* | *Advances in Artificial Intelligence Research* (AAIR, DergiPark) | **Published 2026-12-16**, Vol. 6 (2026); accepted 2026-12-01 after revision 1 (submitted 2026-11-25; major revision of 2026-11-24; R1 minor, R2 and R3 major) | DOI [10.54569/aair.2067827](https://doi.org/10.54569/aair.2067827); DergiPark article 2067827. Revision: 21 items, `aair_journal/revision_1/` (manuscript 14 pp, changes marked, response 12 pp, supplement 9 pp); Zenodo 0.16.0, [10.5281/zenodo.24518192](https://doi.org/10.5281/zenodo.24518192). First submitted 2026-10-22. Word edition `docs/reports/paper_e/aair_journal/` (14 pages; intihal.net similarity 1%). Withdrawn from *Computación y Sistemas* (submission 6783 of 2026-10-04) by the author for its queue; withdrawal confirmed by the editor. Record: `aair_journal/AAIR_SUBMISSION.md`. Zenodo 0.8.0, [10.5281/zenodo.23142429](https://doi.org/10.5281/zenodo.23142429) |
 | **F** | *How Dataset-Dependent Are Tabular Explainability Benchmarks?* | *Journal of Computer Sciences Institute* | **Accepted by the reviewer; final version submitted 2026-10-25** (editor's request of the same day); to be published in Vol. 41 (2026) | Submitted 2026-10-12; submission 10503; 8 pages. Format corrections sent to the editor 2026-10-13. Zenodo 0.15.0, [10.5281/zenodo.23325483](https://doi.org/10.5281/zenodo.23325483). To be published in Vol. 41 (2026) (author, 2026-11-25). Final files: `herrera-vasquez-final.pdf` (no. 47982) and `.docx` (no. 47981), in `submission/final_2026-10-25/`. Review and what was done: `docs/reports/paper_f/README.md`, sections 9 and 10 |
 | **G** | *Do faithfulness metrics agree? Metric-dependent rankings of post-hoc explanations on tabular data* | *Informática y Sistemas* (UTM) | **In review**: revision 1 submitted; editor proceeding to review, similarity screening cleared 2026-12-10 (author, 2026-12-14); first submitted 2026-11-17 (submission 8895) | `docs/reports/paper_g/` (README, `review/BULLETPROOF_REVIEW_2026-11-17.md`); submitted files `submission/paper_g_blind.docx` (16 pp) and `Figure_1..5.png`, from PR #144 (`db0be47da`). Run: PR #123; analysis: #126-#140 |
-| **H** | *How Many Samples Are Enough? Compute Budget Against Explanation Quality in Post-Hoc Tabular Explainability* | *Journal of Computer Sciences Institute* | **Submitted (reported 2026-12-26)**. Awaiting editorial assessment. | `docs/reports/paper_h/` (RESULTS_L1OFF_2026-12-13, ANALYSIS_PLAN section 6 deviations 1-9; review `review/DEEP_REVISION_2026-12-12.md`); 8 pp; 225 claims registered (RCA-001). Runs: first (capped) `experiments/exp_h/full/`, re-run `experiments/exp_h/l1off/full/` (160 shards, `1d6f458ca`). Zenodo 0.18.0, [10.5281/zenodo.25207271](https://doi.org/10.5281/zenodo.25207271), both runs (0.17.0, 10.5281/zenodo.25124538, holds only the capped run) |
+| **H** | *How Many Samples Are Enough? Compute Budget Against Explanation Quality in Post-Hoc Tabular Explainability* | *Journal of Computer Sciences Institute* | **Submitted (reported 2026-12-26)**, JCSI 11066. Awaiting editorial assessment. | `docs/reports/paper_h/` (RESULTS_L1OFF_2026-12-13, ANALYSIS_PLAN section 6 deviations 1-9; review `review/DEEP_REVISION_2026-12-12.md`); 8 pp; 225 claims registered (RCA-001). Runs: first (capped) `experiments/exp_h/full/`, re-run `experiments/exp_h/l1off/full/` (160 shards, `1d6f458ca`). Zenodo 0.18.0, [10.5281/zenodo.25207271](https://doi.org/10.5281/zenodo.25207271), both runs (0.17.0, 10.5281/zenodo.25124538, holds only the capped run) |
 | **I** | *Same accuracy, different explanation? Separating retraining variance from explainer noise in tabular attributions* (working title) | To be decided | **Planning**; analysis plan draft 1 (design accepted 2026-12-21), not prespecified (PR #198) | `docs/reports/paper_i/`; ADR-0025; lane `paper-i` (PR #197). No run |
 
 - **No submitted paper is rebuilt, edited or re-analysed unless its journal asks for a
@@ -184,7 +184,6 @@ Standing task **Task 3 / RCA-001 Phase 2**:
     in `docs/review/tesis_cambios_para_tutor_2026-10-12.md` and `.docx`, with the Resumen/Abstract
     rewording of 2026-12-02 (sweep log 2026-12-02); the author sends it after refreshing the Word
     table of contents of the thesis.
-12. **Paper H:** record the JCSI submission ID when available.
 13. **Paper I, before any run:** (a) design decisions: **closed** (all proposals accepted,
     2026-12-21); (b) DOI-verified literature search (WP1); (c) `paper_i_*` code and tests (WP2);
     (d) pilot, with the author's approval (WP3); then the plan committed as prespecified (WP4). Done by
@@ -237,4 +236,4 @@ The full list as it stood, with the reason for each: archive `undated-state-sect
 
 The author confirmed the final read and shared the portal confirmation after PR #201
 merged. The submitted manuscript remains unchanged. Await the editor's response.
-The confirmation did not include the submission ID. Paper I remains separate.
+The JCSI dashboard lists submission 11066 at the Submission stage.
