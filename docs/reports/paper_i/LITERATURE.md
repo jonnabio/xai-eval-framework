@@ -48,10 +48,10 @@ Every entry in [references.bib](references.bib) was verified programmatically on
 | Dated 2024 or later (all entries) | **26 / 29 (89.7%)** | $\ge 80\%$ required (`.aceconfig`) |
 | Dated 2024 or later (excluding author boundary Papers A, E, F) | **23 / 26 (88.5%)** | $\ge 80\%$ even without self-citations |
 | **Peer-reviewed** | **18 / 29 (62.1%)** | Anchors Paper I framing |
-| **Accepted** (proceedings/journal not yet published) | **2 / 29 (6.9%)** | `hwang2026multiplicity`, `herrera2026dataset` (also code/data archive) |
+| **Accepted** (proceedings not yet published) | **1 / 29 (3.4%)** | `hwang2026multiplicity` |
 | **Under review** (unreviewed preprints) | **2 / 29 (6.9%)** | `caraker2026firstmover`, `fataki2026nids` |
 | **Preprint** (unreviewed) | **7 / 29 (24.1%)** | Recheck before submission |
-| **Dataset** (standalone) | **0** | `herrera2026dataset` is dual Accepted + Zenodo archive |
+| **Dataset** (code/data archive) | **1 / 29 (3.4%)** | `herrera2026dataset` (Zenodo v0.15.0; Paper F itself is a separate entry, in press at JCSI) |
 
 ### Per-Reference Status Register
 
@@ -76,7 +76,7 @@ Every entry in [references.bib](references.bib) was verified programmatically on
 | `muller2023empirical` | 2023 | *ECML PKDD 2023*, LNCS, pp. 462–478 | Peer-reviewed | `10.1007/978-3-031-43418-1_28` |
 | `donnelly2023rid` | 2023 | *NeurIPS 2023*, 36, pp. 6267–6279 | Peer-reviewed | `10.52202/075280-0274` |
 | `hwang2026multiplicity` | 2026 | NeurIPS 2026 (E&D Track); arXiv:2601.12654 | Accepted | `10.48550/arXiv.2601.12654` |
-| `herrera2026dataset` | 2026 | JCSI 41 (in press) + Zenodo v0.15.0 [Paper F] | Accepted / Archive | `10.5281/zenodo.23325483` |
+| `herrera2026dataset` | 2026 | Zenodo v0.15.0 (code and data archive for Paper F; Paper F itself is a separate entry, in press at JCSI) | Dataset | `10.5281/zenodo.23325483` |
 | `caraker2026firstmover` | 2026 | arXiv:2603.22346v2 (arXiv comment: major rev. TMLR) | Under review | `10.48550/arXiv.2603.22346` |
 | `fataki2026nids` | 2026 | arXiv:2612.24426v1 (arXiv comment: submitted) | Under review | `10.48550/arXiv.2612.24426` |
 | `pant2026calibrating` | 2026 | Zenodo v1.0 (independent researcher) | Preprint | `10.5281/zenodo.23449898` |
@@ -263,8 +263,8 @@ Every entry in [references.bib](references.bib) was verified programmatically on
     - **Boundary rule:** Explicitly names "refit one model per seed" as future work. Cited as motivation; no Paper E agreement values are reprinted.
     - **Verification:** `https://doi.org/10.54569/aair.2067827` — `doi.org` handle code 1, Crossref verified.
 
-29. **`herrera2026dataset`** *(Accepted + Zenodo archive; Paper F)* — Herrera-Vásquez, J. (2026). *How Dataset-Dependent Are Tabular Explainability Benchmarks?* JCSI 41 (in press); Zenodo code and data archive v0.15.0.
-    - **Boundary rule:** Reports seed-to-seed reproducibility while noting a seed changes split, classifier, instances, and explainer draws together and *"does not separate them"* (`paper_f.tex`). Cited as Paper I's motivation; no Paper F value is reprinted.
+29. **`herrera2026dataset`** *(Dataset; Zenodo code and data archive v0.15.0)* — Herrera-Vásquez, J. (2026). *XAI Evaluation Framework* (Zenodo v0.15.0, archive for Paper F). Note: this entry is the Zenodo dataset/code record; Paper F itself (*How Dataset-Dependent Are Tabular Explainability Benchmarks?*, in press at JCSI), if cited, is a separate entry.
+    - **Boundary rule:** Paper F reports seed-to-seed reproducibility while noting a seed changes split, classifier, instances, and explainer draws together and *"does not separate them"* (`paper_f.tex`). Cited as Paper I's motivation; no Paper F value is reprinted.
     - **Verification:** `https://doi.org/10.5281/zenodo.23325483` — `doi.org` handle code 1, DataCite verified.
 
 *Unpublished/under-review project boundaries (not in `references.bib`; documented per ADR-0025):*
