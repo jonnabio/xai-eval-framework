@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-26, Paper H submission reported by the author.
+**Last updated:** 2026-12-26, by `claude-2026-12-26-session-end`: Paper H hypotheses in plain words (PR #201); Paper H submitted to JCSI, no. 11066.
 
 ## Current objective
 
@@ -37,7 +37,7 @@ later. Analysis plan **draft 1**: every design proposal accepted by the author (
 prespecified**. No Sakana module (author, 2026-12-21; ADR-0025, point 7). The work is handed to the
 Gemini agent through `docs/reports/paper_i/AGENT_BRIEF_GEMINI.md` (work packages WP1 to WP6, stop
 points for the author, kickoff message). Plan and brief: PR #198 (branch `paper/i-analysis-plan`).
-No code, no run. Next: open item 13.
+WP1 literature review merged in PR #203. No code or run. See item 13.
 
 **Paper B, revision 1** (C&I 2067810): **SUBMITTED 2026-11-12** after the editor reopened the
 step left empty on 2026-11-10. Wait for the decision. The thesis objective below is unchanged.
@@ -184,10 +184,11 @@ Standing task **Task 3 / RCA-001 Phase 2**:
     in `docs/review/tesis_cambios_para_tutor_2026-10-12.md` and `.docx`, with the Resumen/Abstract
     rewording of 2026-12-02 (sweep log 2026-12-02); the author sends it after refreshing the Word
     table of contents of the thesis.
+12. **Paper H:** await the JCSI editor. Submission 11066 has no recorded editorial activity.
 13. **Paper I, before any run:** (a) design decisions: **closed** (all proposals accepted,
-    2026-12-21); (b) DOI-verified literature search (WP1); (c) `paper_i_*` code and tests (WP2);
+    2026-12-21); (b) WP1 literature review merged (PR #203); (c) `paper_i_*` code and tests (WP2);
     (d) pilot, with the author's approval (WP3); then the plan committed as prespecified (WP4). Done by
-    the Gemini agent from `docs/reports/paper_i/AGENT_BRIEF_GEMINI.md`, after PR #198 is merged. Also
+    the Gemini agent from `docs/reports/paper_i/AGENT_BRIEF_GEMINI.md` (PR #198 merged). Also
     for the author: report the fourth follow-up study to the tutor (ADR-0023 was agreed for three), and
     decide whether Papers G and H enter the thesis too (ADR-0025, point 6).
 
@@ -234,6 +235,28 @@ The full list as it stood, with the reason for each: archive `undated-state-sect
 
 ## Latest handoff - 2026-12-26, Paper H submitted to JCSI
 
-The author confirmed the final read and shared the portal confirmation after PR #201
-merged. The submitted manuscript remains unchanged. Await the editor's response.
-The JCSI dashboard lists submission 11066 at the Submission stage.
+- **Completed**
+  - Reviewed Paper H's datasets, design, statistics, metric elbows and Figure 1 with the
+    author. Discussed possible LLM experiments without changing the research plan.
+  - The author completed the final read. PR #201 merged the revised hypotheses, discussion
+    and submission files at `af4b031e4`. Prepared submission instructions for JCSI.
+  - The author submitted Paper H and supplied the portal confirmation and dashboard ID.
+    Updated the Paper H README (PR #204), publication table and active context. Archived
+    the December 21 handoff verbatim and indexed it.
+- **Current State**
+  - JCSI lists **11066** at **Submission**. The dashboard shows no editorial activity.
+    All eight papers A-H have been submitted. A and E are published and F is accepted.
+  - The eight-page JCSI edition and experimental artifacts remain unchanged since submission.
+- **Next Steps**
+  1. Check for a JCSI message about 11066. If none has arrived, leave Paper H unchanged.
+  2. When the editor responds, record the date and decision in the Paper H README,
+     `docs/context/PUBLICATION_STATUS.md` and this file in their respective lanes.
+  3. If a revision is requested, preserve the submitted edition and plan changes separately.
+- **Blockers/Issues**
+  - No known technical blocker for Paper H. The initial editorial assessment is pending.
+    Paper F's issue and the thesis deposit checks remain open (items 1, 4 and 6).
+- **Notes**
+  - Use `docs/reports/paper_h/submission/` for the prepared JCSI files. The portal
+    confirmation did not identify the uploaded files. The LaTeX copies are for checking.
+  - Run `python scripts/pubs/check_lane.py status` and claim the appropriate lane before
+    editing. Keep paper records and shared context in separate commits.
