@@ -9,7 +9,7 @@ explainer noise in tabular attributions.*
 **Status:** Draft 2, 2026-12-22. **Not prespecified.** Draft 0 of 2026-12-20 left ten design items
 open; the author accepted every proposal on 2026-12-21, each marked *(author, 2026-12-21)*.
 Draft 2 incorporates six PI-approved revisions marked *(author, 2026-12-22)* plus explicit test
-sidedness marked *(proposed 2026-12-24; PI confirms at draft 2 review)*. Still open before the
+sidedness and variance-split edge-case rules confirmed *(author, 2026-12-26)*. Still open before the
 plan is prespecified: Sec. 10, items 3 to 5. The plan becomes binding only when it is committed
 with status "prespecified", before the pilot ends and before any confirmatory run.
 **Lane:** `paper-i` (`paper/i-*`), owning `docs/reports/paper_i/**`, `experiments/exp_i/**`,
@@ -125,10 +125,12 @@ is computed from the encoded widths and written into the configuration before th
   - For **TreeSHAP** (J = 1), the residual is `seed × bootstrap` and counts as retraining
     (components `seed`, `bootstrap`, `seed × bootstrap`).
   - For **LR** (bootstrap factor only), the components are `bootstrap` and `repeat`.
-  - Shares are averaged over features weighted by the feature's mean $|\text{attribution}|$ for that
-    instance; the median over the 100 instances is taken as the dataset value. The between-instance
-    variance is reported separately as a descriptive quantity. The design is balanced, so no
-    mixed-model fitting is needed.
+  - Shares are averaged over features weighted by the feature's mean $|\text{attribution}|$
+    computed on the L1-normalised vectors used by the split *(author, 2026-12-26)*. A feature whose
+    total variance at an instance is 0 has an undefined share and is left out of that instance's
+    average (its weight is 0) *(author, 2026-12-26)*. The median over the 100 instances is taken as
+    the dataset value. The between-instance variance is reported separately as a descriptive
+    quantity. The design is balanced, so no mixed-model fitting is needed.
 
 **Unit of analysis:** the dataset (n = 16). Instance values are summarised by their median within a
 dataset, model and explainer before any test, as in Papers F and G.
@@ -140,25 +142,23 @@ dataset, model and explainer before any test, as in Papers F and G.
   KernelSHAP and for LIME at the pilot-set budget, the retraining share (`seed + bootstrap +
   seed × bootstrap`; `bootstrap` only for LR) is larger than the `repeat` share. Instance statistic:
   retraining share minus repeat share; dataset value: median over instances. Test: exact Wilcoxon
-  signed-rank over the 16 datasets, **one-sided (`greater`)** *(proposed 2026-12-24; PI confirms at
-  draft 2 review)*, per family and explainer, Holm over the 2 × 4 tests. Between-retraining and
+  signed-rank over the 16 datasets, **one-sided (`greater`)** *(author, 2026-12-26)*, per family and explainer, Holm over the 2 × 4 tests. Between-retraining and
   between-repeat top-$k$ Jaccard remain as descriptive measures; they are not used to test H1
   because a pair of retrained models also carries explainer noise, so a Jaccard comparison would
   favour H1 by construction.
 - **H2 (data over seed).** For RF, XGBoost and MLP, the `bootstrap` share of variance is larger
   than the `seed` share, using the `seed` and `bootstrap` shares from the per-instance variance
   split above *(author, 2026-12-22)*. Test: exact Wilcoxon signed-rank over the 16 datasets,
-  **one-sided (`greater`)** *(proposed 2026-12-24; PI confirms at draft 2 review)*, per family, on
+  **one-sided (`greater`)** *(author, 2026-12-26)*, per family, on
   TreeSHAP for RF and XGBoost and KernelSHAP for MLP; Holm over three tests.
 - **H3 (change without explainer noise).** With exact TreeSHAP, the median between-retraining
   top-$k$ Jaccard *(author, 2026-12-22)* is below τ on at least half of the datasets, for RF and for
   XGBoost, with τ = 0.8 *(author, 2026-12-21)*. Reported with a dataset-level bootstrap interval.
-  H3 is a count against τ and has no sidedness *(proposed 2026-12-24; PI confirms at draft 2
-  review)*.
+  H3 is a count against τ and has no sidedness *(author, 2026-12-26)*.
 - **H4 (family matters).** On KernelSHAP (the one explainer applied to all families), the
   between-retraining top-$k$ Jaccard *(author, 2026-12-22)* differs between RF, XGBoost and MLP.
   Test: **two-sided** Friedman over datasets, then **two-sided** paired Wilcoxon with Holm
-  *(proposed 2026-12-24; PI confirms at draft 2 review)*. LR is excluded (bootstrap factor only).
+  *(author, 2026-12-26)*. LR is excluded (bootstrap factor only).
 
 **Secondary measures (all labelled exploratory; the list is closed at prespecification):**
 
@@ -238,8 +238,8 @@ after the results.
 ## 10. Before this plan is prespecified
 
 1. ~~The author decides every open design item.~~ Done: all Draft 1 proposals accepted (author,
-   2026-12-21); Draft 2 revisions accepted (author, 2026-12-22); sidedness proposed 2026-12-24 for
-   PI confirmation at Draft 2 review.
+   2026-12-21); Draft 2 revisions accepted (author, 2026-12-22); test sidedness and variance-split
+   zero-variance/weight rules confirmed (author, 2026-12-26).
 2. ~~Literature search, DOI-verified, framing H1 to H4 against prior work on explanation variability
    under retraining and the Rashomon set (Laberge et al., 2023, already cited in Paper A, is a
    starting point).~~ Done: [LITERATURE.md](LITERATURE.md) and [references.bib](references.bib)
@@ -257,9 +257,10 @@ after the results.
 ## Change log: Draft 1 → Draft 2 (2026-12-22)
 
 - **1. Per-instance variance split (Sec. 5):** replaced pooled ANOVA with per-instance, per-feature balanced random-effects ANOVA (method of moments; negative estimates floored at 0; TreeSHAP residual counts as retraining; LR has bootstrap and repeat only; mean-$|\text{attribution}|$-weighted feature average, dataset median over instances; between-instance variance reported separately) *(author, 2026-12-22)*.
-- **2. H1 restated on variance shares (Sec. 5):** replaced top-5 Jaccard comparison with retraining share minus repeat share (avoiding explainer-noise confounding in pairwise Jaccard); top-$k$ Jaccard kept descriptive; explicit sidedness added for H1/H2 (one-sided `greater`), H3 (count, no sidedness) and H4 (two-sided) *(author, 2026-12-22; sidedness proposed 2026-12-24; PI confirms at draft 2 review)*.
+- **2. H1 restated on variance shares (Sec. 5):** replaced top-5 Jaccard comparison with retraining share minus repeat share (avoiding explainer-noise confounding in pairwise Jaccard); top-$k$ Jaccard kept descriptive; explicit sidedness added for H1/H2 (one-sided `greater`), H3 (count, no sidedness) and H4 (two-sided) *(author, 2026-12-22; sidedness confirmed, author, 2026-12-26)*.
 - **3. Adaptive top-$k$ size (Sec. 5 & 6):** replaced fixed top-5 with $k = \min(5, \lfloor p / 2 \rfloor)$ everywhere (`phoneme` gets $k = 2$; $\tau = 0.8$ unchanged; per-dataset $k$ table written into config before pilot) *(author, 2026-12-22)*.
 - **4. Independent explainer seeds (Sec. 4 & 5):** every `(dataset, family, model seed, bootstrap sample, explainer, repeat)` draws an independent `SeedSequence` seed; no seed shared across models *(author, 2026-12-22)*.
 - **5. Literature boundary sentences (Sec. 5):** added concise boundaries against Hwang et al. (2026), Caraker et al. (2026, preprint; citing `_run_crossed_data_seed` in `github.com/DrakeCaraker/dash-shap` while noting the paper text omits it), and Pant (2026, preprint) *(author, 2026-12-22; code citation added 2026-12-24)*.
 - **6. Exploratory secondary measures (Sec. 5):** added prediction-consensus stratification (saving per-instance predicted probability/score, never stratifying by true-label correctness), global importance stability, and dataset collinearity (median/max pairwise $|\text{Spearman } r|$ and condition number), closed at prespecification *(author, 2026-12-22)*.
 - **7. Bookkeeping (Sec. 9, Sec. 10 & README):** updated status to Draft 2, marked WP1 done (PR #203), and added three mandatory WP2 test invariants to Sec. 10 *(author, 2026-12-22)*.
+- **8. Variance-split zero-variance & weight rule (Sec. 5):** specified that features with zero total variance at an instance have undefined shares and weight 0 (excluded from that instance's average), and that feature weights (mean $|\text{attribution}|$) are computed on the L1-normalised vectors used by the split *(author, 2026-12-26)*.

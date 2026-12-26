@@ -1,9 +1,9 @@
 # Paper I: attribution stability under retraining (RI-002 / G3)
 
-**Status:** planning. Analysis plan **draft 2** (2026-12-22): Draft 1 design proposals (2026-12-21)
-and Draft 2 revisions (2026-12-22) accepted by the author; test sidedness proposed 2026-12-24 for
-PI confirmation at Draft 2 review; **not prespecified**. WP1 literature review complete (PR #203);
-no code, no run.
+**Status:** planning. Analysis plan **draft 2** (2026-12-22): Draft 1 design proposals (2026-12-21),
+Draft 2 revisions (2026-12-22), and test sidedness and variance-split zero-variance/weight rules
+(author, 2026-12-26) accepted by the author; **not prespecified**. WP1 literature review complete
+(PR #203); no code, no run.
 **Venue:** to be decided (author, 2026-12-20). Scope kept compatible with 8 to 16 pages.
 **Thesis:** reported in the follow-up chapter as *Estudio de Estabilidad ante el Reentrenamiento*
 (proposed name; ADR-0025, point 5).
