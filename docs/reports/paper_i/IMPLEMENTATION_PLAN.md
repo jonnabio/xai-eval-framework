@@ -3,7 +3,7 @@
 **Date:** 2026-12-27
 **Role:** Architect (plan) -> Developer (implementation and tests)
 **Lane:** `paper-i` (`paper/i-wp2-code`)
-**Governing specification:** [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) (Draft 2, approved 2026-12-22; sidedness and zero-variance/weight rules confirmed 2026-12-26; **not yet prespecified**) and [AGENT_BRIEF_GEMINI.md](AGENT_BRIEF_GEMINI.md) Sec. 3 WP2. Where the brief and Draft 2 differ, Draft 2 governs. Sakana is not used. `src/experiment/runner.py` (EXP2 runner, RCA-006) is never imported or reused.
+**Governing specification:** [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) (Draft 2, approved 2026-12-22; sidedness and zero-variance/weight rules confirmed 2026-12-26; seven WP2 implementation decisions confirmed 2026-12-27; **not yet prespecified**) and [AGENT_BRIEF_GEMINI.md](AGENT_BRIEF_GEMINI.md) Sec. 3 WP2. Where the brief and Draft 2 differ, Draft 2 governs. Sakana is not used. `src/experiment/runner.py` (EXP2 runner, RCA-006) is never imported or reused.
 
 ---
 
@@ -27,7 +27,7 @@
 All random streams are derived deterministically from `split_seed = 20261220` via `numpy.random.SeedSequence`:
 - **Dataset split & instance selection & background:** keyed by `(split_seed, dataset_id, stream_tag)`.
 - **Model-seed stream:** `SeedSequence([split_seed, dataset_id, family_id, 1, s])` for `s in 0..S-1`.
-- **Bootstrap stream:** `SeedSequence([split_seed, dataset_id, family_id, 2, r])` for `r in 0..R-1`, independent of `s` (all `R` cells are bootstrap resamples of the original training split of size `n_train`; no cell is the original unresampled split).
+- **Bootstrap stream:** `SeedSequence([split_seed, dataset_id, 0, 2, r])` for `r in 0..R-1`, independent of `s` and shared across all four model families on a dataset *(author, 2026-12-27)* (all `R` cells are bootstrap resamples of the original training split of size `n_train`; no cell is the original unresampled split).
 - **Explainer-seed stream:** `SeedSequence([split_seed, dataset_id, family_id, 3, s, r, explainer_id, repeat_idx, budget_val, inst_pos])` -> spawns a unique 32-bit integer seed per call. No explainer seed is ever shared across `(s, r)` models, across repeat indices, or across instances.
 
 ---
@@ -53,7 +53,12 @@ For each `(dataset, family, explainer, instance i, feature f)`:
      $\hat{\sigma}^2_{\text{seed}} = \hat{\sigma}^2_{\text{seed}\times\text{boot}} = 0$.
 3. Feature share: `share[c, i, f] = var[c, i, f] / total[i, f]`. If `total[i, f] <= 1e-18`, feature `f` has an undefined share and weight `0.0` (excluded from instance `i`'s weighted average).
 4. Feature weight: `w[i, f] = mean_{s,r,j} |Y[i, s, r, j, f]|` computed on the L1-normalised vectors used by the split.
-5. Instance share: weighted mean over features with positive total variance; dataset value: median over instances. Between-instance variance is computed separately on instance mean L1-normalised attributions across instances.
+5. Instance share: weighted mean over features with positive total variance; an instance whose features all have zero total variance is left out of the dataset median and its count is reported (`n_valid_instances` / `n_excluded_zero_var_instances`) *(author, 2026-12-27)*. Dataset value: median over valid instances. Between-instance variance is computed separately on instance mean L1-normalised attributions across instances.
+6. **Global importance ANOVA (Secondary 6(b)):** uses the exact same L1-normalised balanced random-effects ANOVA and zero-variance/weight rules *(author, 2026-12-27)*.
+7. **Pairwise agreement & sign tolerance:** between-retraining and between-repeat top-$k$ Jaccard, Spearman, and sign agreement (`zero_sign_tol = 1e-12`, `sign(0) = 0`) take the **mean** over pairs within each instance (`per_instance_mean_*`), then the **median** over instances (`median_*`) *(author, 2026-12-27)*.
+8. **LIME contributions:** `c_j = w_j * (x_j - mu_j) / s_j` using LIME's fitted scaler mean/scale *(author, 2026-12-27)*.
+9. **Pilot budget rule & workers:** one budget per explainer — smallest grid value where all four families reach 0.9 between-repeat top-$k$ Jaccard on both pilot datasets within the 4-day ceiling projected at **7 workers** (`--jobs 7`, also the default worker count for `--stage pilot` and `--stage full`); otherwise largest grid value within the ceiling with shortfall reported *(author, 2026-12-27)*.
+10. **`phoneme` exactness note:** on `phoneme` ($p = 5$), KernelSHAP enumerates all $2^5 = 32$ coalitions and is exact at every budget (repeat share 0); this is reported and not changed *(author, 2026-12-27)*.
 
 ---
 

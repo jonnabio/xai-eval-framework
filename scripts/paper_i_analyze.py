@@ -114,11 +114,19 @@ def load_stage_shards(base_dir: Path, stage: str) -> list[dict[str, Any]]:
 
 
 def analyze_pilot(records: list[dict[str, Any]], cfg: dict[str, Any]) -> dict[str, Any]:
-    """Evaluate pilot budget grids, semantics checks, AUC spreads, and 4-day projection."""
+    """Evaluate pilot budget grids, semantics checks, AUC spreads, and 7-worker 4-day projection.
+
+    Budget selection rule (author, 2026-12-27): one budget per explainer — the smallest grid
+    value at which all four families reach the 0.9 between-repeat top-k Jaccard target on both
+    pilot datasets within the 4-day ceiling (projected for 7 workers); otherwise the largest
+    grid value within the 4-day ceiling (shortfall reported).
+    """
     pc = cfg["pilot"]
     target_j = float(pc["target_repeat_jaccard"])
     ceiling_days = float(pc["compute_ceiling_days"])
     ceiling_seconds = ceiling_days * 86400.0
+    workers = int(pc.get("workers", cfg["run"].get("workers", 7)))
+    expected_cells = len(pc["datasets"]) * len(cfg["families"])
     ks_grid = [int(x) for x in pc["kernelshap_budget_grid"]]
     lm_grid = [int(x) for x in pc["lime_budget_grid"]]
     zero_sign_tol = float(cfg["hypotheses"]["zero_sign_tol"])
@@ -174,9 +182,8 @@ def analyze_pilot(records: list[dict[str, Any]], cfg: dict[str, Any]) -> dict[st
     sweep_df = pd.DataFrame(sweep_rows)
     selections: dict[str, Any] = {}
     if not sweep_df.empty:
-        # Full run has 16 datasets x (3*25 + 5 = 80 models) x 100 inst x 3 repeats = 384,000 calls per explainer
-        # Project using mean seconds_per_explanation across pilot datasets & families (conservative single-job estimate
-        # plus 4-job and 7-job reference estimates).
+        # Full run has 16 datasets x (3*25 + 5 = 80 models) x 100 inst x 3 repeats = 384,000 calls per explainer.
+        # Project using mean seconds_per_explanation across pilot datasets & families for `workers` (= 7) jobs.
         for explainer, grid in (("kernelshap", ks_grid), ("lime", lm_grid)):
             sub = sweep_df[sweep_df["explainer"] == explainer]
             per_budget = []
@@ -185,34 +192,39 @@ def analyze_pilot(records: list[dict[str, Any]], cfg: dict[str, Any]) -> dict[st
                 if sb.empty:
                     continue
                 min_j = float(sb["median_repeat_jaccard"].min())
+                n_cells_present = int(len(sb))
                 ds_meds = sb.groupby("dataset")["median_repeat_jaccard"].median().to_dict()
                 mean_sec_per_exp = float(sb["seconds_per_explanation"].mean())
                 proj_1job_s = mean_sec_per_exp * 384_000.0
+                proj_workers_s = proj_1job_s / float(workers)
                 per_budget.append({
                     "budget": int(b),
+                    "n_pilot_cells": n_cells_present,
                     "min_cell_repeat_jaccard": round(min_j, 6),
                     "dataset_median_repeat_jaccard": {k: round(float(v), 6) for k, v in ds_meds.items()},
-                    "all_cells_reach_target": bool(min_j >= target_j),
-                    "both_dataset_medians_reach_target": bool(all(v >= target_j for v in ds_meds.values())),
+                    "all_four_families_both_datasets_reach_target": bool(
+                        n_cells_present >= expected_cells and min_j >= target_j
+                    ),
                     "projected_full_1job_hours": round(proj_1job_s / 3600.0, 2),
-                    "projected_full_4jobs_hours": round(proj_1job_s / (3600.0 * 4.0), 2),
-                    "within_4day_ceiling_1job": bool(proj_1job_s <= ceiling_seconds),
-                    "within_4day_ceiling_4jobs": bool(proj_1job_s / 4.0 <= ceiling_seconds),
+                    "projected_full_7jobs_hours": round(proj_workers_s / 3600.0, 2),
+                    "within_4day_ceiling_7jobs": bool(proj_workers_s <= ceiling_seconds),
                 })
-            # Strict rule: smallest budget where all pilot cells reach target within ceiling; else largest within ceiling
+            # PI rule (2026-12-27): smallest budget where all 4 families reach 0.9 on both pilot datasets
+            # within the 4-day ceiling (at 7 workers); otherwise largest budget within the ceiling.
             chosen = None
             shortfall = False
             for row in per_budget:
-                if row["all_cells_reach_target"] and row["within_4day_ceiling_4jobs"]:
+                if row["all_four_families_both_datasets_reach_target"] and row["within_4day_ceiling_7jobs"]:
                     chosen = row["budget"]
                     break
             if chosen is None:
                 shortfall = True
-                feasible = [r["budget"] for r in per_budget if r["within_4day_ceiling_4jobs"]]
+                feasible = [r["budget"] for r in per_budget if r["within_4day_ceiling_7jobs"]]
                 chosen = feasible[-1] if feasible else (per_budget[0]["budget"] if per_budget else None)
             selections[explainer] = {
                 "selected_budget": chosen,
                 "shortfall_below_target": shortfall,
+                "projection_workers": workers,
                 "grid_summary": per_budget,
             }
 
@@ -221,6 +233,7 @@ def analyze_pilot(records: list[dict[str, Any]], cfg: dict[str, Any]) -> dict[st
         "n_shards": len(records),
         "target_repeat_jaccard": target_j,
         "compute_ceiling_days": ceiling_days,
+        "projection_workers": workers,
         "auc_summary": auc_rows,
         "semantics_check": semantics_rows,
         "budget_sweep": sweep_rows,
@@ -288,6 +301,8 @@ def analyze_confirmatory(records: list[dict[str, Any]], cfg: dict[str, Any], sta
                 "between_instance_var_mean": vsplit["between_instance_variance_mean"],
                 "n_zero_var_feature_cells": vsplit["n_zero_var_feature_cells"],
                 "n_total_feature_cells": vsplit["n_total_feature_cells"],
+                "n_valid_instances": vsplit["n_valid_instances"],
+                "n_excluded_zero_var_instances": int(meta["n_instances"]) - int(vsplit["n_valid_instances"]),
                 "retraining_jaccard": retr["median_jaccard"],
                 "retraining_spearman": retr["median_spearman"],
                 "retraining_sign": retr["median_sign"],
@@ -300,7 +315,7 @@ def analyze_confirmatory(records: list[dict[str, Any]], cfg: dict[str, Any], sta
             })
 
             # Secondary 6(a): prediction-consensus vs non-consensus instances (never true-label correctness)
-            pj = retr["per_instance_jaccard"]
+            pj = retr["per_instance_mean_jaccard"]
             n_cons = int(np.sum(cons_mask))
             n_non = int(np.sum(~cons_mask))
             secondary_consensus_rows.append({

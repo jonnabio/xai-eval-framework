@@ -576,7 +576,8 @@ def pairwise_retraining_metrics(
     """Between-retraining metrics across model pairs at the same repeat index.
 
     `attributions` has shape `(S_eff, R, J, N_inst, p)`.
-    Returns per-instance medians across model pairs and dataset medians across instances.
+    Takes the MEAN over pairs within each instance, then the MEDIAN over instances
+    (author, 2026-12-27).
     """
     sem.assert_contribution_semantics(explainer)
     S, R, J, N_inst, p = attributions.shape
@@ -587,9 +588,9 @@ def pairwise_retraining_metrics(
     inst_sign = np.full(N_inst, np.nan, dtype=np.float64)
     if M < 2:
         return {
-            "per_instance_jaccard": inst_jacc,
-            "per_instance_spearman": inst_spear,
-            "per_instance_sign": inst_sign,
+            "per_instance_mean_jaccard": inst_jacc,
+            "per_instance_mean_spearman": inst_spear,
+            "per_instance_mean_sign": inst_sign,
             "median_jaccard": float("nan"),
             "median_spearman": float("nan"),
             "median_sign": float("nan"),
@@ -606,14 +607,14 @@ def pairwise_retraining_metrics(
                     js.append(topk_jaccard(v1, v2, k))
                     sps.append(spearman_corr(v1, v2))
                     sgs.append(sign_agreement_topk_union(v1, v2, k, tol=zero_sign_tol))
-        inst_jacc[i] = float(np.median(js))
-        inst_spear[i] = float(np.median(sps))
-        inst_sign[i] = float(np.median(sgs))
+        inst_jacc[i] = float(np.mean(js))
+        inst_spear[i] = float(np.mean(sps))
+        inst_sign[i] = float(np.mean(sgs))
 
     return {
-        "per_instance_jaccard": inst_jacc,
-        "per_instance_spearman": inst_spear,
-        "per_instance_sign": inst_sign,
+        "per_instance_mean_jaccard": inst_jacc,
+        "per_instance_mean_spearman": inst_spear,
+        "per_instance_mean_sign": inst_sign,
         "median_jaccard": float(np.nanmedian(inst_jacc)),
         "median_spearman": float(np.nanmedian(inst_spear)),
         "median_sign": float(np.nanmedian(inst_sign)),
@@ -630,6 +631,8 @@ def pairwise_repeat_metrics(
     """Between-repeat (explainer noise) metrics on the same fitted model `(s, r)`.
 
     `attributions` has shape `(S_eff, R, J, N_inst, p)`.
+    Takes the MEAN over pairs within each instance, then the MEDIAN over instances
+    (author, 2026-12-27).
     """
     sem.assert_contribution_semantics(explainer)
     S, R, J, N_inst, p = attributions.shape
@@ -640,9 +643,9 @@ def pairwise_repeat_metrics(
     inst_sign = np.full(N_inst, np.nan, dtype=np.float64)
     if J < 2:
         return {
-            "per_instance_jaccard": inst_jacc,
-            "per_instance_spearman": inst_spear,
-            "per_instance_sign": inst_sign,
+            "per_instance_mean_jaccard": inst_jacc,
+            "per_instance_mean_spearman": inst_spear,
+            "per_instance_mean_sign": inst_sign,
             "median_jaccard": float("nan"),
             "median_spearman": float("nan"),
             "median_sign": float("nan"),
@@ -658,14 +661,14 @@ def pairwise_repeat_metrics(
                     js.append(topk_jaccard(v1, v2, k))
                     sps.append(spearman_corr(v1, v2))
                     sgs.append(sign_agreement_topk_union(v1, v2, k, tol=zero_sign_tol))
-        inst_jacc[i] = float(np.median(js))
-        inst_spear[i] = float(np.median(sps))
-        inst_sign[i] = float(np.median(sgs))
+        inst_jacc[i] = float(np.mean(js))
+        inst_spear[i] = float(np.mean(sps))
+        inst_sign[i] = float(np.mean(sgs))
 
     return {
-        "per_instance_jaccard": inst_jacc,
-        "per_instance_spearman": inst_spear,
-        "per_instance_sign": inst_sign,
+        "per_instance_mean_jaccard": inst_jacc,
+        "per_instance_mean_spearman": inst_spear,
+        "per_instance_mean_sign": inst_sign,
         "median_jaccard": float(np.nanmedian(inst_jacc)),
         "median_spearman": float(np.nanmedian(inst_spear)),
         "median_sign": float(np.nanmedian(inst_sign)),

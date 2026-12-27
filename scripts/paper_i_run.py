@@ -3,8 +3,8 @@
 
 Usage:
     python scripts/paper_i_run.py --stage smoke [--jobs 1]
-    python scripts/paper_i_run.py --stage pilot [--jobs 2]     # requires PI approval
-    python scripts/paper_i_run.py --stage full  [--jobs 4]     # requires PI approval & prespecification
+    python scripts/paper_i_run.py --stage pilot [--jobs 7]     # requires PI approval
+    python scripts/paper_i_run.py --stage full  [--jobs 7]     # requires PI approval & prespecification
     python scripts/paper_i_run.py --stage full --list
 
 Shards are indexed by `dataset x family` and written atomically to:
@@ -553,7 +553,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--stage", choices=STAGES, required=True)
     parser.add_argument("--datasets", nargs="*", default=None)
     parser.add_argument("--families", nargs="*", default=None)
-    parser.add_argument("--jobs", type=int, default=1)
+    parser.add_argument("--jobs", type=int, default=None, help="Worker processes (default: 1 for smoke, 7 for pilot/full).")
     parser.add_argument("--work-dir", type=Path, default=None)
     parser.add_argument("--kernelshap-nsamples", type=int, default=None)
     parser.add_argument("--lime-num-samples", type=int, default=None)
@@ -562,6 +562,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     cfg = lib.load_config()
+    jobs = int(args.jobs) if args.jobs is not None else (1 if args.stage == "smoke" else int(cfg["run"].get("workers", 7)))
     base_dir = resolve_work_dir(cfg, args.work_dir)
     shards = build_shards(
         args.stage, cfg, datasets_filter=args.datasets, families_filter=args.families
@@ -584,12 +585,12 @@ def main(argv: list[str] | None = None) -> int:
     write_heartbeat(base_dir, args.stage, len(shards), done_count, failed_count, commit)
     print(
         f"[paper_i_run] stage={args.stage} total={len(shards)} todo={len(todo)} "
-        f"jobs={args.jobs} commit={commit} host={host_id()}",
+        f"jobs={jobs} commit={commit} host={host_id()}",
         flush=True,
     )
 
     t0 = time.monotonic()
-    if args.jobs <= 1:
+    if jobs <= 1:
         for sh in todo:
             try:
                 meta = execute_shard(
@@ -612,7 +613,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  FAIL {sh['dataset']:16s} {sh['family']:4s}: {exc}", flush=True)
             write_heartbeat(base_dir, args.stage, len(shards), done_count, failed_count, commit)
     else:
-        with ProcessPoolExecutor(max_workers=int(args.jobs)) as pool:
+        with ProcessPoolExecutor(max_workers=jobs) as pool:
             pending = {
                 pool.submit(
                     execute_shard,

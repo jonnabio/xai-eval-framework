@@ -78,6 +78,7 @@ lime_budget_grid = [1000, 2500, 5000, 10000]
 target_repeat_jaccard = 0.9
 semantics_check_nsamples = 2048    # large-budget parity check vs exact TreeSHAP on phoneme (exhaustive at 2^5=32)
 compute_ceiling_days = 4.0
+workers = 7                        # projection and execution worker count (author, 2026-12-27)
 
 [smoke]
 datasets = ["phoneme"]
@@ -93,6 +94,7 @@ lime_num_samples = 200
 [run]
 work_dir = "experiments/exp_i"
 output_dir = "outputs/analysis/paper_i"
+workers = 7                        # default --jobs for pilot and full runs (author, 2026-12-27)
 
 # The 16 OpenML binary datasets of the Paper F/H pool, with encoded widths p and
 # top-k sizes k = min(5, floor(p / 2)) computed at split_seed = 20261220 with max_categories = 20.

@@ -172,3 +172,138 @@ def test_prediction_consensus_and_global_importance_secondary():
     assert math.isfinite(g["global_median_spearman"])
     shares = g["global_anova_shares"]
     assert math.isclose(shares["retraining"] + shares["repeat"], 1.0, rel_tol=0.0, abs_tol=1e-9)
+
+
+def test_all_zero_variance_instance_excluded_from_median_and_counted():
+    """PI decision (2), 2026-12-27: an instance whose features all have zero total variance
+    is left out of the dataset median and reported via `n_valid_instances`.
+    """
+    S, R, J, N_inst, p = 1, 4, 2, 2, 3
+    A = np.zeros((S, R, J, N_inst, p), dtype=np.float64)
+    # Instance 0: strictly constant across all (r, j) -> total variance == 0 for every feature
+    A[:, :, :, 0, :] = np.array([0.5, 0.3, 0.2])
+    # Instance 1: pure bootstrap variance on features 1 and 2 (bootstrap share == 1.0)
+    vals_r = np.linspace(0.1, 0.4, R)
+    for r in range(R):
+        A[:, r, :, 1, 0] = 0.5
+        A[:, r, :, 1, 1] = vals_r[r]
+        A[:, r, :, 1, 2] = 0.5 - vals_r[r]
+
+    res = lib.per_instance_variance_split(A, family="lr", explainer="kernelshap")
+    assert res["n_valid_instances"] == 1
+    assert math.isnan(res["per_instance_shares"]["bootstrap"][0])
+    assert math.isclose(res["per_instance_shares"]["bootstrap"][1], 1.0, abs_tol=1e-12)
+    assert math.isclose(res["dataset_medians"]["bootstrap"], 1.0, abs_tol=1e-12)
+
+
+def test_pairwise_metrics_take_mean_over_pairs_then_median_over_instances():
+    """PI decision (3), 2026-12-27: pairwise_retraining_metrics and pairwise_repeat_metrics
+    take the MEAN over pairs within each instance (`per_instance_mean_*`), then the MEDIAN
+    over instances (`median_*`).
+    """
+    # 3 models (S=1, R=3), J=3 repeats, N_inst=2, p=4, k=2:
+    # Construct instance 0 with 3 models whose top-2 sets are {0,1}, {0,1}, {2,3}.
+    # Pairwise top-2 Jaccards among the 3 pairs are [1.0, 0.0, 0.0]:
+    #   MEAN = 1/3, MEDIAN = 0.0 -> clearly distinguishes mean from median!
+    # Construct instance 1 with all 3 models having top-2 set {0,1}:
+    #   Pairwise top-2 Jaccards are [1.0, 1.0, 1.0] -> MEAN = 1.0.
+    # Dataset median across the 2 instances = median([1/3, 1.0]) = 2/3.
+    v_a = np.array([10.0, 9.0, 1.0, 0.5])
+    v_b = np.array([1.0, 0.5, 10.0, 9.0])
+    A_retr = np.zeros((1, 3, 1, 2, 4), dtype=np.float64)
+    A_retr[0, 0, 0, 0] = v_a
+    A_retr[0, 1, 0, 0] = v_a
+    A_retr[0, 2, 0, 0] = v_b
+    A_retr[0, :, 0, 1] = v_a
+
+    retr = lib.pairwise_retraining_metrics(A_retr, k=2, explainer="kernelshap")
+    assert set(retr.keys()) == {
+        "per_instance_mean_jaccard",
+        "per_instance_mean_spearman",
+        "per_instance_mean_sign",
+        "median_jaccard",
+        "median_spearman",
+        "median_sign",
+    }
+    assert retr["per_instance_mean_jaccard"][0] == pytest.approx(1.0 / 3.0)
+    assert retr["per_instance_mean_jaccard"][1] == pytest.approx(1.0)
+    assert retr["median_jaccard"] == pytest.approx(2.0 / 3.0)
+
+    # Same asymmetric test for pairwise_repeat_metrics across J=3 repeats on 1 model
+    A_rep = np.zeros((1, 1, 3, 2, 4), dtype=np.float64)
+    A_rep[0, 0, 0, 0] = v_a
+    A_rep[0, 0, 1, 0] = v_a
+    A_rep[0, 0, 2, 0] = v_b
+    A_rep[0, 0, :, 1] = v_a
+
+    rep = lib.pairwise_repeat_metrics(A_rep, k=2, explainer="lime")
+    assert rep["per_instance_mean_jaccard"][0] == pytest.approx(1.0 / 3.0)
+    assert rep["per_instance_mean_jaccard"][1] == pytest.approx(1.0)
+    assert rep["median_jaccard"] == pytest.approx(2.0 / 3.0)
+
+
+def test_pilot_budget_selection_all_four_families_both_datasets_and_7_workers():
+    """PI decision (5), 2026-12-27: smallest grid value where all 4 families reach 0.9 on
+    both pilot datasets within the 4-day ceiling projected at 7 workers; fallback to largest
+    feasible value within the 7-worker ceiling when target is not met.
+    """
+    cfg = lib.load_config()
+    assert int(cfg["pilot"]["workers"]) == 7
+    assert int(cfg["run"]["workers"]) == 7
+
+    # Synthetic pilot records for 2 datasets x 4 families = 8 shards
+    v_good = np.array([10.0, 9.0, 8.0, 7.0, 6.0, 0.1, 0.1, 0.1, 0.1, 0.1])
+    v_bad = np.array([0.1, 0.1, 0.1, 0.1, 0.1, 10.0, 9.0, 8.0, 7.0, 6.0])
+
+    def _make_arr(reach_target: bool) -> np.ndarray:
+        arr = np.zeros((1, 1, 3, 2, 10), dtype=np.float64)
+        arr[0, 0, 0, :] = v_good
+        arr[0, 0, 1, :] = v_good
+        arr[0, 0, 2, :] = v_good if reach_target else v_bad
+        return arr
+
+    records = []
+    for ds in cfg["pilot"]["datasets"]:
+        for fam in cfg["families"]:
+            arrays = {}
+            ks_t = {}
+            lm_t = {}
+            # KernelSHAP: at 512, mlp on adult fails (<0.9); at 1024 all 8 cells reach 1.0 within 7-worker ceiling.
+            for b in cfg["pilot"]["kernelshap_budget_grid"]:
+                ok = not (b == 512 and ds == "adult" and fam == "mlp")
+                arrays[f"pilot_kernelshap_b{b}"] = _make_arr(ok)
+                # 6 calls per cell (J=3 * n_inst=2); 0.5s/call -> 384k*0.5/7/3600 = 7.6h <= 96h
+                ks_t[str(b)] = 3.0 if b <= 2048 else 600.0  # 4096 exceeds 4-day ceiling
+            # LIME: never reaches 0.9; 10000 exceeds 7-worker 4-day ceiling -> fallback to 5000 with shortfall
+            for b in cfg["pilot"]["lime_budget_grid"]:
+                arrays[f"pilot_lime_b{b}"] = _make_arr(False)
+                # For 10000: 100s/call -> 384k*100/7/3600 = 1523.8h > 96h; for <=5000: 1s/call -> 15.2h <= 96h
+                lm_t[str(b)] = 6.0 if b <= 5000 else 600.0
+            meta = {
+                "dataset": ds,
+                "family": fam,
+                "top_k": 5,
+                "median_test_auc": 0.9,
+                "auc_spread": 0.002,
+                "n_within_tolerance": 25,
+                "n_models": 25,
+                "n_convergence_warnings": 0,
+                "timings": {
+                    "fit_seconds": 1.0,
+                    "pilot_kernelshap_seconds_by_budget": ks_t,
+                    "pilot_lime_seconds_by_budget": lm_t,
+                },
+            }
+            records.append({"meta": meta, "arrays": arrays})
+
+    out = an.analyze_pilot(records, cfg)
+    assert out["projection_workers"] == 7
+    ks_sel = out["budget_selection"]["kernelshap"]
+    assert ks_sel["selected_budget"] == 1024
+    assert ks_sel["shortfall_below_target"] is False
+    assert ks_sel["projection_workers"] == 7
+
+    lm_sel = out["budget_selection"]["lime"]
+    assert lm_sel["selected_budget"] == 5000
+    assert lm_sel["shortfall_below_target"] is True
+    assert lm_sel["projection_workers"] == 7
