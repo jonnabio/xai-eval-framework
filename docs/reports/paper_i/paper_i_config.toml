@@ -1,0 +1,209 @@
+# Paper I (RI-002 / G3) configuration. Read by scripts/paper_i_lib.py, paper_i_run.py, paper_i_analyze.py.
+# Mirrors every PI-accepted parameter of docs/reports/paper_i/ANALYSIS_PLAN.md (Draft 2, 2026-12-22;
+# sidedness and variance-split zero-variance/weight rules confirmed 2026-12-26).
+# Status: NOT YET PRESPECIFIED (pilot budgets will be populated in WP4 before prespecification).
+
+split_seed = 20261220
+test_size = 0.2
+n_instances = 100
+families = ["lr", "rf", "xgb", "mlp"]
+
+[grid]
+n_seeds = 5                  # S = 5 model seeds (RF, XGB, MLP); LR uses S = 1 (deterministic fit)
+n_bootstraps = 5             # R = 5 bootstrap samples of the original training split (balanced; no unresampled cell)
+auc_tolerance = 0.01         # epsilon = 0.01 around the grid median test AUC (flags models; never drops)
+
+[preprocessing]
+# Matches Paper F configuration; fitted ONCE on the original training split and never refitted on bootstraps.
+max_categories = 20
+
+[models.lr]
+# Paper F logreg hyperparameters (convex, deterministic under lbfgs).
+C = 1.0
+max_iter = 1000
+solver = "lbfgs"
+
+[models.rf]
+# Paper F rf hyperparameters.
+n_estimators = 100
+
+[models.xgb]
+# Paper F xgb hyperparameters + Plan Draft 1/2 subsampling so the seed factor is non-empty.
+n_estimators = 100
+max_depth = 4
+learning_rate = 0.1
+subsample = 0.8
+colsample_bytree = 0.8
+
+[models.mlp]
+# Paper F mlp hyperparameters.
+hidden_layer_sizes = [100]
+max_iter = 500
+
+[explainers]
+background_size = 100        # K = 100 fixed rows from original training split; full masker for TreeSHAP
+treeshap_repeats = 1         # exact interventional TreeSHAP (RF, XGB)
+kernelshap_repeats = 3       # J = 3 independent repeats (all 4 families)
+kernelshap_l1_reg = false    # full WLS over all p features (lesson of Paper H)
+lime_repeats = 3             # J = 3 independent repeats (all 4 families)
+lime_discretize_continuous = false
+lime_kernel_width = 3.0
+lime_reference = "training_mean"   # LIME's fitted training mean (converted via w_j * (x_j - mu_j) / s_j)
+# Placeholder budgets prior to WP3 pilot; overwritten and locked at WP4 prespecification.
+kernelshap_nsamples = 0
+lime_num_samples = 0
+
+[semantics]
+# RCA-005 output-space declarations per family (TreeSHAP and KernelSHAP on identical additive output).
+lr = "probability"
+rf = "probability"
+xgb = "log_odds"
+mlp = "probability"
+
+[hypotheses]
+h1_sidedness = "greater"     # one-sided exact Wilcoxon (retraining share > repeat share), Holm over 2 x 4
+h2_sidedness = "greater"     # one-sided exact Wilcoxon (bootstrap share > seed share), Holm over 3
+h3_tau = 0.8                 # exact TreeSHAP median top-k Jaccard < 0.8 on >= half of datasets (count; no sidedness)
+h4_sidedness = "two-sided"   # two-sided Friedman + two-sided paired Wilcoxon with Holm (RF, XGB, MLP)
+bootstrap_resamples = 2000
+bootstrap_seed = 20261227
+zero_variance_tol = 1e-18
+zero_sign_tol = 1e-12
+
+[pilot]
+datasets = ["phoneme", "adult"]
+n_instances = 10
+kernelshap_budget_grid = [512, 1024, 2048, 4096]
+lime_budget_grid = [1000, 2500, 5000, 10000]
+target_repeat_jaccard = 0.9
+semantics_check_nsamples = 2048    # large-budget parity check vs exact TreeSHAP on phoneme (exhaustive at 2^5=32)
+compute_ceiling_days = 4.0
+
+[smoke]
+datasets = ["phoneme"]
+n_instances = 4
+n_seeds = 2
+n_bootstraps = 2
+background_size = 25
+kernelshap_repeats = 2
+kernelshap_nsamples = 64
+lime_repeats = 2
+lime_num_samples = 200
+
+[run]
+work_dir = "experiments/exp_i"
+output_dir = "outputs/analysis/paper_i"
+
+# The 16 OpenML binary datasets of the Paper F/H pool, with encoded widths p and
+# top-k sizes k = min(5, floor(p / 2)) computed at split_seed = 20261220 with max_categories = 20.
+[[dataset]]
+key = "phoneme"
+id = 1489
+stratum = "numeric-small"
+encoded_p = 5
+top_k = 2
+
+[[dataset]]
+key = "qsar_biodeg"
+id = 1494
+stratum = "numeric-small"
+encoded_p = 41
+top_k = 5
+
+[[dataset]]
+key = "ozone_level"
+id = 1487
+stratum = "numeric-small"
+encoded_p = 72
+top_k = 5
+
+[[dataset]]
+key = "magic_telescope"
+id = 1120
+stratum = "numeric-large"
+encoded_p = 10
+top_k = 5
+
+[[dataset]]
+key = "electricity"
+id = 151
+stratum = "mixed-large"
+encoded_p = 14
+top_k = 5
+
+[[dataset]]
+key = "credit_default"
+id = 42477
+stratum = "numeric-large"
+encoded_p = 23
+top_k = 5
+
+[[dataset]]
+key = "german_credit"
+id = 31
+stratum = "mixed-small"
+encoded_p = 61
+top_k = 5
+
+[[dataset]]
+key = "churn"
+id = 40701
+stratum = "mixed-small"
+encoded_p = 33
+top_k = 5
+
+[[dataset]]
+key = "compas"
+id = 42192
+stratum = "mixed-small"
+encoded_p = 19
+top_k = 5
+
+[[dataset]]
+key = "adult"
+id = 1590
+stratum = "mixed-large"
+encoded_p = 84
+top_k = 5
+
+[[dataset]]
+key = "bank_marketing"
+id = 1461
+stratum = "mixed-large"
+encoded_p = 51
+top_k = 5
+
+[[dataset]]
+key = "amazon_employee"
+id = 4135
+stratum = "categorical-large"
+encoded_p = 180
+top_k = 5
+
+[[dataset]]
+key = "pc4"
+id = 1049
+stratum = "numeric-small"
+encoded_p = 37
+top_k = 5
+
+[[dataset]]
+key = "pc3"
+id = 1050
+stratum = "numeric-small"
+encoded_p = 37
+top_k = 5
+
+[[dataset]]
+key = "jm1"
+id = 1053
+stratum = "numeric-large"
+encoded_p = 21
+top_k = 5
+
+[[dataset]]
+key = "kc1"
+id = 1067
+stratum = "numeric-small"
+encoded_p = 21
+top_k = 5
