@@ -1,0 +1,50 @@
+# Paper J, AAIR edition: manuscript draft 0
+
+**Status:** draft 0, 2026-12-28, for the author's review. **Not ready to submit**: see "Open items".
+
+## Build
+
+```
+python docs/reports/paper_j/aair/scripts/build_paper_j_aair.py
+```
+
+| File | Role |
+| --- | --- |
+| `paper_j_aair_source.md` | The text, with placeholders for every count; edit this file |
+| `references.toml` | The references, with the bibliography each one was carried from |
+| `scripts/build_paper_j_aair.py` | Resolves the counts from `../inventory/*.csv`, numbers citations, tables and figures, draws the figures, builds the Word file |
+| `paper_j_aair_resolved.md` | Generated text, for reading and diffing |
+| `generated/claims_paper_j.toml` | Generated: every printed count with its source (not yet in `pub/claim_registry.toml`) |
+| `figures/` | Generated figures |
+| `submission/paper_j_aair_manuscript.docx` | Generated manuscript in the AAIR layout (`.pdf` beside it is a LibreOffice print for the page count) |
+
+The journal's template file is not in the repository. The layout is taken from the submitted Paper E
+manuscript (`../../paper_e/aair_journal/submission/`), which was built from that template; Paper E's
+files are only read.
+
+The build fails if a placeholder, citation or cross-reference is unresolved, a reference is not
+cited, there are more than 60 references or fewer than 80% from 2024 or later, the abstract exceeds
+250 words, keywords are not 3 to 6, figures and tables exceed 10, or the PDF exceeds 15 pages.
+Last build: 12 pages, 45 references (37 from 2024 or later), abstract 230 words, 6 tables, 2 figures.
+
+## Design of draft 0
+
+The empirical part is the coding of the two toolkits (Quantus 0.6.0, OpenXAI a1828862), which exists
+now. The corpus search of `../ANALYSIS_PLAN.md` (section 3) is not in this draft: if the author
+chooses it, it becomes a further section and the abstract changes. No result value of Papers A to I
+is printed (ADR-0026, point 4); Paper A is cited for the metric definitions of the worked example.
+
+## Open items (highlighted in yellow in the manuscript)
+
+1. **The coding.** `../inventory/suite_metrics_coded_draft.csv` was drafted with AI assistance. The
+   author checks every row; every count in the manuscript changes with it (rebuild).
+2. **Agreement check.** Second coder, subset, Cohen's kappa per axis (section 3.5 and Limitations).
+3. **Generative-AI declaration,** following the journal's policy.
+4. **Release tag and archive DOI** (Data Availability).
+5. **References:** DOIs carried from the repository's verified bibliographies, not re-resolved
+   (doi.org blocked in this session). Re-check each before submission.
+6. **AAIR rules** recorded from Paper E (`../VENUE_AAIR.md`): re-check on the live page, including the
+   article type (research or review).
+7. **Turkish title:** machine-assisted; ask the editorial office to correct it, as for Paper E.
+8. **Claims:** register `generated/claims_paper_j.toml` in `pub/claim_registry.toml` through a
+   `pubs/*` branch once the coding is final.
