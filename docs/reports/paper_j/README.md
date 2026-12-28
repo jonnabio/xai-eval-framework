@@ -1,7 +1,7 @@
 # Paper J: a four-axis taxonomy of XAI evaluation metrics
 
-**Status:** planning, started 2026-12-28. Analysis plan **draft 0**, **not prespecified**. Codebook draft 0 and the
-Quantus/OpenXAI inventory with a draft coding (2026-12-28). No corpus search, no manuscript.
+**Status:** planning, started 2026-12-28. Analysis plan **draft 0**, **not prespecified**. Codebook with E9 added; Quantus/OpenXAI
+coding checked by the author (2026-12-28). AAIR manuscript draft 0 in `aair/` (12 pages). No corpus search.
 **Venue:** *Advances in Artificial Intelligence Research* (AAIR, DergiPark), chosen by the author on
 2026-12-28 (ADR-0026). Alternative: ADCAIJ. Venue rules: [VENUE_AAIR.md](VENUE_AAIR.md).
 **Lane:** `paper-j`, branches `paper/j-*`, main folder (`scripts/pubs/lanes.toml`).

@@ -1,7 +1,9 @@
 # Paper J: inventory of benchmark-suite metrics (Quantus, OpenXAI)
 
-**Date:** 2026-12-28. **Status:** inventory complete; coding is a **draft by the assistant**, to be
-checked by the author. It is the codebook pilot of WP2 (`../ANALYSIS_PLAN.md`), not agreement evidence
+**Date:** 2026-12-28. **Status:** inventory complete; draft coding (AI-assisted) **checked by the author on 2026-12-28**
+(review sheet `review/paper_j_coding_review.xlsx`: 48 rows accepted, 2 changed; changes in
+`review/review_changes.csv`; result `suite_metrics_coded_checked.csv`, which the manuscript build
+reads). Before that review it was It is the codebook pilot of WP2 (`../ANALYSIS_PLAN.md`), not agreement evidence
 and not a result for the manuscript. No count below is registered as a claim yet (RCA-001).
 
 ## Sources, pinned
@@ -24,6 +26,7 @@ python -I scripts/paper_j_inventory.py --quantus-wheel quantus-0.6.0-py3-none-an
 | File | Content |
 | --- | --- |
 | `suite_metrics_raw.csv` | Generated: 49 implementations (Quantus 38 metric classes, OpenXAI 11 metric names), category, source file, docstring summary and references |
+| `suite_metrics_coded_checked.csv` | The coding after the author's review (`python scripts/paper_j_review_sheet.py apply`); used by the manuscript |
 | `suite_metrics_coded_draft.csv` | Hand-coded draft on the codebook (`../CODEBOOK.md`): target, evidence, modifier, property, scope, object, model access, modality, ambiguity |
 
 ## From 49 implementations to 45 constructs
@@ -55,8 +58,8 @@ Provisional observations for the paper, to be confirmed after the author's check
    measure what rules and counterfactuals optimise.
 4. **Quantus is image-first.** 13 of its constructs are built around image structure (segments,
    patches, translations, reference masks); OpenXAI's 8 are tabular.
-5. **Two constructs fit no evidence category** (`Sufficiency`, `Consistency`: cross-instance
-   comparison). Candidate category E9; decision for the author.
+5. **Two constructs fit no evidence category of the draft codebook** (`Sufficiency`, `Consistency`: cross-instance
+   comparison). The author's review adopted E9, cross-instance comparison, and recoded `Consistency` to target T1.
 6. **Folders are not constructs.** Quantus lists `Consistency` under robustness and `InputInvariance`
    under axiomatic; the codebook codes from the definition, and one docstring (`InputInvariance`) even
    names the wrong test ("Completeness test by Kindermans et al.").

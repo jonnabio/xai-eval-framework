@@ -62,6 +62,7 @@ T4. Subgroup comparison is not a target: it is modifier S on the base metric (se
 | E6 | Resource measurement (proposed) | Time, memory, number of model calls | Wall time |
 | E7 | Model intervention (proposed) | Model parameters or the explained output are randomised | MPRT |
 | E8 | Automated judge (proposed) | A model (for example an LLM) rates the explanation | LLM-as-a-judge scores; the object of Gap 3 |
+| E9 | Cross-instance comparison (added in review) | Explanations and predictions of different instances are compared | Quantus sufficiency, consistency |
 
 **Decision rule E1 versus E2.** What is measured after the change? The model output: E1. A recomputed
 explanation: E2.
@@ -69,8 +70,9 @@ explanation: E2.
 **Modifiers:** `R` the model is retrained after removal (ROAR); `D` distribution-aware replacement
 (imputation that limits out-of-distribution inputs); `S` stratified by subgroup (fairness).
 
-**Open:** cross-instance comparison (Quantus `Sufficiency`, `Consistency`: instances with similar
-explanations should share the prediction) fits none of E1 to E8. Candidate E9 [decide].
+**E9, cross-instance comparison (added by the author's review, 2026-12-28):** explanations and
+predictions of different instances are compared (instances with similar explanations should share the
+prediction). Quantus `Sufficiency` and `Consistency`; both coded target T1.
 
 ## 5. Axis 3: quality property (what quality the score is taken to show). One code.
 
