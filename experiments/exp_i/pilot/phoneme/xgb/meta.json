@@ -1,0 +1,85 @@
+{
+  "stage": "pilot",
+  "dataset": "phoneme",
+  "openml_id": 1489,
+  "family": "xgb",
+  "output_space": "log_odds",
+  "split_seed": 20261220,
+  "n_train": 4323,
+  "n_test": 1081,
+  "n_instances": 10,
+  "background_size": 100,
+  "encoded_p": 5,
+  "top_k": 2,
+  "grid_S_eff": 5,
+  "grid_R": 5,
+  "kernelshap_repeats": 3,
+  "lime_repeats": 3,
+  "kernelshap_l1_reg": false,
+  "kernelshap_nsamples": null,
+  "lime_num_samples": null,
+  "pilot_kernelshap_budget_grid": [
+    512,
+    1024,
+    2048,
+    4096
+  ],
+  "pilot_lime_budget_grid": [
+    1000,
+    2500,
+    5000,
+    10000
+  ],
+  "median_test_auc": 0.935501,
+  "auc_spread": 0.005871,
+  "n_within_tolerance": 25,
+  "n_models": 25,
+  "n_convergence_warnings": 0,
+  "collinearity": {
+    "median_abs_spearman_r": 0.13716693274237513,
+    "max_abs_spearman_r": 0.32024117982368455,
+    "condition_number": 1.8066224062463352
+  },
+  "semantics_check": {
+    "output_space": "log_odds",
+    "nsamples": 2048,
+    "max_abs_diff": 0.0,
+    "nmae": 0.0,
+    "median_spearman": 1.0,
+    "wall_seconds": 0.109
+  },
+  "n_explainer_seeds": 250,
+  "explainer_seeds_unique": true,
+  "explainer_seeds_sha256": "63e92d7e03c98e483f06164e6fdbe8394dffff4e79d87bdaf4b5e1a855056543",
+  "timings": {
+    "fit_seconds": 3.813,
+    "treeshap_seconds": 1.313,
+    "semantics_check_seconds": 0.109,
+    "pilot_kernelshap_seconds_by_budget": {
+      "512": 0.312,
+      "1024": 0.297,
+      "2048": 0.313,
+      "4096": 0.312
+    },
+    "pilot_lime_seconds_by_budget": {
+      "1000": 1.125,
+      "2500": 1.453,
+      "5000": 1.797,
+      "10000": 2.171
+    },
+    "total_wall_seconds": 13.672
+  },
+  "host": "JonaAsusROG",
+  "commit": "db1430ff4ac6",
+  "versions": {
+    "python": "3.11.11",
+    "os": "Windows 10",
+    "numpy": "2.2.6",
+    "scipy": "1.16.3",
+    "scikit_learn": "1.7.1",
+    "xgboost": "3.1.2",
+    "shap": "0.50.0",
+    "lime": "0.2.0.1"
+  },
+  "completed_utc": "2026-12-28T15:53:10Z"
+}

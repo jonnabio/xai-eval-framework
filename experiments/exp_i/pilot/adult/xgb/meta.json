@@ -1,0 +1,85 @@
+{
+  "stage": "pilot",
+  "dataset": "adult",
+  "openml_id": 1590,
+  "family": "xgb",
+  "output_space": "log_odds",
+  "split_seed": 20261220,
+  "n_train": 39073,
+  "n_test": 9769,
+  "n_instances": 10,
+  "background_size": 100,
+  "encoded_p": 84,
+  "top_k": 5,
+  "grid_S_eff": 5,
+  "grid_R": 5,
+  "kernelshap_repeats": 3,
+  "lime_repeats": 3,
+  "kernelshap_l1_reg": false,
+  "kernelshap_nsamples": null,
+  "lime_num_samples": null,
+  "pilot_kernelshap_budget_grid": [
+    512,
+    1024,
+    2048,
+    4096
+  ],
+  "pilot_lime_budget_grid": [
+    1000,
+    2500,
+    5000,
+    10000
+  ],
+  "median_test_auc": 0.926678,
+  "auc_spread": 0.001797,
+  "n_within_tolerance": 25,
+  "n_models": 25,
+  "n_convergence_warnings": 0,
+  "collinearity": {
+    "median_abs_spearman_r": 0.01144296927504361,
+    "max_abs_spearman_r": 0.9999999999999998,
+    "condition_number": 4473558953076523.5
+  },
+  "semantics_check": {
+    "output_space": "log_odds",
+    "nsamples": 2048,
+    "max_abs_diff": 0.004686,
+    "nmae": 0.017678,
+    "median_spearman": 0.930229,
+    "wall_seconds": 7.625
+  },
+  "n_explainer_seeds": 250,
+  "explainer_seeds_unique": true,
+  "explainer_seeds_sha256": "6587ab4cd06bb55a5c8b17812a5a11b8a23921b6bd60799dd79edcbcf342b7a6",
+  "timings": {
+    "fit_seconds": 34.375,
+    "treeshap_seconds": 0.984,
+    "semantics_check_seconds": 7.625,
+    "pilot_kernelshap_seconds_by_budget": {
+      "512": 5.655,
+      "1024": 10.377,
+      "2048": 20.659,
+      "4096": 43.076
+    },
+    "pilot_lime_seconds_by_budget": {
+      "1000": 0.5,
+      "2500": 1.079,
+      "5000": 2.031,
+      "10000": 3.734
+    },
+    "total_wall_seconds": 135.25
+  },
+  "host": "JonaAsusROG",
+  "commit": "db1430ff4ac6",
+  "versions": {
+    "python": "3.11.11",
+    "os": "Windows 10",
+    "numpy": "2.2.6",
+    "scipy": "1.16.3",
+    "scikit_learn": "1.7.1",
+    "xgboost": "3.1.2",
+    "shap": "0.50.0",
+    "lime": "0.2.0.1"
+  },
+  "completed_utc": "2026-12-28T15:55:12Z"
+}

@@ -1,0 +1,1021 @@
+{
+  "stage": "pilot",
+  "n_shards": 8,
+  "target_repeat_jaccard": 0.9,
+  "compute_ceiling_days": 4.0,
+  "projection_workers": 7,
+  "auc_summary": [
+    {
+      "dataset": "adult",
+      "family": "lr",
+      "median_test_auc": 0.907784,
+      "auc_spread": 0.000817,
+      "n_within_tolerance": 5,
+      "n_models": 5,
+      "n_convergence_warnings": 0,
+      "fit_seconds": 4.249
+    },
+    {
+      "dataset": "adult",
+      "family": "mlp",
+      "median_test_auc": 0.880461,
+      "auc_spread": 0.011259,
+      "n_within_tolerance": 25,
+      "n_models": 25,
+      "n_convergence_warnings": 0,
+      "fit_seconds": 1648.387
+    },
+    {
+      "dataset": "adult",
+      "family": "rf",
+      "median_test_auc": 0.900039,
+      "auc_spread": 0.004405,
+      "n_within_tolerance": 25,
+      "n_models": 25,
+      "n_convergence_warnings": 0,
+      "fit_seconds": 179.093
+    },
+    {
+      "dataset": "adult",
+      "family": "xgb",
+      "median_test_auc": 0.926678,
+      "auc_spread": 0.001797,
+      "n_within_tolerance": 25,
+      "n_models": 25,
+      "n_convergence_warnings": 0,
+      "fit_seconds": 34.375
+    },
+    {
+      "dataset": "phoneme",
+      "family": "lr",
+      "median_test_auc": 0.806258,
+      "auc_spread": 0.001842,
+      "n_within_tolerance": 5,
+      "n_models": 5,
+      "n_convergence_warnings": 0,
+      "fit_seconds": 0.016
+    },
+    {
+      "dataset": "phoneme",
+      "family": "mlp",
+      "median_test_auc": 0.930137,
+      "auc_spread": 0.015137,
+      "n_within_tolerance": 25,
+      "n_models": 25,
+      "n_convergence_warnings": 0,
+      "fit_seconds": 182.751
+    },
+    {
+      "dataset": "phoneme",
+      "family": "rf",
+      "median_test_auc": 0.95507,
+      "auc_spread": 0.006836,
+      "n_within_tolerance": 25,
+      "n_models": 25,
+      "n_convergence_warnings": 0,
+      "fit_seconds": 23.185
+    },
+    {
+      "dataset": "phoneme",
+      "family": "xgb",
+      "median_test_auc": 0.935501,
+      "auc_spread": 0.005871,
+      "n_within_tolerance": 25,
+      "n_models": 25,
+      "n_convergence_warnings": 0,
+      "fit_seconds": 3.813
+    }
+  ],
+  "semantics_check": [
+    {
+      "dataset": "adult",
+      "family": "rf",
+      "output_space": "probability",
+      "nsamples": 2048,
+      "max_abs_diff": 0.010606,
+      "nmae": 0.166583,
+      "median_spearman": 0.787239,
+      "wall_seconds": 21.704
+    },
+    {
+      "dataset": "adult",
+      "family": "xgb",
+      "output_space": "log_odds",
+      "nsamples": 2048,
+      "max_abs_diff": 0.004686,
+      "nmae": 0.017678,
+      "median_spearman": 0.930229,
+      "wall_seconds": 7.625
+    },
+    {
+      "dataset": "phoneme",
+      "family": "rf",
+      "output_space": "probability",
+      "nsamples": 2048,
+      "max_abs_diff": 0.0,
+      "nmae": 0.0,
+      "median_spearman": 1.0,
+      "wall_seconds": 0.484
+    },
+    {
+      "dataset": "phoneme",
+      "family": "xgb",
+      "output_space": "log_odds",
+      "nsamples": 2048,
+      "max_abs_diff": 0.0,
+      "nmae": 0.0,
+      "median_spearman": 1.0,
+      "wall_seconds": 0.109
+    }
+  ],
+  "budget_sweep": [
+    {
+      "dataset": "adult",
+      "family": "lr",
+      "explainer": "kernelshap",
+      "budget": 512,
+      "top_k": 5,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 0.819503,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.875,
+      "seconds_per_explanation": 0.0625
+    },
+    {
+      "dataset": "adult",
+      "family": "lr",
+      "explainer": "kernelshap",
+      "budget": 1024,
+      "top_k": 5,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 0.885081,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 3.42,
+      "seconds_per_explanation": 0.114
+    },
+    {
+      "dataset": "adult",
+      "family": "lr",
+      "explainer": "kernelshap",
+      "budget": 2048,
+      "top_k": 5,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 0.902111,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 5.936,
+      "seconds_per_explanation": 0.197867
+    },
+    {
+      "dataset": "adult",
+      "family": "lr",
+      "explainer": "kernelshap",
+      "budget": 4096,
+      "top_k": 5,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 0.935829,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 11.34,
+      "seconds_per_explanation": 0.378
+    },
+    {
+      "dataset": "adult",
+      "family": "lr",
+      "explainer": "lime",
+      "budget": 1000,
+      "top_k": 5,
+      "median_repeat_jaccard": 0.777778,
+      "median_repeat_spearman": 0.646451,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 0.36,
+      "seconds_per_explanation": 0.012
+    },
+    {
+      "dataset": "adult",
+      "family": "lr",
+      "explainer": "lime",
+      "budget": 2500,
+      "top_k": 5,
+      "median_repeat_jaccard": 0.777778,
+      "median_repeat_spearman": 0.726665,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 0.953,
+      "seconds_per_explanation": 0.031767
+    },
+    {
+      "dataset": "adult",
+      "family": "lr",
+      "explainer": "lime",
+      "budget": 5000,
+      "top_k": 5,
+      "median_repeat_jaccard": 0.888889,
+      "median_repeat_spearman": 0.825703,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.891,
+      "seconds_per_explanation": 0.063033
+    },
+    {
+      "dataset": "adult",
+      "family": "lr",
+      "explainer": "lime",
+      "budget": 10000,
+      "top_k": 5,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 0.889234,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 3.766,
+      "seconds_per_explanation": 0.125533
+    },
+    {
+      "dataset": "adult",
+      "family": "mlp",
+      "explainer": "kernelshap",
+      "budget": 512,
+      "top_k": 5,
+      "median_repeat_jaccard": 0.777778,
+      "median_repeat_spearman": 0.551799,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 2.235,
+      "seconds_per_explanation": 0.0745
+    },
+    {
+      "dataset": "adult",
+      "family": "mlp",
+      "explainer": "kernelshap",
+      "budget": 1024,
+      "top_k": 5,
+      "median_repeat_jaccard": 0.888889,
+      "median_repeat_spearman": 0.621373,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 4.36,
+      "seconds_per_explanation": 0.145333
+    },
+    {
+      "dataset": "adult",
+      "family": "mlp",
+      "explainer": "kernelshap",
+      "budget": 2048,
+      "top_k": 5,
+      "median_repeat_jaccard": 0.888889,
+      "median_repeat_spearman": 0.733877,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 8.61,
+      "seconds_per_explanation": 0.287
+    },
+    {
+      "dataset": "adult",
+      "family": "mlp",
+      "explainer": "kernelshap",
+      "budget": 4096,
+      "top_k": 5,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 0.790179,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 17.841,
+      "seconds_per_explanation": 0.5947
+    },
+    {
+      "dataset": "adult",
+      "family": "mlp",
+      "explainer": "lime",
+      "budget": 1000,
+      "top_k": 5,
+      "median_repeat_jaccard": 0.698413,
+      "median_repeat_spearman": 0.693956,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 0.312,
+      "seconds_per_explanation": 0.0104
+    },
+    {
+      "dataset": "adult",
+      "family": "mlp",
+      "explainer": "lime",
+      "budget": 2500,
+      "top_k": 5,
+      "median_repeat_jaccard": 0.777778,
+      "median_repeat_spearman": 0.812274,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 0.812,
+      "seconds_per_explanation": 0.027067
+    },
+    {
+      "dataset": "adult",
+      "family": "mlp",
+      "explainer": "lime",
+      "budget": 5000,
+      "top_k": 5,
+      "median_repeat_jaccard": 0.722222,
+      "median_repeat_spearman": 0.844869,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.406,
+      "seconds_per_explanation": 0.046867
+    },
+    {
+      "dataset": "adult",
+      "family": "mlp",
+      "explainer": "lime",
+      "budget": 10000,
+      "top_k": 5,
+      "median_repeat_jaccard": 0.777778,
+      "median_repeat_spearman": 0.921616,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 2.672,
+      "seconds_per_explanation": 0.089067
+    },
+    {
+      "dataset": "adult",
+      "family": "rf",
+      "explainer": "kernelshap",
+      "budget": 512,
+      "top_k": 5,
+      "median_repeat_jaccard": 0.888889,
+      "median_repeat_spearman": 0.58922,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 16.53,
+      "seconds_per_explanation": 0.551
+    },
+    {
+      "dataset": "adult",
+      "family": "rf",
+      "explainer": "kernelshap",
+      "budget": 1024,
+      "top_k": 5,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 0.69535,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 40.719,
+      "seconds_per_explanation": 1.3573
+    },
+    {
+      "dataset": "adult",
+      "family": "rf",
+      "explainer": "kernelshap",
+      "budget": 2048,
+      "top_k": 5,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 0.724578,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 68.25,
+      "seconds_per_explanation": 2.275
+    },
+    {
+      "dataset": "adult",
+      "family": "rf",
+      "explainer": "kernelshap",
+      "budget": 4096,
+      "top_k": 5,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 0.798259,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 133.939,
+      "seconds_per_explanation": 4.464633
+    },
+    {
+      "dataset": "adult",
+      "family": "rf",
+      "explainer": "lime",
+      "budget": 1000,
+      "top_k": 5,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 0.445263,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 0.953,
+      "seconds_per_explanation": 0.031767
+    },
+    {
+      "dataset": "adult",
+      "family": "rf",
+      "explainer": "lime",
+      "budget": 2500,
+      "top_k": 5,
+      "median_repeat_jaccard": 0.777778,
+      "median_repeat_spearman": 0.46342,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.999,
+      "seconds_per_explanation": 0.066633
+    },
+    {
+      "dataset": "adult",
+      "family": "rf",
+      "explainer": "lime",
+      "budget": 5000,
+      "top_k": 5,
+      "median_repeat_jaccard": 0.777778,
+      "median_repeat_spearman": 0.51004,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 3.656,
+      "seconds_per_explanation": 0.121867
+    },
+    {
+      "dataset": "adult",
+      "family": "rf",
+      "explainer": "lime",
+      "budget": 10000,
+      "top_k": 5,
+      "median_repeat_jaccard": 0.777778,
+      "median_repeat_spearman": 0.54961,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 6.718,
+      "seconds_per_explanation": 0.223933
+    },
+    {
+      "dataset": "adult",
+      "family": "xgb",
+      "explainer": "kernelshap",
+      "budget": 512,
+      "top_k": 5,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 0.786124,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 5.655,
+      "seconds_per_explanation": 0.1885
+    },
+    {
+      "dataset": "adult",
+      "family": "xgb",
+      "explainer": "kernelshap",
+      "budget": 1024,
+      "top_k": 5,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 0.82105,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 10.377,
+      "seconds_per_explanation": 0.3459
+    },
+    {
+      "dataset": "adult",
+      "family": "xgb",
+      "explainer": "kernelshap",
+      "budget": 2048,
+      "top_k": 5,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 0.85854,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 20.659,
+      "seconds_per_explanation": 0.688633
+    },
+    {
+      "dataset": "adult",
+      "family": "xgb",
+      "explainer": "kernelshap",
+      "budget": 4096,
+      "top_k": 5,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 0.877473,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 43.076,
+      "seconds_per_explanation": 1.435867
+    },
+    {
+      "dataset": "adult",
+      "family": "xgb",
+      "explainer": "lime",
+      "budget": 1000,
+      "top_k": 5,
+      "median_repeat_jaccard": 0.626984,
+      "median_repeat_spearman": 0.317586,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 0.5,
+      "seconds_per_explanation": 0.016667
+    },
+    {
+      "dataset": "adult",
+      "family": "xgb",
+      "explainer": "lime",
+      "budget": 2500,
+      "top_k": 5,
+      "median_repeat_jaccard": 0.777778,
+      "median_repeat_spearman": 0.328308,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.079,
+      "seconds_per_explanation": 0.035967
+    },
+    {
+      "dataset": "adult",
+      "family": "xgb",
+      "explainer": "lime",
+      "budget": 5000,
+      "top_k": 5,
+      "median_repeat_jaccard": 0.777778,
+      "median_repeat_spearman": 0.351922,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 2.031,
+      "seconds_per_explanation": 0.0677
+    },
+    {
+      "dataset": "adult",
+      "family": "xgb",
+      "explainer": "lime",
+      "budget": 10000,
+      "top_k": 5,
+      "median_repeat_jaccard": 0.777778,
+      "median_repeat_spearman": 0.357767,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 3.734,
+      "seconds_per_explanation": 0.124467
+    },
+    {
+      "dataset": "phoneme",
+      "family": "lr",
+      "explainer": "kernelshap",
+      "budget": 512,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 0.093,
+      "seconds_per_explanation": 0.0031
+    },
+    {
+      "dataset": "phoneme",
+      "family": "lr",
+      "explainer": "kernelshap",
+      "budget": 1024,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 0.125,
+      "seconds_per_explanation": 0.004167
+    },
+    {
+      "dataset": "phoneme",
+      "family": "lr",
+      "explainer": "kernelshap",
+      "budget": 2048,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 0.094,
+      "seconds_per_explanation": 0.003133
+    },
+    {
+      "dataset": "phoneme",
+      "family": "lr",
+      "explainer": "kernelshap",
+      "budget": 4096,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 0.094,
+      "seconds_per_explanation": 0.003133
+    },
+    {
+      "dataset": "phoneme",
+      "family": "lr",
+      "explainer": "lime",
+      "budget": 1000,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.547,
+      "seconds_per_explanation": 0.051567
+    },
+    {
+      "dataset": "phoneme",
+      "family": "lr",
+      "explainer": "lime",
+      "budget": 2500,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.359,
+      "seconds_per_explanation": 0.0453
+    },
+    {
+      "dataset": "phoneme",
+      "family": "lr",
+      "explainer": "lime",
+      "budget": 5000,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.781,
+      "seconds_per_explanation": 0.059367
+    },
+    {
+      "dataset": "phoneme",
+      "family": "lr",
+      "explainer": "lime",
+      "budget": 10000,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.453,
+      "seconds_per_explanation": 0.048433
+    },
+    {
+      "dataset": "phoneme",
+      "family": "mlp",
+      "explainer": "kernelshap",
+      "budget": 512,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 0.141,
+      "seconds_per_explanation": 0.0047
+    },
+    {
+      "dataset": "phoneme",
+      "family": "mlp",
+      "explainer": "kernelshap",
+      "budget": 1024,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 0.14,
+      "seconds_per_explanation": 0.004667
+    },
+    {
+      "dataset": "phoneme",
+      "family": "mlp",
+      "explainer": "kernelshap",
+      "budget": 2048,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 0.125,
+      "seconds_per_explanation": 0.004167
+    },
+    {
+      "dataset": "phoneme",
+      "family": "mlp",
+      "explainer": "kernelshap",
+      "budget": 4096,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 0.172,
+      "seconds_per_explanation": 0.005733
+    },
+    {
+      "dataset": "phoneme",
+      "family": "mlp",
+      "explainer": "lime",
+      "budget": 1000,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 0.966667,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 0.844,
+      "seconds_per_explanation": 0.028133
+    },
+    {
+      "dataset": "phoneme",
+      "family": "mlp",
+      "explainer": "lime",
+      "budget": 2500,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.015,
+      "seconds_per_explanation": 0.033833
+    },
+    {
+      "dataset": "phoneme",
+      "family": "mlp",
+      "explainer": "lime",
+      "budget": 5000,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.22,
+      "seconds_per_explanation": 0.040667
+    },
+    {
+      "dataset": "phoneme",
+      "family": "mlp",
+      "explainer": "lime",
+      "budget": 10000,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.719,
+      "seconds_per_explanation": 0.0573
+    },
+    {
+      "dataset": "phoneme",
+      "family": "rf",
+      "explainer": "kernelshap",
+      "budget": 512,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.391,
+      "seconds_per_explanation": 0.046367
+    },
+    {
+      "dataset": "phoneme",
+      "family": "rf",
+      "explainer": "kernelshap",
+      "budget": 1024,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.421,
+      "seconds_per_explanation": 0.047367
+    },
+    {
+      "dataset": "phoneme",
+      "family": "rf",
+      "explainer": "kernelshap",
+      "budget": 2048,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.297,
+      "seconds_per_explanation": 0.043233
+    },
+    {
+      "dataset": "phoneme",
+      "family": "rf",
+      "explainer": "kernelshap",
+      "budget": 4096,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.376,
+      "seconds_per_explanation": 0.045867
+    },
+    {
+      "dataset": "phoneme",
+      "family": "rf",
+      "explainer": "lime",
+      "budget": 1000,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 0.966667,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.781,
+      "seconds_per_explanation": 0.059367
+    },
+    {
+      "dataset": "phoneme",
+      "family": "rf",
+      "explainer": "lime",
+      "budget": 2500,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 2.11,
+      "seconds_per_explanation": 0.070333
+    },
+    {
+      "dataset": "phoneme",
+      "family": "rf",
+      "explainer": "lime",
+      "budget": 5000,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 2.843,
+      "seconds_per_explanation": 0.094767
+    },
+    {
+      "dataset": "phoneme",
+      "family": "rf",
+      "explainer": "lime",
+      "budget": 10000,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 3.922,
+      "seconds_per_explanation": 0.130733
+    },
+    {
+      "dataset": "phoneme",
+      "family": "xgb",
+      "explainer": "kernelshap",
+      "budget": 512,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 0.312,
+      "seconds_per_explanation": 0.0104
+    },
+    {
+      "dataset": "phoneme",
+      "family": "xgb",
+      "explainer": "kernelshap",
+      "budget": 1024,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 0.297,
+      "seconds_per_explanation": 0.0099
+    },
+    {
+      "dataset": "phoneme",
+      "family": "xgb",
+      "explainer": "kernelshap",
+      "budget": 2048,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 0.313,
+      "seconds_per_explanation": 0.010433
+    },
+    {
+      "dataset": "phoneme",
+      "family": "xgb",
+      "explainer": "kernelshap",
+      "budget": 4096,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 0.312,
+      "seconds_per_explanation": 0.0104
+    },
+    {
+      "dataset": "phoneme",
+      "family": "xgb",
+      "explainer": "lime",
+      "budget": 1000,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.125,
+      "seconds_per_explanation": 0.0375
+    },
+    {
+      "dataset": "phoneme",
+      "family": "xgb",
+      "explainer": "lime",
+      "budget": 2500,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 0.933333,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.453,
+      "seconds_per_explanation": 0.048433
+    },
+    {
+      "dataset": "phoneme",
+      "family": "xgb",
+      "explainer": "lime",
+      "budget": 5000,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 0.933333,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 1.797,
+      "seconds_per_explanation": 0.0599
+    },
+    {
+      "dataset": "phoneme",
+      "family": "xgb",
+      "explainer": "lime",
+      "budget": 10000,
+      "top_k": 2,
+      "median_repeat_jaccard": 1.0,
+      "median_repeat_spearman": 1.0,
+      "median_repeat_sign": 1.0,
+      "wall_seconds": 2.171,
+      "seconds_per_explanation": 0.072367
+    }
+  ],
+  "budget_selection": {
+    "kernelshap": {
+      "selected_budget": 4096,
+      "shortfall_below_target": false,
+      "projection_workers": 7,
+      "grid_summary": [
+        {
+          "budget": 512,
+          "n_pilot_cells": 8,
+          "min_cell_repeat_jaccard": 0.777778,
+          "dataset_median_repeat_jaccard": {
+            "adult": 0.944445,
+            "phoneme": 1.0
+          },
+          "all_four_families_both_datasets_reach_target": false,
+          "projected_full_1job_hours": 12.55,
+          "projected_full_7jobs_hours": 1.79,
+          "within_4day_ceiling_7jobs": true
+        },
+        {
+          "budget": 1024,
+          "n_pilot_cells": 8,
+          "min_cell_repeat_jaccard": 0.888889,
+          "dataset_median_repeat_jaccard": {
+            "adult": 1.0,
+            "phoneme": 1.0
+          },
+          "all_four_families_both_datasets_reach_target": false,
+          "projected_full_1job_hours": 27.05,
+          "projected_full_7jobs_hours": 3.86,
+          "within_4day_ceiling_7jobs": true
+        },
+        {
+          "budget": 2048,
+          "n_pilot_cells": 8,
+          "min_cell_repeat_jaccard": 0.888889,
+          "dataset_median_repeat_jaccard": {
+            "adult": 1.0,
+            "phoneme": 1.0
+          },
+          "all_four_families_both_datasets_reach_target": false,
+          "projected_full_1job_hours": 46.79,
+          "projected_full_7jobs_hours": 6.68,
+          "within_4day_ceiling_7jobs": true
+        },
+        {
+          "budget": 4096,
+          "n_pilot_cells": 8,
+          "min_cell_repeat_jaccard": 1.0,
+          "dataset_median_repeat_jaccard": {
+            "adult": 1.0,
+            "phoneme": 1.0
+          },
+          "all_four_families_both_datasets_reach_target": true,
+          "projected_full_1job_hours": 92.51,
+          "projected_full_7jobs_hours": 13.22,
+          "within_4day_ceiling_7jobs": true
+        }
+      ]
+    },
+    "lime": {
+      "selected_budget": 10000,
+      "shortfall_below_target": true,
+      "projection_workers": 7,
+      "grid_summary": [
+        {
+          "budget": 1000,
+          "n_pilot_cells": 8,
+          "min_cell_repeat_jaccard": 0.626984,
+          "dataset_median_repeat_jaccard": {
+            "adult": 0.738096,
+            "phoneme": 1.0
+          },
+          "all_four_families_both_datasets_reach_target": false,
+          "projected_full_1job_hours": 3.3,
+          "projected_full_7jobs_hours": 0.47,
+          "within_4day_ceiling_7jobs": true
+        },
+        {
+          "budget": 2500,
+          "n_pilot_cells": 8,
+          "min_cell_repeat_jaccard": 0.777778,
+          "dataset_median_repeat_jaccard": {
+            "adult": 0.777778,
+            "phoneme": 1.0
+          },
+          "all_four_families_both_datasets_reach_target": false,
+          "projected_full_1job_hours": 4.79,
+          "projected_full_7jobs_hours": 0.68,
+          "within_4day_ceiling_7jobs": true
+        },
+        {
+          "budget": 5000,
+          "n_pilot_cells": 8,
+          "min_cell_repeat_jaccard": 0.722222,
+          "dataset_median_repeat_jaccard": {
+            "adult": 0.777778,
+            "phoneme": 1.0
+          },
+          "all_four_families_both_datasets_reach_target": false,
+          "projected_full_1job_hours": 7.39,
+          "projected_full_7jobs_hours": 1.06,
+          "within_4day_ceiling_7jobs": true
+        },
+        {
+          "budget": 10000,
+          "n_pilot_cells": 8,
+          "min_cell_repeat_jaccard": 0.777778,
+          "dataset_median_repeat_jaccard": {
+            "adult": 0.777778,
+            "phoneme": 1.0
+          },
+          "all_four_families_both_datasets_reach_target": false,
+          "projected_full_1job_hours": 11.62,
+          "projected_full_7jobs_hours": 1.66,
+          "within_4day_ceiling_7jobs": true
+        }
+      ]
+    }
+  }
+}
