@@ -38,7 +38,7 @@ J = HERE.parent                                      # docs/reports/paper_j
 ROOT = Path(__file__).resolve().parents[5]
 INV = J / "inventory"
 RAW = INV / "suite_metrics_raw.csv"
-CODED = INV / "suite_metrics_coded_draft.csv"
+CODED = INV / "suite_metrics_coded_checked.csv"  # author-checked (review of 2026-12-28)
 SOURCE = HERE / "paper_j_aair_source.md"
 REFS = HERE / "references.toml"
 BASE_DOCX = ROOT / "docs/reports/paper_e/aair_journal/submission/paper_e_aair_manuscript.docx"
@@ -62,7 +62,8 @@ EVIDENCE = OrderedDict([
     ("E1", ("Feature intervention", "R")), ("E2", ("Input perturbation", "R")),
     ("E3", ("External reference", "R")), ("E4", ("User study", "R")),
     ("E5", ("Explanation-only computation", "M")), ("E6", ("Resource measurement", "M")),
-    ("E7", ("Model intervention", "K")), ("E8", ("Automated judge", "M"))])
+    ("E7", ("Model intervention", "K")), ("E8", ("Automated judge", "M")),
+    ("E9", ("Cross-instance comparison", "K"))])
 PROPERTIES = OrderedDict([
     ("P1", ("Faithfulness", "R")), ("P2", ("Robustness and stability", "R")),
     ("P3", ("Simplicity", "R")), ("P4", ("Completeness", "R")), ("P5", ("Efficiency", "R")),
@@ -91,7 +92,7 @@ def compute_values():
     cons = [r for r in coded if not r["same_construct_as"] and r["target"]]
     merged = [r for r in coded if r["same_construct_as"]]
     src_raw = "docs/reports/paper_j/inventory/suite_metrics_raw.csv"
-    src_coded = "docs/reports/paper_j/inventory/suite_metrics_coded_draft.csv"
+    src_coded = "docs/reports/paper_j/inventory/suite_metrics_coded_checked.csv"
     V: dict[str, tuple[str, str, str]] = {}
 
     def put(name, value, source, how):
@@ -112,6 +113,14 @@ def compute_values():
     unc = [r for r in cons if r["evidence"].endswith("?")]
     put("n_uncodable", len(unc), src_coded, "constructs whose evidence code ends in ?")
     put("n_cons_codable", len(cons) - len(unc), src_coded, "constructs with an evidence category")
+    if unc:
+        fail("constructs without an evidence category: " + ", ".join(r["metric"] for r in unc))
+    rev = [r for r in coded if r.get("review_decision")]
+    if len(rev) != len(coded):
+        fail("rows without a review decision in the checked coding")
+    put("n_rev_rows", len(rev), src_coded, "rows with a review decision")
+    put("n_rev_accept", sum(r["review_decision"] == "Accept" for r in rev), src_coded, "Accept")
+    put("n_rev_change", sum(r["review_decision"] == "Change" for r in rev), src_coded, "Change")
     ok = [r for r in cons if r["target"] in INITIAL and r["evidence"] in INITIAL
           and r["property"] in INITIAL]
     put("n_initial_ok", len(ok), src_coded,
@@ -146,7 +155,7 @@ def compute_values():
         if empty_p == ["P5", "P6", "P9", "P10", "P11", "P12", "P13"] else ", ".join(empty_p),
         src_coded, "properties with no construct")
     cells = {(r["target"], r["evidence"]) for r in cons if not r["evidence"].endswith("?")}
-    put("n_cells_possible", len(TARGETS) * len(EVIDENCE), "taxonomy", "10 targets x 8 sources")
+    put("n_cells_possible", len(TARGETS) * len(EVIDENCE), "taxonomy", "targets x evidence sources")
     put("n_cells_filled", len(cells), src_coded, "target-evidence pairs with a construct")
     by_t: dict[str, set] = {}
     for r in cons:
@@ -299,10 +308,12 @@ def resolve_text(s, V, citer, labels):
 
 # --------------------------------------------------------------------------- tables
 def gen_constructs(cons, merged):
-    alias = {}
+    alias = {}  # merged implementations; the suite is named only when it differs from the construct's
+    suite = {r["construct_id"]: r["suite"] for r in cons}
     for m in merged:
-        if m["same_construct_as"]:
-            alias.setdefault(m["same_construct_as"], []).append(m["metric"])
+        cid = m["same_construct_as"]
+        label = "" if m["suite"] == suite[cid] else {"Quantus": "Q: ", "OpenXAI": "O: "}[m["suite"]]
+        alias.setdefault(cid, []).append(label + m["metric"])
     groups: OrderedDict = OrderedDict()
     tord = list(TARGETS)
     for r in sorted(cons, key=lambda r: (tord.index(r["target"]), r["evidence"], r["property"])):
@@ -310,7 +321,7 @@ def gen_constructs(cons, merged):
         k = (r["target"], r["evidence"], r["property"])
         name = r["metric"] + (f" (D)" if r["evidence_modifier"] == "D" else "")
         if r["construct_id"] in alias:
-            name += " = O: " + ", ".join(alias[r["construct_id"]])
+            name += " = " + ", ".join(alias[r["construct_id"]])
         groups.setdefault(k, {"Quantus": [], "OpenXAI": []})[r["suite"]].append(name)
     rows = [["Target", "Evidence", "Property", "n", "Constructs"]]
     for (t, e, p), d in groups.items():
@@ -329,7 +340,7 @@ def gen_coverage(cons):
     for axis, d, col in (("Target", TARGETS, "target"), ("Evidence", EVIDENCE, "evidence"),
                          ("Property", PROPERTIES, "property")):
         first = True
-        codes = list(d) + (["?"] if axis == "Evidence" else [])
+        codes = list(d)
         for c in codes:
             hit = (lambda r: r[col].endswith("?")) if c == "?" else (lambda r: r[col] == c)
             q = sum(hit(r) and r["suite"] == "Quantus" for r in cons)
@@ -379,12 +390,6 @@ def make_figures(cons):
             if col:
                 ax.text(x + 0.88, yy, "–" if empty else str(n), ha="right", va="center",
                         fontsize=7.5, color="#111111", fontweight="normal" if empty else "bold")
-        if col == "evidence":
-            yy = 13.3 - len(d)
-            n = sum(r["evidence"].endswith("?") for r in cons)
-            ax.text(x + 0.05, yy, "?  no category\n(cross-instance)", ha="left", va="center",
-                    fontsize=5.6, color="#333333", style="italic", linespacing=1.1)
-            ax.text(x + 0.88, yy, str(n), ha="right", va="center", fontsize=7.5, fontweight="bold")
     ax.text(3.4, 6.8, "not coded from\nthe toolkits", ha="center", va="center", fontsize=6.5,
             style="italic", color="#333333")
     handles = [Patch(fc=fill["R"], ec=fill["R"], label="R: first axis lists of the review"),
@@ -396,7 +401,7 @@ def make_figures(cons):
     fig.savefig(FIG / "fig_taxonomy.png", bbox_inches="tight"); plt.close(fig)
 
     rows = list(TARGETS)
-    cols = list(EVIDENCE) + ["?"]
+    cols = list(EVIDENCE)
     grid = [[sum(r["target"] == t and ((c == "?" and r["evidence"].endswith("?")) or r["evidence"] == c)
                  for r in cons) for c in cols] for t in rows]
     vmax = max(max(g) for g in grid)

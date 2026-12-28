@@ -25,8 +25,8 @@ implemented in two open evaluation toolkits, Quantus and OpenXAI, at pinned vers
 <<n_impl>> implementations reduce to <<n_cons>> distinct constructs. Only <<n_initial_ok>> of them
 could be coded with the category lists first derived from the literature; the others required
 categories for agreement with a known reference, dependence on the model and conformity with an
-axiom, and <<n_uncodable>> constructs that compare explanations across instances fit no evidence
-category. The coding shows what the toolkits leave out: no construct measures cost, human
+axiom, and a new evidence category for <<n_E9>> constructs that compare explanations across
+instances. The coding shows what the toolkits leave out: no construct measures cost, human
 reception or recourse, none relies on a user study or an automated judge, and all <<n_attr>>
 constructs evaluate feature attributions only. Constructs listed under one toolkit category, such
 as faithfulness, answer different questions. A reporting checklist derived from the taxonomy is
@@ -182,6 +182,7 @@ caption: The four axes of the taxonomy and their categories. Origin: R, category
 | | E6 | Resource measurement | Time, memory or number of model calls | M |
 | | E7 | Model intervention | Model parameters or the explained output are randomised | K |
 | | E8 | Automated judge | A model, for example a language model, rates the explanation | M |
+| | E9 | Cross-instance comparison | Explanations and predictions of different instances are compared | K |
 | Property | P1 | Faithfulness | | R |
 | | P2 | Robustness and stability | | R |
 | | P3 | Simplicity | | R |
@@ -248,7 +249,11 @@ modifier S on the base metric, not as separate constructs.
 ## 3.5. Coding Procedure and Agreement
 
 Each construct was coded from its definition in the toolkit's documentation and in the original
-paper that the toolkit cites. {{PENDING: state who coded. The draft coding in inventory/suite_metrics_coded_draft.csv was prepared with AI assistance and must be checked row by row by the author before this sentence can say "coded by the author".}}
+paper that the toolkit cites. A first coding was drafted with the assistance of a large language
+model and then checked by the author construct by construct against the same sources, with a
+review sheet that showed each draft code beside the toolkit's description: the author accepted
+<<n_rev_accept>> of the <<n_rev_rows>> rows and changed <<n_rev_change>>, which led to the evidence
+category for cross-instance comparison (Section 4.2).
 To check the reliability of the codebook, a second coder coded a random subset of constructs
 independently, and agreement was measured per axis with Cohen's kappa, with 0.60 as the threshold
 for substantial agreement. {{PENDING: second coder, subset size and kappa per axis (ANALYSIS_PLAN, section 5).}}
@@ -269,13 +274,13 @@ representation stability. OpenXAI's fairness variants of its <<n_fair_base>> met
 modifiers. @tbl:constructs lists the constructs by code.
 
 ::: table gen:constructs
-caption: The constructs of Quantus (Q) and OpenXAI (O), grouped by their codes on the target, evidence and property axes. Codes as in @tbl:axes; modifier D, distribution-aware replacement. A question mark marks a construct that fits no evidence category.
+caption: The constructs of Quantus (Q) and OpenXAI (O), grouped by their codes on the target, evidence and property axes. Codes as in @tbl:axes; modifier D, distribution-aware replacement.
 :::
 
 ## 4.2. Codability (RQ1)
 
-All <<n_cons>> constructs could be placed on the target and property axes, and
-<<n_cons_codable>> on the evidence axis. Only <<n_initial_ok>> constructs could be coded with the
+With the final codebook, all <<n_cons>> constructs could be placed on the target, evidence and
+property axes. Only <<n_initial_ok>> constructs could be coded with the
 category lists first derived from the review (origin R in @tbl:axes): the other
 <<n_added_needed>> needed at least one category that the coding added. Three families forced the
 additions. Localisation metrics and OpenXAI's ground-truth metrics compare the explanation with a
@@ -286,11 +291,12 @@ P8). Axiomatic tests ask whether the explanation satisfies a formal property suc
 (T8). Complexity metrics, computed from the explanation alone, needed the evidence category E5,
 which the review's matrix had used without listing it.
 
-The remaining <<n_uncodable>> constructs fit no evidence category: Quantus's sufficiency and consistency tests
-compare explanations and predictions *across* instances (instances with similar explanations should
-share the prediction). They neither intervene on features nor perturb one input. A ninth evidence
-category, cross-instance comparison, is the natural revision; it is left open here because it would
-contain only these two constructs.
+A fourth family fitted no evidence category of the draft codebook. Quantus's sufficiency and
+consistency tests compare explanations and predictions *across* instances: instances with similar
+explanations should share the prediction. They neither intervene on features nor perturb one input,
+so the review added a ninth evidence category, cross-instance comparison (E9), which holds these
+<<n_E9>> constructs. Both read as local representativeness (T1): they ask whether the explanation
+tracks how the model treats the neighbourhood of an instance.
 
 ## 4.3. Coverage (RQ2)
 
@@ -324,7 +330,7 @@ target and an evidence source, <<n_cells_filled>> hold at least one construct, a
 a single evidence source.
 
 ::: figure heatmap
-caption: Constructs by evaluation target (rows) and evidence source (columns), Quantus and OpenXAI together. Empty cells are left blank; the column marked ? holds the constructs that fit no evidence category.
+caption: Constructs by evaluation target (rows) and evidence source (columns), Quantus and OpenXAI together. Empty cells are left blank.
 :::
 
 ## 4.4. Admissible Scope and Toolkit Labels (RQ3)
@@ -414,8 +420,8 @@ collections, but other toolkits and benchmarks implement metrics that may fill c
 empty here; the inventory script makes it straightforward to add them. Second, the taxonomy was
 derived from a narrative review, not a systematic one, and the categories added during coding show
 that its first lists were incomplete; further additions are likely when the codebook is applied to
-the wider literature. Third, the coding rests on one coder's reading of the definitions, checked on a
-subset by a second coder; {{PENDING: report the agreement once measured.}} Fourth, the context axis
+the wider literature. Third, the coding rests on the author's check of a first, assisted coding, to be
+complemented by an independent second coder on a subset; {{PENDING: report the agreement once measured.}} Fourth, the context axis
 could not be coded from the toolkits and requires the original papers. Finally, the inventory
 describes the toolkits at the pinned versions; later versions may add or change metrics.
 
@@ -452,7 +458,10 @@ The author declares that there is no conflict of interest.
 
 #* Declaration of generative AI use
 
-{{PENDING: the author states whether and how generative AI was used in drafting the text and in preparing the draft coding, following the journal's policy.}}
+{{PENDING: to be confirmed by the author against the journal's policy.}} A large language model
+(Claude, Anthropic) was used to draft parts of the text and a first coding of the toolkit metrics.
+The author checked every code against the sources, revised the text and takes full responsibility
+for the content.
 
 #* Nomenclature
 
