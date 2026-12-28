@@ -8,8 +8,9 @@ from the instance?
 explainer noise in tabular attributions.*
 **Status:** Draft 2, 2026-12-22. **Not prespecified.** Draft 0 of 2026-12-20 left ten design items
 open; the author accepted every proposal on 2026-12-21, each marked *(author, 2026-12-21)*.
-Draft 2 incorporates six PI-approved revisions marked *(author, 2026-12-22)* plus explicit test
-sidedness and variance-split edge-case rules confirmed *(author, 2026-12-26)*. Still open before the
+Draft 2 incorporates six PI-approved revisions marked *(author, 2026-12-22)*, explicit test
+sidedness and variance-split edge-case rules confirmed *(author, 2026-12-26)*, and seven WP2
+implementation clarifications decided *(author, 2026-12-27)*. Still open before the
 plan is prespecified: Sec. 10, items 3 to 5. The plan becomes binding only when it is committed
 with status "prespecified", before the pilot ends and before any confirmatory run.
 **Lane:** `paper-i` (`paper/i-*`), owning `docs/reports/paper_i/**`, `experiments/exp_i/**`,
@@ -59,6 +60,8 @@ For each dataset and model family, a **crossed grid** of S model seeds × R boot
 - **Bootstrap factor (data resampling):** a bootstrap sample of the training split, of its size,
   drawn from a bootstrap seed independent of the model seed. No cell is the original training
   split: all R cells are bootstrap samples, so the factor is balanced *(author, 2026-12-21)*.
+  The same R = 5 bootstrap samples are used across all four model families on a dataset
+  *(author, 2026-12-27)*.
 - **Grid size:** S = R = 5, so 25 models per dataset and family, 4 degrees of freedom per main
   effect and 16 for the interaction *(author, 2026-12-21; 6 × 6 not taken)*.
 
@@ -90,9 +93,10 @@ grids where every model is within tolerance. ε = 0.01 *(author, 2026-12-21)*.
   row is silently dropped. K = 100 *(author, 2026-12-21)*.
 - **Output space** (RCA-005): TreeSHAP and KernelSHAP on the same additive output per family
   (probability for RF; log-odds margin for XGBoost; probability for LR and MLP), declared in a
-  semantics table before the pilot. LIME returns slopes; for sign and rank comparisons the
-  study uses contributions, slope × (x − reference), with the reference declared: LIME's
-  training mean, the point its sampling is centred on *(author, 2026-12-21)*.
+  semantics table before the pilot. LIME returns slopes fitted on standardized coordinates; for
+  sign, rank and variance comparisons the study uses signed contributions relative to LIME's
+  training mean, $c_j = w_j (x_j - \mu_j) / s_j$, where $\mu_j$ and $s_j$ are LIME's fitted
+  training mean and scale *(author, 2026-12-21; standardized scaling confirmed, author, 2026-12-27)*.
 - **Independent explainer seeds** *(author, 2026-12-22)*: every `(dataset, family, model seed,
   bootstrap sample, explainer, repeat)` draws its own explainer seed from a `SeedSequence`. No
   explainer seed is shared across models for the same repeat index. The model-seed and bootstrap
@@ -111,7 +115,11 @@ is computed from the encoded widths and written into the configuration before th
 **Outcomes**, for each instance and each pair of attribution vectors:
 
 - top-$k$ Jaccard; Spearman correlation over all features; sign agreement over the union of the two
-  top-$k$ sets *(author, 2026-12-22)*.
+  top-$k$ sets with zero-sign tolerance `1e-12` (`sign(0) = 0`) *(author, 2026-12-22; tolerance
+  confirmed, author, 2026-12-27)*.
+- **Pair aggregation** *(author, 2026-12-27)*: for between-retraining and between-repeat top-$k$
+  Jaccard, Spearman and sign agreement, take the **mean** over pairs within each instance, then
+  the **median** over instances.
 - **Between retrainings:** pairs of models in the same grid, same explainer, same repeat index
   (each repeat slot using its own independent `SeedSequence` explainer seed). Used as a descriptive
   measure alongside H1 and as the primary agreement metric for H3 and H4.
@@ -128,9 +136,13 @@ is computed from the encoded widths and written into the configuration before th
   - Shares are averaged over features weighted by the feature's mean $|\text{attribution}|$
     computed on the L1-normalised vectors used by the split *(author, 2026-12-26)*. A feature whose
     total variance at an instance is 0 has an undefined share and is left out of that instance's
-    average (its weight is 0) *(author, 2026-12-26)*. The median over the 100 instances is taken as
-    the dataset value. The between-instance variance is reported separately as a descriptive
-    quantity. The design is balanced, so no mixed-model fitting is needed.
+    average (its weight is 0) *(author, 2026-12-26)*. If every feature at an instance has zero
+    total variance, that instance is left out of the dataset median and the count of valid/excluded
+    instances is reported *(author, 2026-12-27)*. On `phoneme` ($p = 5$), KernelSHAP enumerates all
+    $2^5 = 32$ coalitions and is therefore exact at every budget, so its `repeat` share is 0 there;
+    this is reported, not changed *(author, 2026-12-27)*. The median over the valid instances is
+    taken as the dataset value. The between-instance variance is reported separately as a
+    descriptive quantity. The design is balanced, so no mixed-model fitting is needed.
 
 **Unit of analysis:** the dataset (n = 16). Instance values are summarised by their median within a
 dataset, model and explainer before any test, as in Papers F and G.
@@ -169,7 +181,9 @@ dataset, model and explainer before any test, as in Papers F and G.
   models in a grid predict the same class (threshold 0.5) against the rest. Do not stratify by
   correctness against the true label (Paper D boundary).
 - **Global importance stability** *(author, 2026-12-22)*: mean $|\text{attribution}|$ over the 100
-  instances per model; Spearman correlation between models in a grid; global ANOVA variance shares.
+  instances per model; Spearman correlation between models in a grid; global ANOVA variance shares
+  computed with the same L1-normalised balanced random-effects ANOVA and zero-variance/weight rules
+  as the per-instance split *(author, 2026-12-27)*.
 - **Collinearity per dataset** *(author, 2026-12-22)*: median and maximum pairwise
   $|\text{Spearman } r|$ among encoded training features, and the condition number of the
   standardised encoded training matrix; related descriptively to the `seed` share, especially for
@@ -194,12 +208,15 @@ dataset, model and explainer before any test, as in Papers F and G.
   5 × 5 grid for every family.
 - **Purpose:** timing; the semantics check of Sec. 4 (TreeSHAP against KernelSHAP at a large
   budget, same output); the AUC spread per grid; the budget choice below.
-- **Budget rule** *(author, 2026-12-21; updated to top-$k$, author, 2026-12-22)*: the smallest
-  `nsamples` on the grid {512, 1024, 2048, 4096} (and `num_samples` on {1000, 2500, 5000, 10000}
-  for LIME) at which the between-repeat top-$k$ Jaccard on one model reaches 0.9 on both pilot
-  datasets, capped by the compute ceiling below. If no grid value reaches 0.9 within the ceiling,
-  the largest value within it is used and the shortfall is reported (clarification added with
-  draft 1; the rule was otherwise undefined).
+- **Budget rule** *(author, 2026-12-21; updated to top-$k$, author, 2026-12-22; family/worker
+  rule confirmed, author, 2026-12-27)*: one budget per explainer — the smallest `nsamples` on
+  {512, 1024, 2048, 4096} (and `num_samples` on {1000, 2500, 5000, 10000} for LIME) at which **all
+  four families** reach the 0.9 between-repeat top-$k$ Jaccard target on **both** pilot datasets
+  within the 4-day compute ceiling (projected for **7 workers**, `--jobs 7`, which is also the
+  worker count for the pilot and the full run). If no grid value reaches 0.9 within the ceiling,
+  the largest value within the ceiling is used and the shortfall is reported. Note: on `phoneme`
+  ($p = 5$), KernelSHAP is exact at every budget (all 32 coalitions, repeat share 0), which is
+  reported and not changed *(author, 2026-12-27)*.
 - Pilot outputs are kept under `experiments/exp_i/pilot/` and never enter the confirmatory analysis.
 
 ## 7. Compute (estimate, to be replaced by the pilot)
@@ -213,7 +230,9 @@ dataset, model and explainer before any test, as in Papers F and G.
   depending on the budget and K the pilot selects; LIME of the same order. Expected total: one to
   three days, sharded by dataset × family. Ceiling: 4 days of estimated run time, beyond which the
   grid or the instance count is reduced before the run *(author, 2026-12-21)*.
-- **Host:** experiment laptop (Windows, Ryzen 5 4600H), as for Paper H; versions recorded per row.
+- **Host:** experiment laptop (Windows, Ryzen 5 4600H), as for Paper H, run with 7 workers
+  (`--jobs 7`) for both the pilot and the full run *(author, 2026-12-27)*; versions recorded per
+  row.
 
 ## 8. Thesis
 
@@ -264,3 +283,4 @@ after the results.
 - **6. Exploratory secondary measures (Sec. 5):** added prediction-consensus stratification (saving per-instance predicted probability/score, never stratifying by true-label correctness), global importance stability, and dataset collinearity (median/max pairwise $|\text{Spearman } r|$ and condition number), closed at prespecification *(author, 2026-12-22)*.
 - **7. Bookkeeping (Sec. 9, Sec. 10 & README):** updated status to Draft 2, marked WP1 done (PR #203), and added three mandatory WP2 test invariants to Sec. 10 *(author, 2026-12-22)*.
 - **8. Variance-split zero-variance & weight rule (Sec. 5):** specified that features with zero total variance at an instance have undefined shares and weight 0 (excluded from that instance's average), and that feature weights (mean $|\text{attribution}|$) are computed on the L1-normalised vectors used by the split *(author, 2026-12-26)*.
+- **9. WP2 implementation clarifications (Sec. 3–7):** confirmed LIME contribution scaling $w_j(x_j - \mu_j)/s_j$, exclusion and count reporting of all-zero-variance instances, mean-over-pairs then median-over-instances aggregation for pairwise agreement metrics, `1e-12` zero-sign tolerance, all-four-families-on-both-datasets pilot budget rule projected at 7 workers (`--jobs 7` for pilot and full runs), shared `R = 5` bootstrap samples across families per dataset, identical ANOVA rules for global importance, and documented that KernelSHAP on `phoneme` ($p = 5$) is exact (32 coalitions, repeat share 0; reported, not changed) *(author, 2026-12-27)*.
