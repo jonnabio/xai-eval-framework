@@ -62,15 +62,18 @@ T4. Subgroup comparison is not a target: it is modifier S on the base metric (se
 | E6 | Resource measurement (proposed) | Time, memory, number of model calls | Wall time |
 | E7 | Model intervention (proposed) | Model parameters or the explained output are randomised | MPRT |
 | E8 | Automated judge (proposed) | A model (for example an LLM) rates the explanation | LLM-as-a-judge scores; the object of Gap 3 |
+| E9 | Cross-instance comparison (proposed; adopted for Paper J by the author, 2026-12-28) | Different instances are compared: those with the same or similar explanations should share the **prediction**. No feature is acted on and no explanation is recomputed for a perturbed input | Quantus `Sufficiency`, `Consistency` |
 
 **Decision rule E1 versus E2.** What is measured after the change? The model output: E1. A recomputed
 explanation: E2.
 
+**Decision rule E2 versus E9.** Explanations of an input and its perturbed copy are compared: E2.
+Predictions of different instances are compared, given that their explanations agree: E9.
+
 **Modifiers:** `R` the model is retrained after removal (ROAR); `D` distribution-aware replacement
 (imputation that limits out-of-distribution inputs); `S` stratified by subgroup (fairness).
 
-**Open:** cross-instance comparison (Quantus `Sufficiency`, `Consistency`: instances with similar
-explanations should share the prediction) fits none of E1 to E8. Candidate E9 [decide].
+E9 was the open item of this section; see the change log (section 11).
 
 ## 5. Axis 3: quality property (what quality the score is taken to show). One code.
 
@@ -152,3 +155,9 @@ and Δk takes property P1.
    a whole family shares, trigger a dated codebook change.
 4. Every codebook change is listed with the constructs that caused it, for the paper and for the
    thesis decision.
+
+## 11. Change log (section 10, rule 4)
+
+| Date | Change | Constructs that caused it | Decided by |
+| --- | --- | --- | --- |
+| 2026-12-28 | E9, cross-instance comparison, added to axis 2, with the rule E2 versus E9 | Quantus `Sufficiency` (Q18), `Consistency` (Q32) | Author. Applies to Paper J only; the thesis is unchanged (ADR-0026, point 4) |
