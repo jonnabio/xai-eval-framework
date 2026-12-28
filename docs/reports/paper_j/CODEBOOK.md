@@ -1,6 +1,7 @@
-# Paper J: codebook, draft 0
+# Paper J: codebook, draft 1
 
-**Date:** 2026-12-28. **Status:** draft 0 for the author; not frozen. It is frozen only after the pilot
+**Date:** 2026-12-28. **Status:** draft 1 for the author; not frozen. Draft 1 turns the
+decision rules into yes/no questions; the codes in use have not been changed to match them yet. It is frozen only after the pilot
 and the agreement check of `ANALYSIS_PLAN.md` (WP2). Categories marked **(thesis)** are those of
 Chapter 5 (`thesis/capitulo-5-taxonomia.qmd`, `sec-taxonomia-ejes`); those marked **(proposed)** are
 additions, and each needs the author's decision (ADR-0026, point 4: no change reaches the thesis
@@ -46,9 +47,24 @@ model-randomisation tests and axiomatic tests fit no thesis target.
 | T9 | Human reception (proposed) | How people perceive or use the explanation | Measured on people | Plausibility, comprehensibility, satisfaction; Chapter 5's three human targets |
 | T10 | Recourse outcome (proposed) | Whether a suggested change alters the prediction and can be carried out | Counterfactual or recourse output | Counterfactual validity, actionability |
 
-**Decision rule T1 versus T4.** Correlation or error between attribution values and output change over
-many interventions: T1. Output change when acting on features in the explanation's order or selection:
-T4. Subgroup comparison is not a target: it is modifier S on the base metric (section 4).
+**Questions.** Ask them in order about what the metric computes. The first "yes" gives the code.
+
+| # | Question | Code |
+| --- | --- | --- |
+| 1 | Is it measured on people? | T9 |
+| 2 | Does it measure time, memory or number of model calls? | T5 |
+| 3 | Does it test whether a suggested change alters the prediction or can be carried out? | T10 |
+| 4 | Is the explanation compared with a reference that is known in advance (mask, true importance, causal model, domain rule)? | T6 |
+| 5 | Is the model, or the output being explained, randomised? | T7 |
+| 6 | Is the result a pass, a fail or a count of violations of an exact condition (equality, zero, no change, never decreasing)? | T8 |
+| 7 | Is the score computed from the explanation alone? | T3 |
+| 8 | Is the explanation recomputed for a changed input and compared with the first one? | T2 |
+| 9 | Are the attribution **values** compared numerically with changes in the output (correlation, error)? | T1 |
+| 10 | Are features changed in the explanation's order or selection, and the score computed from the **outputs only**? | T4 |
+| 11 | Are different instances with the same or similar explanations checked for the same prediction? | T1 |
+| - | None | Flag: the codebook needs a change |
+
+Subgroup comparison is not a target: it is modifier S on the base metric (section 4).
 
 ## 4. Axis 2: evidence source (what operation produces the signal). One code, plus modifiers.
 
@@ -64,11 +80,20 @@ T4. Subgroup comparison is not a target: it is modifier S on the base metric (se
 | E8 | Automated judge (proposed) | A model (for example an LLM) rates the explanation | LLM-as-a-judge scores; the object of Gap 3 |
 | E9 | Cross-instance comparison (proposed; adopted for Paper J by the author, 2026-12-28) | Different instances are compared: those with the same or similar explanations should share the **prediction**. No feature is acted on and no explanation is recomputed for a perturbed input | Quantus `Sufficiency`, `Consistency` |
 
-**Decision rule E1 versus E2.** What is measured after the change? The model output: E1. A recomputed
-explanation: E2.
+**Questions.** First "yes" gives the code.
 
-**Decision rule E2 versus E9.** Explanations of an input and its perturbed copy are compared: E2.
-Predictions of different instances are compared, given that their explanations agree: E9.
+| # | Question | Code |
+| --- | --- | --- |
+| 1 | Do people give the responses? | E4 |
+| 2 | Is the measurement time, memory or number of model calls? | E6 |
+| 3 | Does an AI model rate the explanation? | E8 |
+| 4 | Is there a comparison with a reference known in advance? | E3 |
+| 5 | Are the model's parameters, or the output being explained, changed? | E7 |
+| 6 | Is the input changed and the **explanation** recomputed? | E2 |
+| 7 | Is the input changed and the **output** measured? | E1 |
+| 8 | Are the predictions of different instances compared? | E9 |
+| 9 | Is only the explanation used? | E5 |
+| - | None | Flag |
 
 **Modifiers:** `R` the model is retrained after removal (ROAR); `D` distribution-aware replacement
 (imputation that limits out-of-distribution inputs); `S` stratified by subgroup (fairness).
@@ -94,6 +119,13 @@ E9 was the open item of this section; see the change log (section 11).
 | P13 | Causal alignment | proposed, from Chapter 5's matrix |
 
 "Relevancia causal local" is an axis-1 target (T4), not a property; a T4 metric is coded P1.
+
+**Derived, not chosen.** The property follows from the target: T1 and T4 give P1, T2 gives P2, T3 gives
+P3, T5 gives P5, T6 gives P7 (P13 if the reference is a causal model), T7 gives P8. For T8 it follows
+from the condition tested: attributions add up to the output, P4; the explanation does not change, P2;
+attributions agree with the model's use of the features, P1. For T9: P9 if understanding or
+plausibility is measured, P10 if usefulness. For T10: P11 if validity, P12 if feasibility. P6 goes with
+modifier S. The scope (section 7) also follows from the target.
 
 ## 6. Axis 4: task context. Coded from the source, not inferred.
 
@@ -130,8 +162,9 @@ in WP3 from the original paper.
 ## 8. Auxiliary attributes (recorded, not axes)
 
 - **Object:** A attribution, R rule, C counterfactual, X example, K concept.
-- **Model access:** N none (explanation and reference only), B black-box queries, W white-box
-  (parameters or internals), T retraining.
+- **Model access:** W if the metric reads or changes parameters or internal layers; otherwise B if it
+  uses the model's predictions or recomputes explanations; otherwise N (explanation and reference
+  only); T retraining. Creating the first explanation or the reference does not count.
 - **Modality as implemented:** tabular, image, text, any.
 
 ## 9. Worked examples: the thesis benchmark metrics
@@ -149,7 +182,8 @@ and Δk takes property P1.
 
 ## 10. Rules for hard cases
 
-1. Code from the definition in the source, not from the metric's name or the suite's folder.
+1. Code from the definition in the source, not from the metric's name or the suite's folder. If the
+   documentation and the code differ, code what the code computes and note the difference.
 2. Dominant use when a construct admits two codes; the other reading goes in `ambiguity`.
 3. A construct that fits no category is coded with `?` and flagged; three such constructs, or one that
    a whole family shares, trigger a dated codebook change.
@@ -161,3 +195,4 @@ and Δk takes property P1.
 | Date | Change | Constructs that caused it | Decided by |
 | --- | --- | --- | --- |
 | 2026-12-28 | E9, cross-instance comparison, added to axis 2, with the rule E2 versus E9 | Quantus `Sufficiency` (Q18), `Consistency` (Q32) | Author. Applies to Paper J only; the thesis is unchanged (ADR-0026, point 4) |
+| 2026-12-28 | Draft 1: decision rules of axes 1 and 2 replaced by ordered yes/no questions; property and model access derived by rule | Applied to the 45 constructs in `inventory/questions/`; mismatches with the coding in `mismatches.csv` | Requested by the author; the wording and the mismatches await the author's decision |
