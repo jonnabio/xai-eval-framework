@@ -1,0 +1,51 @@
+construct_id,suite,metric,same_construct_as,target,evidence,evidence_modifier,property,scope,object,model_access,modality_as_implemented,ambiguity,note,context
+Q01,Quantus,Completeness,,T8,E1,,P4,S8,A,B,any,,Sum of attributions equals output difference to a baseline,C6
+Q02,Quantus,InputInvariance,,T8,E7,,P2,S8,A,W,any,,Explanation should not change under an input shift the model is invariant to,C6
+Q03,Quantus,NonSensitivity,,T8,E1,,P1,S8,A,B,any,,Features with zero attribution should not change the output (dummy axiom),C6
+Q04,Quantus,Complexity,,T3,E5,,P3,S5,A,N,any,,Entropy of the attribution distribution,C6
+Q05,Quantus,EffectiveComplexity,,T3,E5,,P3,S5,A,N,any,,Count of attributions above a threshold,C6
+Q06,Quantus,Sparseness,,T3,E5,,P3,S5,A,N,any,,Gini index of attributions,C0
+Q07,Quantus,FaithfulnessCorrelation,,T1,E1,,P1,S1,A,B,any,,Correlation of summed attributions with output change over random masked subsets,C6
+Q08,Quantus,FaithfulnessEstimate,,T1,E1,,P1,S1,A,B,any,,Correlation of attributions with output drop when each feature is masked,C6
+Q09,Quantus,Infidelity,,T1,E1,,P1,S1,A,B,any,yes,Input perturbed and output change compared with attribution; the thesis matrix lists it as perturbation or masking; rule 4.2 codes it E1 because the explanation is not recomputed,C6
+Q10,Quantus,IROF,,T4,E1,,P1,S2,A,B,image,,Iterative removal of segments in attribution order,C6
+Q11,Quantus,Monotonicity,,T4,E1,,P1,S2,A,B,any,,Output increases as features are added in attribution order,C6
+Q12,Quantus,MonotonicityCorrelation,,T1,E1,,P1,S1,A,B,any,,Rank correlation of attributions with output variance under masking,C6
+Q13,Quantus,PixelFlipping,,T4,E1,,P1,S2,A,B,image,,Deletion curve in attribution order,C6
+Q14,Quantus,RegionPerturbation,,T4,E1,,P1,S2,A,B,image,,Region-wise deletion in attribution order,C6
+Q15,Quantus,ROAD,,T4,E1,D,P1,S2,A,B,image,,Deletion with noisy linear imputation to reduce out-of-distribution inputs,C6
+Q16,Quantus,Selectivity,,T4,E1,,P1,S2,A,B,image,,Output drop as patches are removed in attribution order,C6
+Q17,Quantus,SensitivityN,,T1,E1,,P1,S1,A,B,any,,Correlation of attribution sums with output change for subsets of size n,C6
+Q18,Quantus,Sufficiency,,T1,E9,,P1,S1,A,B,any,,Neighbours with similar explanations should share the prediction; compares instances and fits none of E1 to E8 (codebook change candidate),C6
+Q19,Quantus,BatchSufficiency,Q18,,,,,,,,,,Batched implementation of the same test,
+Q20,Quantus,AttributionLocalisation,,T6,E3,,P7,S3,A,N,image,,Share of attribution inside a reference mask,C6
+Q21,Quantus,AUC,,T6,E3,,P7,S3,A,N,image,,ROC AUC of attributions against a reference mask,C0
+Q22,Quantus,Focus,,T6,E3,,P7,S3,A,N,image,,Attribution on the target quadrant of a synthetic mosaic,C4;C6
+Q23,Quantus,PointingGame,,T6,E3,,P7,S3,A,N,image,,Whether the maximum attribution falls in the reference mask,C6
+Q24,Quantus,RelevanceMassAccuracy,,T6,E3,,P7,S3,A,N,image,,Attribution mass inside the reference mask,C6
+Q25,Quantus,RelevanceRankAccuracy,,T6,E3,,P7,S3,A,N,image,,Top-ranked attributions inside the reference mask,C6
+Q26,Quantus,TopKIntersection,,T6,E3,,P7,S3,A,N,image,,Overlap of top-k attributions with the reference mask,C3;C4
+Q27,Quantus,EfficientMPRT,,T7,E7,,P8,S7,A,W,any,,Explanation complexity before and after parameter randomisation,C6
+Q28,Quantus,MPRT,,T7,E7,,P8,S7,A,W,any,,Similarity of explanations before and after layer-wise parameter randomisation,C4;C6
+Q29,Quantus,RandomLogit,,T7,E7,,P8,S7,A,B,any,yes,Explanation of a random other class compared with the true class; intervention on the explained output rather than on parameters,C6
+Q30,Quantus,SmoothMPRT,,T7,E7,,P8,S7,A,W,any,,MPRT with denoised explanations,C6
+Q31,Quantus,AvgSensitivity,,T2,E2,,P2,S4,A,B,any,,Mean change of the explanation under small input perturbations,C6
+Q32,Quantus,Consistency,,T1,E9,,P1,S1,A,B,any,,Probability that inputs with the same explanation share the prediction; listed under robustness by Quantus; compares instances (codebook change candidate),C6
+Q33,Quantus,Continuity,,T2,E2,,P2,S4,A,B,image,,Explanation change under small translations,C6
+Q34,Quantus,LocalLipschitzEstimate,,T2,E2,,P2,S4,A,B,any,,Largest explanation change relative to input change in a neighbourhood,C6
+Q35,Quantus,MaxSensitivity,,T2,E2,,P2,S4,A,B,any,,Largest change of the explanation under small input perturbations,C6
+Q36,Quantus,RelativeInputStability,,T2,E2,,P2,S4,A,B,any,,Explanation change relative to input change,C6
+Q37,Quantus,RelativeOutputStability,,T2,E2,,P2,S4,A,B,any,,Explanation change relative to output change,C6
+Q38,Quantus,RelativeRepresentationStability,,T2,E2,,P2,S4,A,W,any,,Explanation change relative to change of an internal representation,C6
+O01,OpenXAI,PRA,,T6,E3,,P7,S3,A,N,tabular,,Pairwise rank agreement with the ground truth; the reference is the coefficients of a logistic regression,C6
+O02,OpenXAI,RC,,T6,E3,,P7,S3,A,N,tabular,,Spearman correlation with ground-truth ranking,C6
+O03,OpenXAI,FA,,T6,E3,,P7,S3,A,B,tabular,,Top-k feature agreement with ground truth,C6
+O04,OpenXAI,RA,,T6,E3,,P7,S3,A,B,tabular,,Top-k rank agreement with ground truth,C6
+O05,OpenXAI,SA,,T6,E3,,P7,S3,A,B,tabular,,Top-k sign agreement with ground truth,C6
+O06,OpenXAI,SRA,,T6,E3,,P7,S3,A,B,tabular,,Top-k signed rank agreement with ground truth,C6
+O07,OpenXAI,PGU,,T4,E1,,P1,S2,A,B,tabular,,Prediction gap when unimportant features are perturbed,C6
+O08,OpenXAI,PGI,,T4,E1,,P1,S2,A,B,tabular,,Prediction gap when important features are perturbed,C6
+O09,OpenXAI,RIS,Q36,,,,,,,,,,Same construct as Quantus RelativeInputStability,
+O10,OpenXAI,RRS,Q38,,,,,,,,,,Same construct as Quantus RelativeRepresentationStability,
+O11,OpenXAI,ROS,Q37,,,,,,,,,,Same construct as Quantus RelativeOutputStability,
+O12,OpenXAI,Fairness variants of O01 to O11,,,,S,P6,,A,,tabular,,Absolute difference of a metric between majority and minority subgroups; coded as modifier S on the base metric,

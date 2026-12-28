@@ -1,26 +1,26 @@
 construct_id,metric,target_yes,evidence_yes,axiom_property,access,basis
-Q01,Completeness,6;9,7,P4,B,Code: returns whether the attribution sum equals the output change after all features go to baseline
-Q02,InputInvariance,6;8,5;6,P2,W,"Code: shifts the input AND the bias of the first layer, recomputes the explanation, returns True or False"
-Q03,NonSensitivity,6;9,7,P1,B,Code: counts features where zero attribution and no output change disagree
-Q04,Complexity,7,9,,N,Code: a function of the attribution vector only
-Q05,EffectiveComplexity,7,9,,N,Code: a function of the attribution vector only
-Q06,Sparseness,7,9,,N,Code: a function of the attribution vector only
-Q07,FaithfulnessCorrelation,9,7,,B,Docstring: correlation of attribution sums of random subsets with the outputs
-Q08,FaithfulnessEstimate,9,7,,B,"Code: features perturbed in attribution order, then attribution values are correlated with output changes"
-Q09,Infidelity,9,7,,B,Docstring: squared error between attribution times perturbation and output change
-Q10,IROF,10,7,,B,Docstring: features removed in attribution order; the score uses outputs only
-Q11,Monotonicity,6;10,7,P1,B,Code: features added in attribution order; returns True if the output never falls
-Q12,MonotonicityCorrelation,9,7,,B,"Code: features perturbed in attribution order, then attribution values are correlated with output changes"
-Q13,PixelFlipping,10,7,,B,Docstring: features removed in attribution order; the score uses outputs only
-Q14,RegionPerturbation,10,7,,B,Docstring: features removed in attribution order; the score uses outputs only
-Q15,ROAD,10,7,,B,Docstring: features removed in attribution order; the score uses outputs only
-Q16,Selectivity,10,7,,B,Docstring: features removed in attribution order; the score uses outputs only
-Q17,SensitivityN,9,7,,B,"Code: features perturbed in attribution order, then attribution values are correlated with output changes"
+Q01,Completeness,7;10,7,P4,B,Code: returns whether the attribution sum equals the output change after all features go to baseline
+Q02,InputInvariance,7;9,5;6,P2,W,"Code: shifts the input AND the bias of the first layer, recomputes the explanation, returns True or False"
+Q03,NonSensitivity,7;10,7,P1,B,Code: counts features where zero attribution and no output change disagree
+Q04,Complexity,8,9,,N,Code: a function of the attribution vector only
+Q05,EffectiveComplexity,8,9,,N,Code: a function of the attribution vector only
+Q06,Sparseness,8,9,,N,Code: a function of the attribution vector only
+Q07,FaithfulnessCorrelation,10,7,,B,Docstring: correlation of attribution sums of random subsets with the outputs
+Q08,FaithfulnessEstimate,10,7,,B,"Code: features perturbed in attribution order, then attribution values are correlated with output changes"
+Q09,Infidelity,10,7,,B,Docstring: squared error between attribution times perturbation and output change
+Q10,IROF,6,7,,B,Docstring: features removed in attribution order; the score uses outputs only
+Q11,Monotonicity,6;7,7,P1,B,Code: features added in attribution order; returns True if the output never falls
+Q12,MonotonicityCorrelation,10,7,,B,"Code: features perturbed in attribution order, then attribution values are correlated with output changes"
+Q13,PixelFlipping,6,7,,B,Docstring: features removed in attribution order; the score uses outputs only
+Q14,RegionPerturbation,6,7,,B,Docstring: features removed in attribution order; the score uses outputs only
+Q15,ROAD,6,7,,B,Docstring: features removed in attribution order; the score uses outputs only
+Q16,Selectivity,6,7,,B,Docstring: features removed in attribution order; the score uses outputs only
+Q17,SensitivityN,10,7,,B,"Code: features perturbed in attribution order, then attribution values are correlated with output changes"
 Q18,Sufficiency,11,8,,B,Code: share of other instances with the same or a close explanation that have the same predicted class
 Q20,AttributionLocalisation,4,4,,N,Docstring: attribution compared with a target mask
 Q21,AUC,4,4,,N,Docstring: attribution compared with a target mask
 Q22,Focus,4,4,,N,Docstring: attribution compared with the known position of the target class in a mosaic
-Q23,PointingGame,4;6,4,,N,Docstring: whether the maximum attribution lies on the target mask
+Q23,PointingGame,4;7,4,,N,Docstring: whether the maximum attribution lies on the target mask
 Q24,RelevanceMassAccuracy,4,4,,N,Docstring: attribution compared with a target mask
 Q25,RelevanceRankAccuracy,4,4,,N,Docstring: attribution compared with a target mask
 Q26,TopKIntersection,4,4,,N,Docstring: attribution compared with a target mask
@@ -28,19 +28,19 @@ Q27,EfficientMPRT,5,5,,W,Docstring: explanations compared between the original a
 Q28,MPRT,5,5,,W,Docstring: explanations compared between the original and the randomised model
 Q29,RandomLogit,5,5,,B,Code: the explanation is recomputed for a random other class
 Q30,SmoothMPRT,5,5,,W,Docstring: explanations compared between the original and the randomised model
-Q31,AvgSensitivity,8,6,,B,Docstring: explanation recomputed for a perturbed input and compared
+Q31,AvgSensitivity,9,6,,B,Docstring: explanation recomputed for a perturbed input and compared
 Q32,Consistency,11,8,,B,Code: share of other instances with the same or a close explanation that have the same predicted class
-Q33,Continuity,8,6,,B,Docstring: explanation recomputed for a perturbed input and compared
-Q34,LocalLipschitzEstimate,8,6,,B,Docstring: explanation recomputed for a perturbed input and compared
-Q35,MaxSensitivity,8,6,,B,Docstring: explanation recomputed for a perturbed input and compared
-Q36,RelativeInputStability,8,6,,B,Docstring: explanation recomputed for a perturbed input and compared
-Q37,RelativeOutputStability,8,6;7,,B,Docstring: explanation recomputed; change divided by the output change
-Q38,RelativeRepresentationStability,8,6,,W,Docstring: explanation recomputed; change divided by the change in hidden layers
+Q33,Continuity,9,6,,B,Docstring: explanation recomputed for a perturbed input and compared
+Q34,LocalLipschitzEstimate,9,6,,B,Docstring: explanation recomputed for a perturbed input and compared
+Q35,MaxSensitivity,9,6,,B,Docstring: explanation recomputed for a perturbed input and compared
+Q36,RelativeInputStability,9,6,,B,Docstring: explanation recomputed for a perturbed input and compared
+Q37,RelativeOutputStability,9,6;7,,B,Docstring: explanation recomputed; change divided by the output change
+Q38,RelativeRepresentationStability,9,6,,W,Docstring: explanation recomputed; change divided by the change in hidden layers
 O01,PRA,4,4,,N,Code: explanation compared with a ground-truth importance vector
 O02,RC,4,4,,N,Code: explanation compared with a ground-truth importance vector
 O03,FA,4,4,,B,"Code: as PRA, but also takes the model predictions to set the sign of the reference"
 O04,RA,4,4,,B,"Code: as PRA, but also takes the model predictions to set the sign of the reference"
 O05,SA,4,4,,B,"Code: as PRA, but also takes the model predictions to set the sign of the reference"
 O06,SRA,4,4,,B,"Code: as PRA, but also takes the model predictions to set the sign of the reference"
-O07,PGU,10,7,,B,Code: features in or outside the top-k perturbed; the score uses outputs only
-O08,PGI,10,7,,B,Code: features in or outside the top-k perturbed; the score uses outputs only
+O07,PGU,6,7,,B,Code: features in or outside the top-k perturbed; the score uses outputs only
+O08,PGI,6,7,,B,Code: features in or outside the top-k perturbed; the score uses outputs only

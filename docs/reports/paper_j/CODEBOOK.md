@@ -1,7 +1,8 @@
 # Paper J: codebook, draft 1
 
 **Date:** 2026-12-28. **Status:** draft 1 for the author; not frozen. Draft 1 turns the
-decision rules into yes/no questions; the codes in use have not been changed to match them yet. It is frozen only after the pilot
+decision rules into yes/no questions; the author accepted the resulting
+codes on 2026-12-28 (`inventory/suite_metrics_coded_final.csv`). It is frozen only after the pilot
 and the agreement check of `ANALYSIS_PLAN.md` (WP2). Categories marked **(thesis)** are those of
 Chapter 5 (`thesis/capitulo-5-taxonomia.qmd`, `sec-taxonomia-ejes`); those marked **(proposed)** are
 additions, and each needs the author's decision (ADR-0026, point 4: no change reaches the thesis
@@ -56,11 +57,11 @@ model-randomisation tests and axiomatic tests fit no thesis target.
 | 3 | Does it test whether a suggested change alters the prediction or can be carried out? | T10 |
 | 4 | Is the explanation compared with a reference that is known in advance (mask, true importance, causal model, domain rule)? | T6 |
 | 5 | Is the model, or the output being explained, randomised? | T7 |
-| 6 | Is the result a pass, a fail or a count of violations of an exact condition (equality, zero, no change, never decreasing)? | T8 |
-| 7 | Is the score computed from the explanation alone? | T3 |
-| 8 | Is the explanation recomputed for a changed input and compared with the first one? | T2 |
-| 9 | Are the attribution **values** compared numerically with changes in the output (correlation, error)? | T1 |
-| 10 | Are features changed in the explanation's order or selection, and the score computed from the **outputs only**? | T4 |
+| 6 | Are features changed in the explanation's order or selection, and the score computed from the **outputs only**? | T4 |
+| 7 | Is the result a pass, a fail or a count of violations of an exact condition (equality, zero, no change, never decreasing)? | T8 |
+| 8 | Is the score computed from the explanation alone? | T3 |
+| 9 | Is the explanation recomputed for a changed input and compared with the first one? | T2 |
+| 10 | Are the attribution **values** compared numerically with changes in the output (correlation, error)? | T1 |
 | 11 | Are different instances with the same or similar explanations checked for the same prediction? | T1 |
 | - | None | Flag: the codebook needs a change |
 
@@ -76,7 +77,7 @@ Subgroup comparison is not a target: it is modifier S on the base metric (sectio
 | E4 | User study (thesis) | Responses or performance of people | Comprehension test |
 | E5 | Explanation-only computation (proposed) | Computed from the explanation, no model query | Gini sparseness, rule length |
 | E6 | Resource measurement (proposed) | Time, memory, number of model calls | Wall time |
-| E7 | Model intervention (proposed) | Model parameters or the explained output are randomised | MPRT |
+| E7 | Model intervention (proposed) | Model parameters or the explained output are changed (randomised or shifted) | MPRT, input invariance |
 | E8 | Automated judge (proposed) | A model (for example an LLM) rates the explanation | LLM-as-a-judge scores; the object of Gap 3 |
 | E9 | Cross-instance comparison (proposed; adopted for Paper J by the author, 2026-12-28) | Different instances are compared: those with the same or similar explanations should share the **prediction**. No feature is acted on and no explanation is recomputed for a perturbed input | Quantus `Sufficiency`, `Consistency` |
 
@@ -139,10 +140,24 @@ modifier S. The scope (section 7) also follows from the target.
 | C6 | Method benchmarking | proposed |
 | C0 | Not stated | |
 
-Rule: code the context(s) the **original source** declares (several allowed); C0 if none. Chapter 5's
-"Producción" maps to C2, "Alto riesgo" to C1, "Interfaces" and "Comunicación" to C3, "Aplicación" to
-C3 or C4 by what the source says. A suite's own purpose is C6; the source's declared context is coded
-in WP3 from the original paper.
+**Axis 4 is the use DECLARED BY THE SOURCE, not the use the metric would be good for.** The source is the
+paper that introduces the metric, as cited by the toolkit. Every "yes" adds a code (several allowed).
+A "yes" needs an exact quote, with its page, about **the metric or the evaluation made with it**. A
+statement about explanations in general (for example "explanations help to satisfy regulation") does
+not count.
+
+| # | Does the source say that the metric serves ... | Code |
+| --- | --- | --- |
+| 1 | an audit, regulation or legal compliance? | C1 |
+| 2 | real-time or production use? | C2 |
+| 3 | the people who receive or use the explanations? | C3 |
+| 4 | inspecting or debugging a model, or finding its biases? | C4 |
+| 5 | recourse for an affected person? | C5 |
+| 6 | evaluating, comparing or choosing explanation methods? | C6 |
+| - | None | C0 |
+
+Chapter 5's "Producción" maps to C2, "Alto riesgo" to C1, "Interfaces" and "Comunicación" to C3,
+"Aplicación" to C3 or C4 by what the source says.
 
 ## 7. Admissible inferential scope. One code, tied to the target.
 
@@ -195,4 +210,5 @@ and Δk takes property P1.
 | Date | Change | Constructs that caused it | Decided by |
 | --- | --- | --- | --- |
 | 2026-12-28 | E9, cross-instance comparison, added to axis 2, with the rule E2 versus E9 | Quantus `Sufficiency` (Q18), `Consistency` (Q32) | Author. Applies to Paper J only; the thesis is unchanged (ADR-0026, point 4) |
-| 2026-12-28 | Draft 1: decision rules of axes 1 and 2 replaced by ordered yes/no questions; property and model access derived by rule | Applied to the 45 constructs in `inventory/questions/`; mismatches with the coding in `mismatches.csv` | Requested by the author; the wording and the mismatches await the author's decision |
+| 2026-12-28 | Draft 1: decision rules of axes 1 and 2 replaced by ordered yes/no questions; property and model access derived by rule | Applied to the 45 constructs in `inventory/questions/`; mismatches with the coding in `mismatches.csv` | Requested by the author; accepted by the author, with the T4 question asked before the T8 one, so that `Monotonicity` stays T4; `InputInvariance` becomes E7 |
+| 2026-12-28 | Axis 4 defined as the use declared by the source, with questions and a quote for each code | Applied to the 45 constructs (`inventory/questions/context.csv`) | Author, 2026-12-28 |
