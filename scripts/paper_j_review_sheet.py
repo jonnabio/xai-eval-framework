@@ -9,7 +9,9 @@ implementation (the draft coding of suite_metrics_coded_draft.csv beside the too
 and references), with drop-down cells for the author's decision and codes.
 
 apply: docs/reports/paper_j/inventory/suite_metrics_coded_checked.csv, the coding after the
-author's decisions (an empty "your code" keeps the draft code), plus a log of every change. The
+author's decisions (an empty "your code" keeps the draft code), plus a log of every change. Two
+fields follow from the decisions and are logged as "derived": the scope, which the codebook ties to
+the target (section 7), and the "uncodable" flag, cleared once the evidence has a code. The
 build of the manuscript keeps reading the draft until the author switches it to the checked file.
 """
 from __future__ import annotations
@@ -34,6 +36,8 @@ CHECKED, LOG = INV / "suite_metrics_coded_checked.csv", INV / "review/review_cha
 TARGETS = ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10"]
 EVIDENCE = ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9"]
 PROPS = [f"P{i}" for i in range(1, 14)]
+SCOPE_OF = {"T1": "S1", "T2": "S4", "T3": "S5", "T4": "S2", "T5": "S6", "T6": "S3", "T7": "S7",
+            "T8": "S8", "T9": "S9", "T10": "S10"}  # CODEBOOK.md, section 7
 CODEBOOK = [
     ("Target", "T1", "Local representativeness", "Correlation or error between attribution values and output changes over many interventions"),
     ("Target", "T2", "Consistency under perturbation", "Explanation recomputed for perturbed inputs and compared"),
@@ -53,7 +57,7 @@ CODEBOOK = [
     ("Evidence", "E6", "Resource measurement", "Time, memory, number of model calls"),
     ("Evidence", "E7", "Model intervention", "Parameters or explained output randomised"),
     ("Evidence", "E8", "Automated judge", "A model (e.g. an LLM) rates the explanation"),
-    ("Evidence", "E9", "Cross-instance comparison (candidate, not yet in the codebook)", "Instances with similar explanations should share the prediction"),
+    ("Evidence", "E9", "Cross-instance comparison", "Instances with similar explanations should share the prediction"),
     ("Property", "P1", "Faithfulness", ""), ("Property", "P2", "Robustness and stability", ""),
     ("Property", "P3", "Simplicity", ""), ("Property", "P4", "Completeness", ""),
     ("Property", "P5", "Efficiency", ""), ("Property", "P6", "Fairness of explanation quality", "Used with modifier S"),
@@ -259,8 +263,18 @@ def apply():
                 v = "" if v == "none" else str(v).strip()
                 if v != r[k]:
                     log.append({"construct_id": cid, "metric": r["metric"], "field": k,
-                                "draft": r[k], "checked": v})
+                                "draft": r[k], "checked": v, "basis": "author"})
                     r[k] = v
+        derived = {}
+        if r["target"]:
+            derived["scope"] = SCOPE_OF[r["target"]]
+        if r["ambiguity"] == "uncodable" and r["evidence"] in EVIDENCE:
+            derived["ambiguity"] = ""
+        for k, v in derived.items():
+            if v != r[k]:
+                log.append({"construct_id": cid, "metric": r["metric"], "field": k,
+                            "draft": r[k], "checked": v, "basis": "derived"})
+                r[k] = v
         r["review_decision"], r["review_comment"] = dec, row[idx["Comment"]] or ""
         out.append(r)
     if missing:
@@ -268,7 +282,7 @@ def apply():
     with CHECKED.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(out)
     with LOG.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["construct_id", "metric", "field", "draft", "checked"])
+        w = csv.DictWriter(f, fieldnames=["construct_id", "metric", "field", "draft", "checked", "basis"])
         w.writeheader(); w.writerows(log)
     print(f"wrote {CHECKED.relative_to(ROOT)}; {len(log)} code changes logged in {LOG.relative_to(ROOT)}")
 

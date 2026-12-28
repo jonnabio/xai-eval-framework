@@ -1,7 +1,8 @@
 # Paper J: a four-axis taxonomy of XAI evaluation metrics
 
-**Status:** planning, started 2026-12-28. Analysis plan **draft 0**, **not prespecified**. Codebook with E9 added; Quantus/OpenXAI
-coding checked by the author (2026-12-28). AAIR manuscript draft 0 in `aair/` (12 pages). No corpus search.
+**Status:** planning, started 2026-12-28. Analysis plan **draft 0**, **not prespecified**. Codebook draft 0 and the
+Quantus/OpenXAI inventory, its coding reviewed by the author (2026-12-28). AAIR manuscript draft 0
+([aair/](aair/README.md)), still built from the draft coding. No corpus search.
 **Venue:** *Advances in Artificial Intelligence Research* (AAIR, DergiPark), chosen by the author on
 2026-12-28 (ADR-0026). Alternative: ADCAIJ. Venue rules: [VENUE_AAIR.md](VENUE_AAIR.md).
 **Lane:** `paper-j`, branches `paper/j-*`, main folder (`scripts/pubs/lanes.toml`).
@@ -23,7 +24,7 @@ validity is in Papers C to F. The taxonomy is the only one with no paper and no 
 | --- | --- |
 | [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) | Question, contribution beyond Chapter 5, corpus protocol, coding, agreement check, outputs, boundaries; items marked [decide] for the author |
 | [CODEBOOK.md](CODEBOOK.md) | Codebook draft 0: categories for the four axes (thesis and proposed), decision rules, admissible scope, auxiliary attributes |
-| [inventory/](inventory/README.md) | Metrics of Quantus 0.6.0 and OpenXAI (pinned), raw list and draft coding (codebook pilot) |
+| [inventory/](inventory/README.md) | Metrics of Quantus 0.6.0 and OpenXAI (pinned), raw list, draft coding and the coding checked by the author (codebook pilot) |
 | [VENUE_AAIR.md](VENUE_AAIR.md) | AAIR rules as recorded for Paper E, to check against the live writing rules before the build |
 
 Decisions: [ADR-0026](../../adr/0026-paper-j-metric-taxonomy.md).
