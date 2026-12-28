@@ -37,7 +37,7 @@ is printed (ADR-0026, point 4); Paper A is cited for the metric definitions of t
 ## Open items (highlighted in yellow in the manuscript)
 
 1. ~~The coding~~ **done 2026-12-28:** the author checked every row (48 accepted, 2 changed: E9
-   adopted, Consistency recoded to T1). The build reads `../inventory/suite_metrics_coded_checked.csv`.
+   adopted, Consistency recoded to T1 and P1). The build reads `../inventory/suite_metrics_coded_checked.csv`.
 2. **Agreement check.** Second coder, subset, Cohen's kappa per axis (section 3.5 and Limitations).
 3. **Generative-AI declaration:** text drafted in the manuscript; the author confirms it against the journal's policy.
 4. **Release tag and archive DOI** (Data Availability).

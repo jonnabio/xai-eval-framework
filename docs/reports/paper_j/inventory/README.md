@@ -44,7 +44,7 @@ python -I scripts/paper_j_inventory.py --quantus-wheel quantus-0.6.0-py3-none-an
 | --- | --- | --- |
 | Target | T1 7, T2 7, T3 3, T4 8, T6 13, T7 4, T8 3 | **T5 efficiency, T9 human reception, T10 recourse** |
 | Evidence | E1 15, E2 8, E3 13, E5 3, E7 4, E9 2 | **E4 user study, E6 resource, E8 automated judge** |
-| Property | P1 15, P2 9, P3 3, P4 1, P7 13, P8 4 | **P5 efficiency, P9 to P13** (plausibility, usefulness, counterfactual validity, actionability, causal alignment) |
+| Property | P1 16, P2 8, P3 3, P4 1, P7 13, P8 4 | **P5 efficiency, P9 to P13** (plausibility, usefulness, counterfactual validity, actionability, causal alignment) |
 | Object | Attribution: all 45 | **Rules, counterfactuals, examples, concepts** |
 
 Provisional observations for the paper, to be confirmed after the corpus coding:
@@ -68,6 +68,6 @@ Provisional observations for the paper, to be confirmed after the corpus coding:
 
 - Done 2026-12-28: the author checked every row of the draft coding. The agreement check with a
   second coder is still open.
-- The manuscript build still reads the draft file; switch it to the checked file and rebuild.
+- Done 2026-12-28: the manuscript build reads the checked file.
 - Axis 4 (context) is coded from each metric's original paper, not from the suite (WP3).
 - Each count used in the manuscript is registered as a claim with this file as its source.

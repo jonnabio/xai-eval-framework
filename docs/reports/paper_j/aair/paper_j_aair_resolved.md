@@ -142,8 +142,7 @@ The two toolkits implement 49 metrics: 38 metric classes in Quantus and 11 metri
 | Target | Evidence | Property | n | Constructs |
 |---|---|---|---|---|
 | T1 | E1 | P1 | 5 | Q: FaithfulnessCorrelation, FaithfulnessEstimate, Infidelity, MonotonicityCorrelation, SensitivityN |
-| T1 | E9 | P1 | 1 | Q: Sufficiency = O: BatchSufficiency |
-| T1 | E9 | P2 | 1 | Q: Consistency |
+| T1 | E9 | P1 | 2 | Q: Sufficiency = O: BatchSufficiency, Consistency |
 | T2 | E2 | P2 | 7 | Q: AvgSensitivity, Continuity, LocalLipschitzEstimate, MaxSensitivity, RelativeInputStability = O: RIS, RelativeOutputStability = O: ROS, RelativeRepresentationStability = O: RRS |
 | T3 | E5 | P3 | 3 | Q: Complexity, EffectiveComplexity, Sparseness |
 | T4 | E1 | P1 | 8 | Q: IROF, Monotonicity, PixelFlipping, RegionPerturbation, ROAD (D), Selectivity; O: PGU, PGI |
@@ -163,7 +162,7 @@ A fourth family fitted no evidence category of the draft codebook. Quantus's suf
 
 ### 4.3. Coverage (RQ2)
 
-Table 4 counts the constructs per category, and Figure 1 places the counts on the four axes. The toolkits concentrate on agreement with a reference (13 constructs), consistency under perturbation (7) and local causal relevance (8). Feature intervention is the most common evidence source (15 constructs) and faithfulness the most common property (15).
+Table 4 counts the constructs per category, and Figure 1 places the counts on the four axes. The toolkits concentrate on agreement with a reference (13 constructs), consistency under perturbation (7) and local causal relevance (8). Feature intervention is the most common evidence source (15 constructs) and faithfulness the most common property (16).
 
 
 **Table 4.** Constructs per category on the target, evidence and property axes (Quantus and OpenXAI together; n = 45).
@@ -189,8 +188,8 @@ Table 4 counts the constructs per category, and Figure 1 places the counts on 
 |  | E7 | Model intervention | 4 | 0 | 4 |
 |  | E8 | Automated judge | 0 | 0 | 0 |
 |  | E9 | Cross-instance comparison | 2 | 0 | 2 |
-| Property | P1 | Faithfulness | 13 | 2 | 15 |
-|  | P2 | Robustness and stability | 9 | 0 | 9 |
+| Property | P1 | Faithfulness | 14 | 2 | 16 |
+|  | P2 | Robustness and stability | 8 | 0 | 8 |
 |  | P3 | Simplicity | 3 | 0 | 3 |
 |  | P4 | Completeness | 1 | 0 | 1 |
 |  | P5 | Efficiency | 0 | 0 | 0 |

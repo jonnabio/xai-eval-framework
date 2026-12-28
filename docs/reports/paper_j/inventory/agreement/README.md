@@ -17,6 +17,11 @@ folder). Descriptions that named a code in the coding notes were replaced by neu
 **Blinding.** The repository is public and holds the author's codes. Ask the coder not to open it
 before finishing (the instructions say so), and send only the `coder_packet/` folder.
 
+**Change after the packet was drawn.** Q32 `Consistency` is item C05. The author changed its property
+from P2 to P1 on 2026-12-28, after the packet was made and after a filled sheet was already in the
+working folder. `score` compares with the current coding (P1); the code when the packet was drawn was
+P2. Report the property axis against P2 for this item, or disclose the change.
+
 **When the sheet comes back:** save it over `coder_packet/coding_sheet.xlsx`, then run
 
 ```
