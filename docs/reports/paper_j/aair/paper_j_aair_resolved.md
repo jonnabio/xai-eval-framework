@@ -142,7 +142,7 @@ The two toolkits implement 49 metrics: 38 metric classes in Quantus and 11 metri
 | Target | Evidence | Property | n | Constructs |
 |---|---|---|---|---|
 | T1 | E1 | P1 | 5 | Q: FaithfulnessCorrelation, FaithfulnessEstimate, Infidelity, MonotonicityCorrelation, SensitivityN |
-| T1 | E9 | P1 | 2 | Q: Sufficiency = O: BatchSufficiency, Consistency |
+| T1 | E9 | P1 | 2 | Q: Sufficiency = BatchSufficiency, Consistency |
 | T2 | E2 | P2 | 7 | Q: AvgSensitivity, Continuity, LocalLipschitzEstimate, MaxSensitivity, RelativeInputStability = O: RIS, RelativeOutputStability = O: ROS, RelativeRepresentationStability = O: RRS |
 | T3 | E5 | P3 | 3 | Q: Complexity, EffectiveComplexity, Sparseness |
 | T4 | E1 | P1 | 8 | Q: IROF, Monotonicity, PixelFlipping, RegionPerturbation, ROAD (D), Selectivity; O: PGU, PGI |

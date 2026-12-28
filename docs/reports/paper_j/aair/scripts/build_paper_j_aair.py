@@ -308,10 +308,12 @@ def resolve_text(s, V, citer, labels):
 
 # --------------------------------------------------------------------------- tables
 def gen_constructs(cons, merged):
-    alias = {}
+    alias = {}  # merged implementations; the suite is named only when it differs from the construct's
+    suite = {r["construct_id"]: r["suite"] for r in cons}
     for m in merged:
-        if m["same_construct_as"]:
-            alias.setdefault(m["same_construct_as"], []).append(m["metric"])
+        cid = m["same_construct_as"]
+        label = "" if m["suite"] == suite[cid] else {"Quantus": "Q: ", "OpenXAI": "O: "}[m["suite"]]
+        alias.setdefault(cid, []).append(label + m["metric"])
     groups: OrderedDict = OrderedDict()
     tord = list(TARGETS)
     for r in sorted(cons, key=lambda r: (tord.index(r["target"]), r["evidence"], r["property"])):
@@ -319,7 +321,7 @@ def gen_constructs(cons, merged):
         k = (r["target"], r["evidence"], r["property"])
         name = r["metric"] + (f" (D)" if r["evidence_modifier"] == "D" else "")
         if r["construct_id"] in alias:
-            name += " = O: " + ", ".join(alias[r["construct_id"]])
+            name += " = " + ", ".join(alias[r["construct_id"]])
         groups.setdefault(k, {"Quantus": [], "OpenXAI": []})[r["suite"]].append(name)
     rows = [["Target", "Evidence", "Property", "n", "Constructs"]]
     for (t, e, p), d in groups.items():
