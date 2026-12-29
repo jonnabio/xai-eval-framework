@@ -8,28 +8,29 @@ Reads paper_j_aair_source.md, references.toml and ../inventory/*.csv and writes:
     paper_j_aair_resolved.md              the text with every count resolved (generated)
     generated/claims_paper_j.toml         every number printed in the manuscript, with its source
     figures/fig_taxonomy.png, fig_heatmap.png
-    submission/paper_j_aair_manuscript.docx
+    submission/paper_j_aair_manuscript.docx   anonymous, for double-blind review
+    submission/paper_j_aair_title_page.docx   author details, from title_page_source.md
     submission/paper_j_aair_manuscript.pdf (LibreOffice, for checking the page count; local)
 
-Layout: the journal's template file is not in the repository (Paper E's journal_files/ are not
-redistributed). The submitted Paper E manuscript, built from that template, is used as the
-reference document: its page set-up, headers, footers, author block and paragraph formats are
-kept; its body is replaced. Paper E's files are read, never written.
+Layout: built on the journal's template file itself (page set-up, styles, headers, footers), with the
+paragraph and table formats of its sample text. The build stops if the file is missing or changed.
 
 Checks (the build fails on any): no unresolved placeholder, citation or cross-reference; every
-reference cited; at most 60 references and at least 80% dated 2024 or later; abstract at most 250
-words; 3 to 6 keywords; at most 10 figures and tables; at most 15 pages when LibreOffice is found.
+reference cited; at most 60 references and at least 80% dated 2024 or later; abstract at most 220
+words (the template asks for about 200); 3 to 6 keywords; at most 10 figures and tables; at most 15 pages when LibreOffice is found;
+no trace of the author in the manuscript outside the reference list (text, headers, footers, properties).
 """
 from __future__ import annotations
 
 import argparse
-import copy
 import csv
+import hashlib
 import re
 import shutil
 import subprocess
 import sys
 import tomllib
+import zipfile
 from collections import Counter, OrderedDict
 from pathlib import Path
 
@@ -43,10 +44,13 @@ CONTEXT = INV / "questions/context.csv"
 MISMATCH = INV / "questions/mismatches.csv"
 SOURCE = HERE / "paper_j_aair_source.md"
 REFS = HERE / "references.toml"
-BASE_DOCX = ROOT / "docs/reports/paper_e/aair_journal/submission/paper_e_aair_manuscript.docx"
+# The journal's template, https://dergipark.org.tr/tr/download/journal-file/18038 (local, not redistributed).
+TEMPLATE = ROOT / "docs/reports/paper_e/aair_journal/journal_files/manuscript_template.docx"
+TEMPLATE_SHA = "d7a37b1b584e911d53c2352f6bd07292db14ab2c2ebadc5733c318b49e0076bd"
 OUT = HERE / "submission"
 FIG = HERE / "figures"
 GEN = HERE / "generated"
+TITLE_SOURCE = HERE / "title_page_source.md"
 
 # Pinned sources of the inventory (inventory/README.md).
 Q_VERSION = "0.6.0"
@@ -258,7 +262,12 @@ def load_refs():
     return refs
 
 
-def format_ref(r) -> str:
+def format_ref(r, italic=False):
+    """Template form: Surname AB. “Title”, *Journal* 11(2) (2008) 123–131; doi: 10.xxx.
+
+    Plain: one string. With italic=True: the text up to "doi: " and the DOI, which Word prints as a
+    link to https://doi.org/<DOI>.
+    """
     au = [a.strip() for a in r["authors"].split(",")]
     authors = ", ".join(au[:6]) + (", et al." if len(au) > 6 else "")
     t = f"“{r['title']}”"
@@ -267,13 +276,18 @@ def format_ref(r) -> str:
     pages = f" {r['pages']}" if r.get("pages") else ""
     y = r["year"]
     if r["kind"] == "journal":
-        body = f"{t}, {r['venue']}" + (f" {vol}{iss}" if vol or iss else "") + f" ({y}){pages}"
+        venue = f"*{r['venue']}*" if italic else r["venue"]
+        body = f"{t}, {venue}" + (f" {vol}{iss}" if vol or iss else "") + f" ({y}){pages}"
     elif r["kind"] in ("proc", "chapter"):
         body = f"{t}, In: {r['venue']}, ({y}){pages}"
     else:
         body = f"{t}, {r['venue']} ({y})"
-    link = f"; doi: https://doi.org/{r['doi']}." if r.get("doi") else f". Available: {r['url']}."
-    return f"{authors}. {body}{link}"
+    # "et al." already ends in a full stop
+    text = f"{authors.removesuffix(chr(46))}. {body}"
+    if not r.get("doi"):
+        text += f". Available: {r['url']}."
+        return (text, None) if italic else text
+    return (text + "; doi: ", r["doi"]) if italic else text + f"; doi: https://doi.org/{r['doi']}."
 
 
 class Citer:
@@ -295,9 +309,9 @@ class Citer:
             while j + 1 < len(ns) and ns[j + 1] == ns[j] + 1:
                 j += 1
             out.append(f"[{ns[i]}]-[{ns[j]}]" if j - i >= 2 else
-                       ", ".join(f"[{n}]" for n in ns[i:j + 1]))
+                       ",".join(f"[{n}]" for n in ns[i:j + 1]))
             i = j + 1
-        return ", ".join(out)
+        return ",".join(out)
 
 
 # --------------------------------------------------------------------------- resolve
@@ -314,7 +328,7 @@ def resolve_text(s, V, citer, labels):
         key = f"{m.group(1)}:{m.group(2)}"
         if key not in labels:
             fail(f"unknown cross-reference {key}")
-        return labels[key]
+        return f"**{labels[key]}**"
     s = re.sub(r"@(tbl|fig):(\w+)", xr, s)
     if "<<" in s or re.search(r"\[@", s):
         fail(f"unresolved text: {s[:80]}")
@@ -351,34 +365,35 @@ def gen_constructs(cons, merged):
 
 
 def gen_coverage(cons):
-    rows = [["Axis", "Code", "Category", "Quantus", "OpenXAI", "Total"]]
-    for axis, d, col in (("Target", TARGETS, "target"), ("Evidence", EVIDENCE, "evidence"),
-                         ("Property", PROPERTIES, "property"), ("Context", CONTEXTS, "context")):
-        first = True
-        codes = list(d)
-        for c in codes:
-            hit = (lambda r: r[col].endswith("?")) if c == "?" else (lambda r: c in r[col].split(";"))
-            q = sum(hit(r) and r["suite"] == "Quantus" for r in cons)
-            o = sum(hit(r) and r["suite"] == "OpenXAI" for r in cons)
-            name = d[c][0] if c in d else "No category (cross-instance comparison)"
-            f = lambda x: str(x)
-            rows.append([axis if first else "", c, name, f(q), f(o), f(q + o)])
-            first = False
-    return rows, [12, 8, 44, 12, 12, 12]
+    """Two halves side by side: target and evidence, property and context."""
+    halves = [[], []]
+    for k, (axis, d, col) in enumerate((("Target", TARGETS, "target"), ("Evidence", EVIDENCE, "evidence"),
+                                        ("Property", PROPERTIES, "property"), ("Context", CONTEXTS, "context"))):
+        for i, c in enumerate(d):
+            q, o = (sum(c in r[col].split(";") and r["suite"] == s for r in cons) for s in ("Quantus", "OpenXAI"))
+            halves[k // 2].append([axis if i == 0 else "", c, d[c][0], str(q), str(o), str(q + o)])
+    n = max(map(len, halves))
+    for h in halves:
+        h += [[""] * 6] * (n - len(h))
+    head = ["Axis", "Code", "Category", "Q", "O", "n"]
+    return [head * 2] + [a + b for a, b in zip(*halves)], [9, 6, 25, 3.5, 3, 3.5] + [9, 6, 25, 3.5, 3, 3.5]
 
 
-STATIC_WIDTHS = {"axes": [9, 6, 24, 51, 10], "scope": [8, 46, 46],
+STATIC_WIDTHS = {"axes": [9, 7.5, 26, 51, 6.5], "scope": [8, 46, 46],
                  "questions": [10, 6, 74, 10], "benchmark": [16, 9, 10, 10, 55], "checklist": [20, 80]}
 
 
 # --------------------------------------------------------------------------- figures
 def make_figures(cons):
+    """Drawn at the printed size, in Times New Roman of 8 pt or more (template, section 2.3)."""
+    import textwrap
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.patches import FancyBboxPatch, Patch
-    plt.rcParams.update({"font.family": "DejaVu Serif", "font.size": 7.5})
+    plt.rcParams.update({"font.family": "Times New Roman", "font.size": 8})
     FIG.mkdir(parents=True, exist_ok=True)
+    cm = 1 / 2.54
     fill = {"R": "#1757ac", "M": "#519ced", "K": "#b6d5f8"}
     ink = {"R": "white", "M": "black", "K": "black"}
     ct = {col: Counter(c for r in cons for c in r[col].split(";"))
@@ -386,79 +401,95 @@ def make_figures(cons):
 
     axes_def = [("Evaluation target", TARGETS, "target"), ("Evidence source", EVIDENCE, "evidence"),
                 ("Quality property", PROPERTIES, "property"), ("Task context", CONTEXTS, "context")]
-    import textwrap
-    fig, ax = plt.subplots(figsize=(6.4, 6.0), dpi=300)
-    ax.set_xlim(0, 4); ax.set_ylim(-1.2, 14.6); ax.axis("off")
+    w, h = 15.4, 14.6
+    fig = plt.figure(figsize=(w * cm, h * cm), dpi=600)
+    ax = fig.add_axes((0, 0, 1, 1))
+    ax.set_xlim(0, w); ax.set_ylim(0, h); ax.axis("off")
+    colw, boxw, rowh = w / 4, 3.05, 0.98
     for x, (title, d, col) in enumerate(axes_def):
-        ax.text(x + 0.45, 14.2, title, ha="center", va="center", fontweight="bold", fontsize=8)
+        ax.text(x * colw + boxw / 2, h - 0.3, title, ha="center", va="center", fontweight="bold", fontsize=10)
         for y, (code, (name, origin)) in enumerate(d.items()):
-            yy = 13.3 - y
-            n = ct[col][code] if col else None
-            empty = col is not None and n == 0
-            ax.add_patch(FancyBboxPatch((x + 0.02, yy - 0.45), 0.72, 0.90,
-                         boxstyle="round,pad=0,rounding_size=0.05",
-                         fc=fill[origin] if not empty else "white",
-                         ec="#555555" if empty else fill[origin],
-                         ls=(0, (3, 2)) if empty else "-", lw=0.8))
-            label = code + "  " + "\n".join(textwrap.wrap(name, 17, break_long_words=False))
-            ax.text(x + 0.05, yy, label, ha="left", va="center", fontsize=5.1, linespacing=1.0,
-                    color=ink[origin] if not empty else "#333333")
-            if col:
-                ax.text(x + 0.88, yy, "–" if empty else str(n), ha="right", va="center",
-                        fontsize=7.5, color="#111111", fontweight="normal" if empty else "bold")
+            yy = h - 1.1 - y * rowh
+            n = ct[col][code]
+            ax.add_patch(FancyBboxPatch((x * colw + 0.05, yy - 0.44), boxw - 0.1, 0.88,
+                         boxstyle="round,pad=0,rounding_size=0.08",
+                         fc=fill[origin] if n else "white", ec=fill[origin] if n else "#555555",
+                         ls="-" if n else (0, (3, 2)), lw=0.7))
+            lines = textwrap.wrap(f"{code} {name}", 21, break_long_words=False)
+            if len(lines) > 2:
+                fail(f"figure label of {code} needs {len(lines)} lines")
+            ax.text(x * colw + 0.14, yy, "\n".join(lines), ha="left", va="center", fontsize=8,
+                    linespacing=1.0, color=ink[origin] if n else "#222222")
+            ax.text(x * colw + boxw + 0.32, yy, str(n) if n else "–", ha="center", va="center",
+                    fontsize=10, fontweight="bold" if n else "normal")
     handles = [Patch(fc=fill["R"], ec=fill["R"], label="R: first axis lists of the review"),
                Patch(fc=fill["M"], ec=fill["M"], label="M: review matrix"),
                Patch(fc=fill["K"], ec=fill["K"], label="K: added while coding the toolkits"),
-               Patch(fc="white", ec="#555555", ls="--", label="no construct")]
-    ax.legend(handles=handles, loc="lower center", ncol=2, fontsize=6.4, frameon=False,
-              bbox_to_anchor=(0.5, -0.02), handlelength=1.4, columnspacing=1.5)
-    fig.savefig(FIG / "fig_taxonomy.png", bbox_inches="tight"); plt.close(fig)
+               Patch(fc="white", ec="#555555", ls="--", label="No construct")]
+    ax.legend(handles=handles, loc="lower center", ncol=4, fontsize=8, frameon=False,
+              bbox_to_anchor=(0.5, 0.0), handlelength=1.3, columnspacing=1.2, borderpad=0)
+    fig.savefig(FIG / "fig_taxonomy.png"); plt.close(fig)
 
-    rows = list(TARGETS)
-    cols = list(EVIDENCE)
-    grid = [[sum(r["target"] == t and ((c == "?" and r["evidence"].endswith("?")) or r["evidence"] == c)
-                 for r in cons) for c in cols] for t in rows]
+    rows, cols = list(TARGETS), list(EVIDENCE)
+    grid = [[sum(r["target"] == t and r["evidence"] == c for r in cons) for c in cols] for t in rows]
     vmax = max(max(g) for g in grid)
     ramp = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
-    fig, ax = plt.subplots(figsize=(5.6, 3.6), dpi=300)
+    w2, h2 = 13.0, 7.0
+    fig = plt.figure(figsize=(w2 * cm, h2 * cm), dpi=600)
+    ax = fig.add_axes((0.37, 0.02, 0.62, 0.84))
     for i, t in enumerate(rows):
         for j, c in enumerate(cols):
-            v = grid[i][j]
-            ax.add_patch(plt.Rectangle((j, len(rows) - 1 - i), 1, 1, fc="white", ec="#dddddd", lw=0.5))
+            v, yy = grid[i][j], len(rows) - 1 - i
+            ax.add_patch(plt.Rectangle((j, yy), 1, 1, fc="white", ec="#cccccc", lw=0.5))
             if v:
                 k = min(len(ramp) - 1, int(round((v / vmax) * (len(ramp) - 1))))
-                ax.add_patch(plt.Rectangle((j + 0.04, len(rows) - 1 - i + 0.04), 0.92, 0.92,
-                                           fc=ramp[k], ec="white", lw=1))
-                ax.text(j + 0.5, len(rows) - 0.5 - i, str(v), ha="center", va="center",
-                        fontsize=7.5, color="white" if k >= 3 else "black")
+                ax.add_patch(plt.Rectangle((j + 0.04, yy + 0.04), 0.92, 0.92, fc=ramp[k], ec="white", lw=1))
+                ax.text(j + 0.5, yy + 0.47, str(v), ha="center", va="center", fontsize=9,
+                        color="white" if k >= 3 else "black")
     ax.set_xlim(0, len(cols)); ax.set_ylim(0, len(rows))
-    ax.set_xticks([j + 0.5 for j in range(len(cols))])
-    ax.set_xticklabels(cols, fontsize=7)
-    ax.set_yticks([len(rows) - 0.5 - i for i in range(len(rows))])
-    ax.set_yticklabels([f"{t} {TARGETS[t][0]}" for t in rows], fontsize=6.8)
-    ax.xaxis.tick_top()
+    ax.set_xticks([j + 0.5 for j in range(len(cols))], cols, fontsize=9)
+    ax.set_yticks([len(rows) - 0.5 - i for i in range(len(rows))],
+                  [f"{t} {TARGETS[t][0]}" for t in rows], fontsize=9)
+    ax.xaxis.tick_top(); ax.xaxis.set_label_position("top")
+    ax.set_xlabel("Evidence source", fontsize=9)
     ax.tick_params(length=0)
     for s in ax.spines.values():
         s.set_visible(False)
-    ax.set_xlabel("Evidence source (codes as in Table 1)", fontsize=7)
-    fig.savefig(FIG / "fig_heatmap.png", bbox_inches="tight"); plt.close(fig)
-    return {"taxonomy": (FIG / "fig_taxonomy.png", 15.5), "heatmap": (FIG / "fig_heatmap.png", 13.0)}
+    fig.savefig(FIG / "fig_heatmap.png"); plt.close(fig)
+    return {"taxonomy": (FIG / "fig_taxonomy.png", w), "heatmap": (FIG / "fig_heatmap.png", w2)}
 
 
 # --------------------------------------------------------------------------- docx
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 NS = ('xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
       'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"')
+W_T = "{%s}t" % W
+BOLD = "<w:b/><w:bCs/>"
+# Paragraph formats copied from the template's own paragraphs.
+CENTRE = '<w:jc w:val="center"/>'
+BOTH = '<w:jc w:val="both"/>'
+ABSTRACT = '<w:ind w:left="284" w:right="283"/><w:jc w:val="both"/>'
+HEADING = '<w:keepNext/><w:spacing w:after="60"/><w:outlineLvl w:val="{}"/>'
+BODY = '<w:ind w:firstLine="284"/><w:jc w:val="both"/>'
+NOMEN = '<w:tabs><w:tab w:val="left" w:pos="1134"/></w:tabs><w:ind w:left="1134" w:hanging="1134"/>'
+REFERENCE = '<w:spacing w:after="60"/><w:ind w:left="567" w:hanging="426"/><w:jc w:val="both"/>'
+STAR = '<w:r><w:rPr><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr><w:t>*</w:t></w:r>'
+TEXT_WIDTH_PT = 8787 / 20
 
 
 def esc(t):
     return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+def curly(t):
+    t = re.sub(r'(^|[\s(\[*])"', r"\1“", t).replace('"', "”")
+    return re.sub(r"(^|[\s(\[*])'(?!\d)", r"\1‘", t).replace("'", "’")
+
+
 def runs_xml(text, sz=20, base=""):
     """Inline markup: {{PENDING: ...}} highlighted, **bold**, *italic*."""
     out = []
-    for part in re.split(r"(\{\{.*?\}\}|\*\*.+?\*\*|\*[^*]+?\*)", text):
+    for part in re.split(r"(\{\{.*?\}\}|\*\*.+?\*\*|\*[^*]+?\*)", curly(text)):
         if not part:
             continue
         rpr = base
@@ -466,139 +497,263 @@ def runs_xml(text, sz=20, base=""):
             part = "[" + part[2:-2].strip() + "]"
             rpr += '<w:highlight w:val="yellow"/>'
         elif part.startswith("**"):
-            part = part[2:-2]; rpr += "<w:b/><w:bCs/>"
+            part = part[2:-2]; rpr = BOLD  # bold is upright, as "Table 1" in the template
         elif part.startswith("*"):
             part = part[1:-1]; rpr += "<w:i/><w:iCs/>"
-        if "\t" in part:
-            segs = part.split("\t")
-            inner = '<w:tab/>'.join(f'<w:t xml:space="preserve">{esc(s)}</w:t>' for s in segs)
-        else:
-            inner = f'<w:t xml:space="preserve">{esc(part)}</w:t>'
+        inner = "<w:tab/>".join(f'<w:t xml:space="preserve">{esc(s)}</w:t>' for s in part.split("\t"))
         out.append(f'<w:r><w:rPr>{rpr}<w:sz w:val="{sz}"/><w:szCs w:val="{sz}"/></w:rPr>{inner}</w:r>')
     return "".join(out)
 
 
-def build_docx(meta, blocks, V, citer, refs, figs, labels, tables):
+def open_template():
+    """The journal's file, emptied. Its page set-up, styles, headers and footers are kept."""
     import docx
+    if not TEMPLATE.exists():
+        fail(f"{TEMPLATE} not found: download it from https://dergipark.org.tr/tr/download/journal-file/18038")
+    if hashlib.sha256(TEMPLATE.read_bytes()).hexdigest() != TEMPLATE_SHA:
+        fail("the template differs from the version of 2026-12-28: compare the layout before building")
+    d = docx.Document(str(TEMPLATE))
+    body = d.element.body
+    for k in list(body)[:-1]:
+        body.remove(k)
+    return d, body[-1]
+
+
+def writer(sect):
+    from docx.oxml import parse_xml
+
+    def P(ppr, runs="", sz=20):
+        """One paragraph; its mark has the text's size, so blank lines and cells are not taller."""
+        sect.addprevious(parse_xml(
+            f'<w:p {NS}><w:pPr><w:widowControl w:val="0"/>{ppr}<w:rPr><w:sz w:val="{sz}"/>'
+            f'<w:szCs w:val="{sz}"/></w:rPr></w:pPr>{runs}</w:p>'))
+    return P
+
+
+def fill_running_parts(d, surname, email):
+    """Template headers and footers: fill in name and e-mail, drop the grey instructions.
+
+    The running head sits in a control bound to the document title, which would replace
+    "Surname et al. / AAIR vol (20yy) p-p" by the title: the control is unwrapped.
+    """
+    q = lambda t: "{%s}%s" % (W, t)
+    for rel in d.part.rels.values():
+        if not rel.reltype.endswith(("/header", "/footer")):
+            continue
+        root = rel.target_part.element
+        for sdt in list(root.iter(q("sdt"))):
+            for el in list(sdt.find(q("sdtContent"))):
+                sdt.addprevious(el)
+            sdt.getparent().remove(sdt)
+        for r in list(root.iter(q("r"))):
+            c = r.find(q("rPr") + "/" + q("color"))
+            if c is not None and c.get(q("val")) in ("808080", "A6A6A6", "BFBFBF"):
+                for x in r.findall(q("t")):  # the text only: one of these runs holds the header's tab
+                    r.remove(x)
+        for p in root.iter(q("p")):
+            ts = [t for t in p.iter(W_T) if next(t.iterancestors(q("p"))) is p]
+            text = "".join(t.text or "" for t in ts)
+            if text.startswith("Surname et al."):
+                new = text.replace("Surname et al.", surname)
+            elif "abc@xyz.com" in text:
+                i = next(i for i, t in enumerate(ts) if "abc" in (t.text or ""))
+                ts, new = ts[i:], " " + email
+            else:
+                continue
+            ts[0].text = new
+            ts[0].set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+            for t in ts[1:]:
+                t.text = ""
+
+
+def drop_unused_rels(d):
+    used = set(re.findall(r'r:(?:embed|id)="(rId\d+)"', d.element.xml))
+    for rid, rel in list(d.part.rels.items()):
+        if rid not in used and rel.reltype.endswith(("/image", "/hyperlink", "/oleObject")):
+            del d.part.rels[rid]
+
+
+def one_line(label, caption):
+    """Whether a caption fits one line: the template centres those and justifies longer ones."""
+    from matplotlib.font_manager import FontProperties
+    from matplotlib.textpath import TextPath
+    plain = re.sub(r"\*", "", caption)
+    width = sum(TextPath((0, 0), t, size=10, prop=FontProperties(family="Times New Roman", **k))
+                .get_extents().width for t, k in ((label, {"weight": "bold"}), (plain, {"style": "italic"})))
+    return width < TEXT_WIDTH_PT * 0.97
+
+
+def build_docx(meta, blocks, V, citer, refs, figs, labels, tables):
     from docx.oxml import parse_xml
     from docx.shared import Cm
-    d = docx.Document(str(BASE_DOCX))
-    body = d.element.body
-    kids = list(body)
-    author_p = copy.deepcopy(kids[4])
-    affil_p = copy.deepcopy(kids[6])
-    sect = kids[-1]
-    for k in kids[:-1]:
-        body.remove(k)
-
-    def add(xml):
-        el = parse_xml(xml) if isinstance(xml, str) else xml
-        sect.addprevious(el)
-        return el
-
-    def P(ppr, runs):
-        return add(f"<w:p {NS}><w:pPr><w:widowControl w:val=\"0\"/>{ppr}</w:pPr>{runs}</w:p>")
-    blank_c = '<w:jc w:val="center"/>'
+    d, sect = open_template()
+    P = writer(sect)
     R = lambda t: resolve_text(t, V, citer, labels)
+    sup = lambda t, sz: (f'<w:r><w:rPr><w:sz w:val="{sz}"/><w:vertAlign w:val="superscript"/></w:rPr>'
+                         f"<w:t>{t}</w:t></w:r>")
 
-    P(blank_c, "")
+    P(CENTRE, sz=28)
     for t in (meta["title"], meta["titletr"]):
-        P('<w:jc w:val="center"/><w:outlineLvl w:val="0"/>', runs_xml(t, 28, "<w:b/><w:bCs/>"))
-    P(blank_c, ""); add(author_p); P(blank_c, ""); add(affil_p); P(blank_c, "")
-    ab_ppr = '<w:ind w:left="284" w:right="283"/><w:jc w:val="both"/>'
-    P(ab_ppr, runs_xml("Abstract", 20, "<w:b/><w:bCs/>"))
-    P(ab_ppr, "")
-    P(ab_ppr, runs_xml(R(meta["abstract"]), 20))
-    P(ab_ppr, "")
-    P(ab_ppr, runs_xml("Keywords: ", 20, "<w:b/><w:bCs/><w:i/>") + runs_xml(meta["keywords"], 20, "<w:i/>"))
-    P('<w:jc w:val="both"/>', "")
+        P(CENTRE + '<w:outlineLvl w:val="0"/>', runs_xml(t, 28, BOLD), 28)
+    P(CENTRE)
+    P(CENTRE, runs_xml("Author name withheld for review ", 22) + sup("1,", 22) + STAR, 22)
+    P(CENTRE)
+    P(CENTRE, sup("1", 18) + runs_xml(" Author affiliation withheld for review; ORCID withheld for review", 18), 18)
+    P(CENTRE)
+    P(ABSTRACT, runs_xml("Abstract", 20, BOLD))
+    P(ABSTRACT)
+    P(ABSTRACT, runs_xml(R(meta["abstract"])))
+    P(ABSTRACT)
+    P(ABSTRACT, runs_xml("Keywords: ", 20, BOLD + "<w:i/>") + runs_xml(meta["keywords"], 20, "<w:i/>"))
 
-    head = lambda lvl: (f'<w:keepNext/><w:spacing w:after="60"/><w:jc w:val="both"/>'
-                        f'<w:outlineLvl w:val="{lvl}"/>')
     tcount = fcount = 0
+    prev, numbered = None, True
     for kind, val in blocks:
         if kind in ("h1", "h_un"):
-            P('<w:jc w:val="both"/>', "")
-            P(head(0), runs_xml(val, 20, "<w:b/><w:bCs/>"))
+            numbered = kind == "h1"
+            P(BOTH)
+            P(HEADING.format(0), runs_xml(val, 20, BOLD))
         elif kind == "h2":
-            P('<w:jc w:val="both"/>', "")
-            P(head(1), runs_xml(val, 20, "<w:b/><w:bCs/>"))
+            if prev != "h1":  # no blank line between a heading and its first subheading
+                P(BOTH)
+            P(HEADING.format(1), runs_xml(val, 20, BOLD))
         elif kind == "p":
-            P('<w:ind w:firstLine="284"/><w:jc w:val="both"/>', runs_xml(R(val), 20))
+            P(BODY if numbered else BOTH, runs_xml(R(val)))
         elif kind == "li":
-            P('<w:spacing w:before="20" w:after="20"/><w:ind w:left="568" w:hanging="284"/>'
-              '<w:jc w:val="both"/>', runs_xml("•\t" + R(val), 20))
-        elif kind == "table":
-            ident, cap, rows = val
-            tcount += 1
-            P('<w:keepNext/><w:keepLines/><w:spacing w:before="120" w:after="60"/>'
-              '<w:ind w:right="284"/><w:jc w:val="both"/>',
-              runs_xml(f"Table {tcount}. ", 20, "<w:b/><w:bCs/>") + runs_xml(R(cap), 20, "<w:i/>"))
-            rows, widths = tables[ident]
-            add(table_xml(rows, widths, R))
-            P('<w:jc w:val="both"/>', "")
-        elif kind == "figure":
+            P('<w:ind w:left="568" w:hanging="284"/>' + BOTH, runs_xml("•\t" + R(val)))
+        elif kind in ("table", "figure"):
             ident, cap, _ = val
-            fcount += 1
-            path, wcm = figs[ident]
-            p = d.add_paragraph()
-            p._p.getparent().remove(p._p)
-            p.paragraph_format.keep_with_next = True
-            p.alignment = 1
-            p.add_run().add_picture(str(path), width=Cm(wcm))
-            sect.addprevious(p._p)
-            P('<w:spacing w:before="60" w:after="120"/><w:jc w:val="both"/>',
-              runs_xml(f"Figure {fcount}. ", 20, "<w:b/><w:bCs/>") + runs_xml(R(cap), 20, "<w:i/>"))
+            cap = R(cap)
+            if kind == "table":
+                tcount += 1
+                label = f"Table {tcount}. "
+                P(BOTH)
+                P('<w:keepNext/><w:keepLines/><w:spacing w:after="60"/>'
+                  + (CENTRE if one_line(label, cap) else BOTH),
+                  runs_xml(label, 20, BOLD) + runs_xml(cap, 20, "<w:i/>"))
+                sect.addprevious(parse_xml(table_xml(*tables[ident], R)))
+            else:
+                fcount += 1
+                label = f"Figure {fcount}. "
+                path, wcm = figs[ident]
+                P(BOTH)
+                p = d.add_paragraph()
+                p._p.getparent().remove(p._p)
+                p.paragraph_format.keep_with_next = True
+                p.alignment = 1
+                p.add_run().add_picture(str(path), width=Cm(wcm))
+                sect.addprevious(p._p)
+                P('<w:spacing w:before="60"/>' + (CENTRE if one_line(label, cap) else BOTH),
+                  runs_xml(label, 20, BOLD) + runs_xml(cap, 20, "<w:i/>"))
         elif kind == "nomgroup":
-            P('<w:spacing w:before="60"/>', runs_xml(val, 18, "<w:i/>"))
+            P("", runs_xml(val, 18, "<w:i/>"), 18)
         elif kind == "nom":
-            P('<w:tabs><w:tab w:val="left" w:pos="1701"/></w:tabs><w:ind w:left="1701" w:hanging="1701"/>',
-              runs_xml(f"{val[0]}\t{val[1]}", 18))
-    P('<w:jc w:val="both"/>', "")
-    P(head(0), runs_xml("References", 20, "<w:b/><w:bCs/>"))
+            P(NOMEN, runs_xml(f"{val[0]}\t{val[1]}", 18), 18)
+        if prev in ("table", "figure") and kind in ("p", "li"):
+            # blank line between a table or figure and the text that follows it
+            last = sect.getprevious()
+            P(BOTH)
+            last.addprevious(sect.getprevious())
+        prev = kind
+    P(BOTH)
+    P(HEADING.format(0), runs_xml("References", 20, BOLD))
     for n, key in enumerate(citer.order, 1):
-        P('<w:spacing w:after="60"/><w:ind w:left="567" w:hanging="426"/>',
-          runs_xml(f"[{n}]\t" + format_ref(refs[key]), 18))
+        text, doi = format_ref(refs[key], italic=True)
+        link = ""
+        if doi:
+            rid = d.part.relate_to(f"https://doi.org/{doi}", HYPERLINK, is_external=True)
+            link = f'<w:hyperlink r:id="{rid}" w:history="1">{runs_xml(doi, 18)}</w:hyperlink>' + runs_xml(".", 18)
+        P(REFERENCE, runs_xml(f"[{n}]\t{text}", 18) + link, 18)
 
-    # Drop relationships of Paper E's body (images, links) that nothing refers to now.
-    used = set(re.findall(r'r:(?:embed|id)="(rId\d+)"', d.element.xml))
-    part = d.part
-    for rid, rel in list(part.rels.items()):
-        if rid not in used and (rel.reltype.endswith("/image") or rel.reltype.endswith("/hyperlink")):
-            del part.rels[rid]
+    fill_running_parts(d, "Author", "withheld for review")
+    drop_unused_rels(d)
     cp = d.core_properties
-    cp.title, cp.subject, cp.keywords = meta["title"], "Manuscript draft", meta["keywords"]
-    cp.comments = "Built by docs/reports/paper_j/aair/scripts/build_paper_j_aair.py"
+    cp.title, cp.subject, cp.keywords = meta["title"], "", meta["keywords"]
+    cp.author = cp.last_modified_by = cp.comments = ""
     OUT.mkdir(parents=True, exist_ok=True)
     out = OUT / "paper_j_aair_manuscript.docx"
     d.save(str(out))
+    check_blind(out)
     return out, tcount, fcount
 
 
+HYPERLINK = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink"
+IDENTITY = re.compile(r"herrera|v[áa]squez|herrero|uceda|jonna|jonathan|unade|universidad americana|"
+                      r"0000-0002-7149|xai-eval-framework|doctoral", re.I)
+
+
+def check_blind(path):
+    """Fail if the author can be identified outside the reference list."""
+    with zipfile.ZipFile(path) as z:
+        for name in z.namelist():
+            if not name.endswith((".xml", ".rels")):
+                continue
+            x = z.read(name).decode("utf-8")
+            text = re.sub(r"<[^>]+>", "", x)
+            if name == "word/document.xml":
+                text = text[:text.rindex("References[1]")]
+                x = ""
+            for s in (text, x):
+                m = IDENTITY.search(s)
+                if m:
+                    fail(f"identity trace in {name}: {s[max(0, m.start() - 30):m.end() + 30]!r}")
+
+
+def build_title_page(meta):
+    d, sect = open_template()
+    P = writer(sect)
+    sup = lambda t, sz: (f'<w:r><w:rPr><w:sz w:val="{sz}"/><w:vertAlign w:val="superscript"/></w:rPr>'
+                         f"<w:t>{t}</w:t></w:r>")
+    src = [l for l in TITLE_SOURCE.read_text(encoding="utf-8").splitlines() if l.strip() and l[0] != "%"]
+    at = {l[1:l.index(":")]: l[l.index(":") + 1:].strip() for l in src if l.startswith("@")}
+    P(CENTRE, sz=28)
+    for t in (meta["title"], meta["titletr"]):
+        P(CENTRE, runs_xml(t, 28, BOLD), 28)
+    P(CENTRE)
+    P(CENTRE, runs_xml(at["author"] + " ", 22) + sup("1,", 22) + STAR, 22)
+    P(CENTRE)
+    P(CENTRE, sup("1", 18) + runs_xml(f" {at['affiliation']}; {at['email']}; {at['orcid']}", 18), 18)
+    for line in src:
+        if line.startswith("@"):
+            continue
+        if line.startswith("# "):
+            P(BOTH)
+            P(HEADING.format(0), runs_xml(line[2:], 20, BOLD))
+        else:
+            P(BOTH, runs_xml(line))
+    fill_running_parts(d, at["surname"], at["email"])
+    drop_unused_rels(d)
+    cp = d.core_properties
+    cp.title, cp.author, cp.last_modified_by = meta["title"], at["author"], at["author"]
+    cp.subject, cp.keywords, cp.comments = "Title page", "", ""
+    out = OUT / "paper_j_aair_title_page.docx"
+    d.save(str(out))
+    return out
+
+
 def table_xml(rows, widths, R):
+    """Template table: 8 pt, rules of 1.5 pt above and below, 0.5 pt under the header, no borders."""
     total = 8787
-    grid = "".join(f'<w:gridCol w:w="{int(total * w / sum(widths))}"/>' for w in widths)
-    out = [f'<w:tbl {NS}><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:jc w:val="center"/>'
+    ws = [int(total * w / sum(widths)) for w in widths]
+    keep = len(rows) <= 8  # short tables stay on one page
+    out = [f'<w:tbl {NS}><w:tblPr><w:tblW w:w="{sum(ws)}" w:type="dxa"/><w:jc w:val="center"/>'
            '<w:tblBorders><w:top w:val="single" w:sz="12" w:space="0" w:color="auto"/>'
            '<w:bottom w:val="single" w:sz="12" w:space="0" w:color="auto"/></w:tblBorders>'
            '<w:tblLayout w:type="fixed"/>'
            '<w:tblCellMar><w:left w:w="57" w:type="dxa"/><w:right w:w="57" w:type="dxa"/></w:tblCellMar>'
-           f'<w:tblLook w:val="04A0"/></w:tblPr><w:tblGrid>{grid}</w:tblGrid>']
+           f'<w:tblLook w:val="04A0"/></w:tblPr><w:tblGrid>{"".join(f"<w:gridCol w:w=%s/>" % chr(34).join(["", str(w), ""]) for w in ws)}</w:tblGrid>']
     for i, row in enumerate(rows):
-        tr = ['<w:tr><w:trPr><w:cantSplit/>' + ('<w:tblHeader/>' if i == 0 else '') +
-              '<w:jc w:val="center"/></w:trPr>']
+        tr = ['<w:tr><w:trPr><w:cantSplit/><w:jc w:val="center"/>' + ('<w:tblHeader/>' if i == 0 else '') + '</w:trPr>']
         for j, cell in enumerate(row):
-            border = ('<w:tcBorders><w:bottom w:val="single" w:sz="4" w:space="0" w:color="auto"/>'
-                      '</w:tcBorders>') if i == 0 else ""
-            w = int(total * widths[j] / sum(widths))
-            tr.append(f'<w:tc><w:tcPr><w:tcW w:w="{w}" w:type="dxa"/>{border}'
-                      '<w:tcMar><w:top w:w="28" w:type="dxa"/><w:bottom w:w="28" w:type="dxa"/></w:tcMar>'
-                      f'</w:tcPr><w:p><w:pPr><w:widowControl w:val="0"/></w:pPr>'
-                      f'{runs_xml(R(cell), 16, "<w:b/><w:bCs/>" if i == 0 else "")}</w:p></w:tc>')
-        tr.append("</w:tr>")
-        out.append("".join(tr))
-    out.append("</w:tbl>")
-    return "".join(out)
+            border = ('<w:tcBorders><w:top w:val="single" w:sz="12" w:space="0" w:color="auto"/>'
+                      '<w:bottom w:val="single" w:sz="4" w:space="0" w:color="auto"/></w:tcBorders>') if i == 0 else ""
+            kn = "<w:keepNext/>" if i == 0 or (keep and i < len(rows) - 1) else ""
+            tr.append(f'<w:tc><w:tcPr><w:tcW w:w="{ws[j]}" w:type="dxa"/>{border}'
+                      '<w:tcMar><w:top w:w="28" w:type="dxa"/><w:bottom w:w="28" w:type="dxa"/></w:tcMar></w:tcPr>'
+                      f'<w:p><w:pPr>{kn}<w:widowControl w:val="0"/><w:rPr><w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr></w:pPr>'
+                      f'{runs_xml(R(cell), 16, BOLD if i == 0 else "")}</w:p></w:tc>')
+        out.append("".join(tr) + "</w:tr>")
+    return "".join(out) + "</w:tbl>"
 
 
 # --------------------------------------------------------------------------- main
@@ -676,7 +831,7 @@ def main():
     if recent / len(order) < 0.80:
         fail(f"only {recent}/{len(order)} references from 2024 or later")
     words = len(resolve_text(meta["abstract"], V, Citer(refs), labels).split())
-    if words > 250:
+    if words > 220:
         fail(f"abstract has {words} words")
     nkw = len([k for k in meta["keywords"].rstrip(".").split(";") if k.strip()])
     if not 3 <= nkw <= 6:
@@ -690,6 +845,7 @@ def main():
         + "\n".join(resolved_md) + "\n", encoding="utf-8")
     citer2 = Citer(refs)
     out, tc, fc = build_docx(meta, blocks, V, citer2, refs, figs, labels, tables)
+    title_page = build_title_page(meta)
     if citer2.order != order:
         fail("citation order differs between the Markdown and the Word builds")
 
@@ -707,7 +863,7 @@ def main():
     pages = None
     soffice = shutil.which("soffice") or shutil.which("libreoffice")
     if soffice and not args.no_pdf:
-        subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", str(OUT), str(out)],
+        subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", str(OUT), str(out), str(title_page)],
                        check=True, capture_output=True, timeout=300)
         info = subprocess.run(["pdfinfo", str(OUT / "paper_j_aair_manuscript.pdf")],
                               capture_output=True, text=True).stdout
