@@ -6,6 +6,7 @@
 %
 % Markup: "# " section, "## " subsection, "- " bullet, [@key; @key] citations, @tbl:id and @fig:id
 % cross-references, **bold**, *italic*, {{PENDING: ...}} highlighted text for the author.
+% [[named:...]] and [[blind:...]]: text of the copy with the author's name and of the blinded copy.
 % Status: DRAFT 0 (2026-12-28), written for the author's review; not submitted.
 
 @title: Which Question Does an Explanation Metric Answer? A Four-Axis Taxonomy of Evaluation Metrics for Post-Hoc Explanations, Applied to Two Evaluation Toolkits
@@ -41,8 +42,8 @@ hold around an instance, or propose counterfactual changes. Whether such an expl
 is decided, in most studies, by quantitative metrics computed without human participants
 [@nauta2023; @canha2025]. The number of these metrics has grown quickly, and open toolkits now make
 dozens of them available through a common interface [@hedstrom2023; @agarwal2022; @sithakoul2024].
-A study can report a faithfulness score, a robustness score and a complexity score for several
-explainers in an afternoon.
+A study can report faithfulness, robustness and complexity scores for several explainers in an
+afternoon.
 
 That convenience has a cost. Metrics that carry the same name are not interchangeable: fidelity
 metrics give different verdicts for the same explanation [@mironicolau2025], operationalisations
@@ -509,8 +510,10 @@ the codebook to the metrics proposed in the recent literature.
 
 The inventory script, the raw and coded inventories, the codebook, the answers to its questions, the
 quotation and source paper behind each context code, and the scripts that build every
-number, table and figure of this article are available in a public repository. The link is withheld
-for double-blind review and is given to the editor on the separate title page.
+number, table and figure of this article are available [[named:at
+https://github.com/jonnabio/xai-eval-framework (folder docs/reports/paper_j).
+{{PENDING: release tag and archive DOI.}}]][[blind:in a public repository. The link is withheld
+for double-blind review and is given to the editor on the separate title page.]]
 
 #* Ethics Statement
 

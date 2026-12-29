@@ -8,7 +8,8 @@ Reads paper_j_aair_source.md, references.toml and ../inventory/*.csv and writes:
     paper_j_aair_resolved.md              the text with every count resolved (generated)
     generated/claims_paper_j.toml         every number printed in the manuscript, with its source
     figures/fig_taxonomy.png, fig_heatmap.png
-    submission/paper_j_aair_manuscript.docx   anonymous, for double-blind review
+    submission/paper_j_aair_manuscript.docx           with the author's name and details
+    submission/paper_j_aair_manuscript_blinded.docx   the same text without them, for double-blind review
     submission/paper_j_aair_title_page.docx   author details, from title_page_source.md
     submission/paper_j_aair_manuscript.pdf (LibreOffice, for checking the page count; local)
 
@@ -18,7 +19,7 @@ paragraph and table formats of its sample text. The build stops if the file is m
 Checks (the build fails on any): no unresolved placeholder, citation or cross-reference; every
 reference cited; at most 60 references and at least 80% dated 2024 or later; abstract at most 220
 words (the template asks for about 200); 3 to 6 keywords; at most 10 figures and tables; at most 15 pages when LibreOffice is found;
-no trace of the author in the manuscript outside the reference list (text, headers, footers, properties).
+no trace of the author in the blinded copy outside the reference list (text, headers, footers, properties).
 """
 from __future__ import annotations
 
@@ -200,7 +201,11 @@ def compute_values():
 
 
 # --------------------------------------------------------------------------- source
-def parse_source(text: str):
+def parse_source(text: str, blind: bool):
+    keep, drop = ("blind", "named") if blind else ("named", "blind")
+    text = "\n".join(l for l in text.splitlines() if not l.startswith("%"))
+    text = re.sub(rf"\[\[{drop}:.*?\]\]", "", text, flags=re.S)
+    text = re.sub(rf"\[\[{keep}:(.*?)\]\]", r"\1", text, flags=re.S)
     meta, blocks = {}, []
     lines = [l for l in text.splitlines() if not l.startswith("%")]
     i = 0
@@ -583,7 +588,12 @@ def one_line(label, caption):
     return width < TEXT_WIDTH_PT * 0.97
 
 
-def build_docx(meta, blocks, V, citer, refs, figs, labels, tables):
+def author_details():
+    src = TITLE_SOURCE.read_text(encoding="utf-8").splitlines()
+    return {l[1:l.index(":")]: l[l.index(":") + 1:].strip() for l in src if l.startswith("@")}
+
+
+def build_docx(meta, blocks, V, citer, refs, figs, labels, tables, blind):
     from docx.oxml import parse_xml
     from docx.shared import Cm
     d, sect = open_template()
@@ -592,13 +602,16 @@ def build_docx(meta, blocks, V, citer, refs, figs, labels, tables):
     sup = lambda t, sz: (f'<w:r><w:rPr><w:sz w:val="{sz}"/><w:vertAlign w:val="superscript"/></w:rPr>'
                          f"<w:t>{t}</w:t></w:r>")
 
+    at = author_details()
     P(CENTRE, sz=28)
     for t in (meta["title"], meta["titletr"]):
         P(CENTRE + '<w:outlineLvl w:val="0"/>', runs_xml(t, 28, BOLD), 28)
     P(CENTRE)
-    P(CENTRE, runs_xml("Author name withheld for review ", 22) + sup("1,", 22) + STAR, 22)
+    P(CENTRE, runs_xml(("Author name withheld for review" if blind else at["author"]) + " ", 22) + sup("1,", 22) + STAR, 22)
     P(CENTRE)
-    P(CENTRE, sup("1", 18) + runs_xml(" Author affiliation withheld for review; ORCID withheld for review", 18), 18)
+    P(CENTRE, sup("1", 18) + runs_xml(
+        " Author affiliation withheld for review; ORCID withheld for review" if blind else
+        f" {at['affiliation']}; {at['email']}; {at['orcid']}", 18), 18)
     P(CENTRE)
     P(ABSTRACT, runs_xml("Abstract", 20, BOLD))
     P(ABSTRACT)
@@ -665,15 +678,20 @@ def build_docx(meta, blocks, V, citer, refs, figs, labels, tables):
             link = f'<w:hyperlink r:id="{rid}" w:history="1">{runs_xml(doi, 18)}</w:hyperlink>' + runs_xml(".", 18)
         P(REFERENCE, runs_xml(f"[{n}]\t{text}", 18) + link, 18)
 
-    fill_running_parts(d, "Author", "withheld for review")
+    if blind:
+        fill_running_parts(d, "Author", "withheld for review")
+    else:
+        fill_running_parts(d, at["surname"], at["email"])
     drop_unused_rels(d)
     cp = d.core_properties
     cp.title, cp.subject, cp.keywords = meta["title"], "", meta["keywords"]
-    cp.author = cp.last_modified_by = cp.comments = ""
+    cp.author = cp.last_modified_by = "" if blind else "Jonathan Herrera-Vásquez"
+    cp.comments = ""
     OUT.mkdir(parents=True, exist_ok=True)
-    out = OUT / "paper_j_aair_manuscript.docx"
+    out = OUT / ("paper_j_aair_manuscript_blinded.docx" if blind else "paper_j_aair_manuscript.docx")
     d.save(str(out))
-    check_blind(out)
+    if blind:
+        check_blind(out)
     return out, tcount, fcount
 
 
@@ -705,7 +723,7 @@ def build_title_page(meta):
     sup = lambda t, sz: (f'<w:r><w:rPr><w:sz w:val="{sz}"/><w:vertAlign w:val="superscript"/></w:rPr>'
                          f"<w:t>{t}</w:t></w:r>")
     src = [l for l in TITLE_SOURCE.read_text(encoding="utf-8").splitlines() if l.strip() and l[0] != "%"]
-    at = {l[1:l.index(":")]: l[l.index(":") + 1:].strip() for l in src if l.startswith("@")}
+    at = author_details()
     P(CENTRE, sz=28)
     for t in (meta["title"], meta["titletr"]):
         P(CENTRE, runs_xml(t, 28, BOLD), 28)
@@ -762,7 +780,8 @@ def main():
     ap.add_argument("--no-pdf", action="store_true")
     args = ap.parse_args()
     V, cons, merged, raw = compute_values()
-    meta, blocks = parse_source(SOURCE.read_text(encoding="utf-8"))
+    meta, blocks = parse_source(SOURCE.read_text(encoding="utf-8"), blind=False)
+    _, blind_blocks = parse_source(SOURCE.read_text(encoding="utf-8"), blind=True)
     refs = load_refs()
     citer = Citer(refs)
 
@@ -843,10 +862,11 @@ def main():
     HERE.joinpath("paper_j_aair_resolved.md").write_text(
         "<!-- GENERATED by scripts/build_paper_j_aair.py from paper_j_aair_source.md. Do not edit. -->\n"
         + "\n".join(resolved_md) + "\n", encoding="utf-8")
-    citer2 = Citer(refs)
-    out, tc, fc = build_docx(meta, blocks, V, citer2, refs, figs, labels, tables)
+    citer2, citer3 = Citer(refs), Citer(refs)
+    out, tc, fc = build_docx(meta, blocks, V, citer2, refs, figs, labels, tables, blind=False)
+    blinded, *_ = build_docx(meta, blind_blocks, V, citer3, refs, figs, labels, tables, blind=True)
     title_page = build_title_page(meta)
-    if citer2.order != order:
+    if citer2.order != order or citer3.order != order:
         fail("citation order differs between the Markdown and the Word builds")
 
     GEN.mkdir(parents=True, exist_ok=True)
@@ -863,11 +883,11 @@ def main():
     pages = None
     soffice = shutil.which("soffice") or shutil.which("libreoffice")
     if soffice and not args.no_pdf:
-        subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", str(OUT), str(out), str(title_page)],
+        subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", str(OUT), str(out), str(blinded), str(title_page)],
                        check=True, capture_output=True, timeout=300)
-        info = subprocess.run(["pdfinfo", str(OUT / "paper_j_aair_manuscript.pdf")],
-                              capture_output=True, text=True).stdout
-        pages = int(re.search(r"Pages:\s+(\d+)", info).group(1))
+        pages = max(int(re.search(r"Pages:\s+(\d+)", subprocess.run(
+            ["pdfinfo", str(p.with_suffix(".pdf"))], capture_output=True, text=True).stdout).group(1))
+            for p in (out, blinded))
         if pages > 15:
             fail(f"{pages} pages, AAIR allows 15")
     print(f"OK: {out.relative_to(ROOT)}; {len(order)} references ({recent} from 2024 or later, "

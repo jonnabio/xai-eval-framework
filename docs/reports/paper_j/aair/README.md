@@ -21,7 +21,8 @@ python docs/reports/paper_j/aair/scripts/build_paper_j_aair.py
 | `scripts/build_paper_j_aair_forms.py` | Builds the cover letter and the copyright form. **Do not run it again once the author has filled them in** |
 | `submission/paper_j_aair_cover_letter.docx` | Cover letter; reviewers and date left for the author |
 | `submission/paper_j_aair_copyright_form.docx` | Copyright and conflict-of-interest form; dates and signatures left for the author. Do not commit the signed copy |
-| `submission/paper_j_aair_manuscript.docx` | Generated **anonymous** manuscript in the AAIR layout; the build fails if the author is identifiable outside the reference list (`.pdf` beside it is a LibreOffice print for the page count) |
+| `submission/paper_j_aair_manuscript_blinded.docx` | Generated **blinded copy**, for double-blind review; the build fails if the author is identifiable outside the reference list |
+| `submission/paper_j_aair_manuscript.docx` | Generated manuscript **with the author's name and details**, in the AAIR layout (`.pdf` beside it is a LibreOffice print for the page count) |
 
 The manuscript and the title page are built on **the journal's template file itself**
 (<https://dergipark.org.tr/tr/download/journal-file/18038>, local copy in
@@ -49,16 +50,16 @@ is printed (ADR-0026, point 4); Paper A is cited for the metric definitions of t
 2. **Agreement check.** The manuscript reports none and states it as a limitation. An independent coder
    who uses only the questions would let section 3.5 and the limitation be strengthened.
 3. ~~Generative-AI declaration~~ **worded by the author, 2026-12-28.**
-4. **Release tag and archive DOI** (title page). Funding: none (author, 2026-12-28). After acceptance,
-   the author block, the repository link and the DOI go back into the manuscript.
+4. **Release tag and archive DOI** (title page). Funding: none (author, 2026-12-28). The named manuscript
+   prints the same pending tag.
 5. ~~References~~ **checked 2026-12-28:** all 45 DOIs resolve at doi.org; title, authors, year, volume,
    issue and pages compared with Crossref or DataCite. Fixed: `gu2024` now cites the published version (The
    Innovation), three page ranges added, `hedstrom2023` links to its arXiv DOI (JMLR issues none).
    Six entries are arXiv-only; look for published versions again just before submission. Not
    checked: whether each cited work supports the sentence that cites it.
 6. ~~AAIR rules~~ **checked on the live pages 2026-12-28** (`../VENUE_AAIR.md`); the draft is within every
-   numeric limit. Decided by the author the same day: research article; anonymous manuscript with a
-   separate title page.
+   numeric limit. Decided by the author the same day: research article; a manuscript with the author's name and
+   a blinded copy, plus a title page.
 7. **Turkish title:** machine-assisted; ask the editorial office to correct it, as for Paper E.
 8. **Claims:** register `generated/claims_paper_j.toml` in `pub/claim_registry.toml` through a
    `pubs/*` branch once the coding is final.

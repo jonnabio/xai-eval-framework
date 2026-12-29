@@ -10,7 +10,7 @@
 
 ## 1. Introduction
 
-Post-hoc explanation methods attribute a model's prediction to its input features, select rules that hold around an instance, or propose counterfactual changes. Whether such an explanation is any good is decided, in most studies, by quantitative metrics computed without human participants [1],[2]. The number of these metrics has grown quickly, and open toolkits now make dozens of them available through a common interface [3]-[5]. A study can report a faithfulness score, a robustness score and a complexity score for several explainers in an afternoon.
+Post-hoc explanation methods attribute a model's prediction to its input features, select rules that hold around an instance, or propose counterfactual changes. Whether such an explanation is any good is decided, in most studies, by quantitative metrics computed without human participants [1],[2]. The number of these metrics has grown quickly, and open toolkits now make dozens of them available through a common interface [3]-[5]. A study can report faithfulness, robustness and complexity scores for several explainers in an afternoon.
 
 That convenience has a cost. Metrics that carry the same name are not interchangeable: fidelity metrics give different verdicts for the same explanation [6], operationalisations of faithfulness disagree with one another [7],[8], rankings of explainers change with the evaluation setting [9],[10], and quantitative measures for visual explanations are not coherent with each other [11], nor aligned with subjective evaluation measures [12]. Perturbation-based scores depend on the replacement value, the data distribution and the model [13]-[16], and for moderately rich model classes, complete and linear attribution methods such as SHAP can provably fail to improve on random guessing when used to infer model behaviour [17]. When the evaluation of explanations is described as a field "in trouble", limited and inconsistent evaluation is one of the reasons given [18],[19].
 
@@ -292,7 +292,7 @@ Future work will measure the agreement of independent coders who use only the qu
 
 ## Data Availability
 
-The inventory script, the raw and coded inventories, the codebook, the answers to its questions, the quotation and source paper behind each context code, and the scripts that build every number, table and figure of this article are available in a public repository. The link is withheld for double-blind review and is given to the editor on the separate title page.
+The inventory script, the raw and coded inventories, the codebook, the answers to its questions, the quotation and source paper behind each context code, and the scripts that build every number, table and figure of this article are available at https://github.com/jonnabio/xai-eval-framework (folder docs/reports/paper_j). {{PENDING: release tag and archive DOI.}}
 
 
 ## Ethics Statement
