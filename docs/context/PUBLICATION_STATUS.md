@@ -1,6 +1,6 @@
 # Publication status
 
-> The author's control table of the papers of the thesis. **Last updated:** 2026-12-28.
+> The author's control table of the papers of the thesis. **Last updated:** 2026-12-29.
 > One line per paper, for quick reading and for pasting elsewhere. Files, archives and
 > the full record of each paper: the "Publication status" table of
 > [`ACTIVE_CONTEXT.md`](ACTIVE_CONTEXT.md) and the paper's README in `docs/reports/paper_*/`.
@@ -17,8 +17,8 @@
 | F | How Dataset-Dependent Are Tabular Explainability Benchmarks? | Journal of Computer Sciences Institute | Accepted. Final version submitted 2026-10-25 (no. 10503). Scheduled for Vol. 41 (2026). |
 | G | Do faithfulness metrics agree? Metric-dependent rankings of post-hoc explanations on tabular data | Informática y Sistemas (UTM) | **In review.** Revision 1 (editor's pre-review requests) submitted; similarity screening cleared on 2026-12-10 and the editor is proceeding to review. Submitted and acknowledged on 2026-11-17 (no. 8895). |
 | H | How Many Samples Are Enough? Compute Budget Against Explanation Quality in Post-Hoc Tabular Explainability | Journal of Computer Sciences Institute | **Submitted 2026-12-26** (no. 11066). Editor's first reply 2026-12-28: subject to positive reviews, publication at the end of Q1 2027 at the earliest, more likely at the end of Q2 2027; the author confirmed by reply the same day. No review decision yet. Zenodo DOI 10.5281/zenodo.25207271. |
-| I | Same accuracy, different explanation? Separating retraining variance from explainer noise in tabular attributions (working title) | To be decided | **Planning.** Attribution stability under retraining (RI-002, ADR-0025). Analysis plan draft 2, not prespecified. Literature review (PR #203) code, tests and smoke run (PR #207) and pilot (PR #212, 2026-12-28) merged. Next: the author fixes the explainer budgets and the plan is prespecified (WP4). No confirmatory run yet. |
-| J | Which evaluation metric answers which question? A four-axis taxonomy of evaluation metrics for post-hoc explanations (working title) | Advances in Artificial Intelligence Research (AAIR, DergiPark) | **Planning**, started 2026-12-28 (ADR-0026). Analysis plan draft 0, not prespecified. Quantus/OpenXAI coding reviewed by the author; AAIR manuscript draft 0 built from it (12 pages; PR #213). Open: independent second coder, or remove the agreement check. No corpus search. Not submitted. |
+| I | Same accuracy, different explanation? Separating retraining variance from explainer noise in tabular attributions (working title) | To be decided | **Planning.** Attribution stability under retraining (RI-002, ADR-0025). Analysis plan prespecified on 2026-12-28 with the explainer budgets fixed (PR #216). Literature review (PR #203), code, tests and smoke run (PR #207) and pilot (PR #212) merged. Next: the author approves the confirmatory run (WP5). No confirmatory run yet. |
+| J | Which evaluation metric answers which question? A four-axis taxonomy of evaluation metrics for post-hoc explanations | Advances in Artificial Intelligence Research (AAIR, DergiPark) | **In preparation, not submitted.** Manuscript complete on the AAIR template, with a blinded copy and a title page (12 pages; 45 metrics of Quantus and OpenXAI coded on four axes). Zenodo DOI 10.5281/zenodo.25737870. Left for the author: final read, similarity report, three suggested reviewers, copyright form. |
 
 Open point: Paper F's issue. The record gives Vol. 41 (2026) and also a target issue of
 30 March 2027; to be confirmed when the journal says.
