@@ -16,7 +16,9 @@ python docs/reports/paper_j/aair/scripts/build_paper_j_aair.py
 | `paper_j_aair_resolved.md` | Generated text, for reading and diffing |
 | `generated/claims_paper_j.toml` | Generated: every printed count with its source (not yet in `pub/claim_registry.toml`) |
 | `figures/` | Generated figures |
-| `submission/paper_j_aair_manuscript.docx` | Generated manuscript in the AAIR layout (`.pdf` beside it is a LibreOffice print for the page count) |
+| `title_page_source.md` | Text of the title page; edit this file |
+| `submission/paper_j_aair_title_page.docx` | Generated title page: author block and every statement that identifies the author |
+| `submission/paper_j_aair_manuscript.docx` | Generated **anonymous** manuscript in the AAIR layout; the build fails if the author is identifiable outside the reference list (`.pdf` beside it is a LibreOffice print for the page count) |
 
 The journal's template file is not in the repository. The layout is taken from the submitted Paper E
 manuscript (`../../paper_e/aair_journal/submission/`), which was built from that template; Paper E's
@@ -42,15 +44,16 @@ is printed (ADR-0026, point 4); Paper A is cited for the metric definitions of t
 2. **Agreement check.** The manuscript reports none and states it as a limitation. An independent coder
    who uses only the questions would let section 3.5 and the limitation be strengthened.
 3. **Generative-AI declaration:** text drafted in the manuscript; the author confirms it against the journal's policy.
-4. **Release tag and archive DOI** (Data Availability).
+4. **Release tag and archive DOI, and the funding statement** (both on the title page). After acceptance,
+   the author block, the repository link and the DOI go back into the manuscript.
 5. ~~References~~ **checked 2026-12-28:** all 45 DOIs resolve at doi.org; title, authors, year, volume,
    issue and pages compared with Crossref or DataCite. Fixed: `gu2024` now cites the published version (The
    Innovation), three page ranges added, `hedstrom2023` links to its arXiv DOI (JMLR issues none).
    Six entries are arXiv-only; look for published versions again just before submission. Not
    checked: whether each cited work supports the sentence that cites it.
 6. ~~AAIR rules~~ **checked on the live pages 2026-12-28** (`../VENUE_AAIR.md`); the draft is within every
-   numeric limit. Two decisions for the author: the article type (research recommended) and the
-   blind-review files (the home page asks for double-blind; the manuscript has the author block).
+   numeric limit. Decided by the author the same day: research article; anonymous manuscript with a
+   separate title page.
 7. **Turkish title:** machine-assisted; ask the editorial office to correct it, as for Paper E.
 8. **Claims:** register `generated/claims_paper_j.toml` in `pub/claim_registry.toml` through a
    `pubs/*` branch once the coding is final.

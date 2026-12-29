@@ -8,7 +8,8 @@ Reads paper_j_aair_source.md, references.toml and ../inventory/*.csv and writes:
     paper_j_aair_resolved.md              the text with every count resolved (generated)
     generated/claims_paper_j.toml         every number printed in the manuscript, with its source
     figures/fig_taxonomy.png, fig_heatmap.png
-    submission/paper_j_aair_manuscript.docx
+    submission/paper_j_aair_manuscript.docx   anonymous, for double-blind review
+    submission/paper_j_aair_title_page.docx   author details, from title_page_source.md
     submission/paper_j_aair_manuscript.pdf (LibreOffice, for checking the page count; local)
 
 Layout: the journal's template file is not in the repository (Paper E's journal_files/ are not
@@ -18,7 +19,8 @@ kept; its body is replaced. Paper E's files are read, never written.
 
 Checks (the build fails on any): no unresolved placeholder, citation or cross-reference; every
 reference cited; at most 60 references and at least 80% dated 2024 or later; abstract at most 250
-words; 3 to 6 keywords; at most 10 figures and tables; at most 15 pages when LibreOffice is found.
+words; 3 to 6 keywords; at most 10 figures and tables; at most 15 pages when LibreOffice is found;
+no trace of the author in the manuscript outside the reference list (text, headers, footers, properties).
 """
 from __future__ import annotations
 
@@ -47,6 +49,7 @@ BASE_DOCX = ROOT / "docs/reports/paper_e/aair_journal/submission/paper_e_aair_ma
 OUT = HERE / "submission"
 FIG = HERE / "figures"
 GEN = HERE / "generated"
+TITLE_SOURCE = HERE / "title_page_source.md"
 
 # Pinned sources of the inventory (inventory/README.md).
 Q_VERSION = "0.6.0"
@@ -486,8 +489,6 @@ def build_docx(meta, blocks, V, citer, refs, figs, labels, tables):
     d = docx.Document(str(BASE_DOCX))
     body = d.element.body
     kids = list(body)
-    author_p = copy.deepcopy(kids[4])
-    affil_p = copy.deepcopy(kids[6])
     sect = kids[-1]
     for k in kids[:-1]:
         body.remove(k)
@@ -505,7 +506,7 @@ def build_docx(meta, blocks, V, citer, refs, figs, labels, tables):
     P(blank_c, "")
     for t in (meta["title"], meta["titletr"]):
         P('<w:jc w:val="center"/><w:outlineLvl w:val="0"/>', runs_xml(t, 28, "<w:b/><w:bCs/>"))
-    P(blank_c, ""); add(author_p); P(blank_c, ""); add(affil_p); P(blank_c, "")
+    P(blank_c, "")  # no author block: double-blind review, see build_title_page
     ab_ppr = '<w:ind w:left="284" w:right="283"/><w:jc w:val="both"/>'
     P(ab_ppr, runs_xml("Abstract", 20, "<w:b/><w:bCs/>"))
     P(ab_ppr, "")
@@ -569,11 +570,90 @@ def build_docx(meta, blocks, V, citer, refs, figs, labels, tables):
             del part.rels[rid]
     cp = d.core_properties
     cp.title, cp.subject, cp.keywords = meta["title"], "Manuscript draft", meta["keywords"]
-    cp.comments = "Built by docs/reports/paper_j/aair/scripts/build_paper_j_aair.py"
+    cp.author = cp.last_modified_by = cp.comments = ""
+    blind_headers(d)
     OUT.mkdir(parents=True, exist_ok=True)
     out = OUT / "paper_j_aair_manuscript.docx"
     d.save(str(out))
+    check_blind(out)
     return out, tcount, fcount
+
+
+IDENTITY = re.compile(r"herrera|v[áa]squez|herrero|uceda|jonna|jonathan|unade|universidad americana|"
+                      r"0000-0002-7149|xai-eval-framework|doctoral", re.I)
+W_T = "{%s}t" % W
+
+
+def blind_headers(d):
+    """Remove the author's name and e-mail from the headers and footers of the reference document."""
+    for rel in d.part.rels.values():
+        if not rel.reltype.endswith(("/header", "/footer")):
+            continue
+        for p in rel.target_part.element.iter("{%s}p" % W):
+            ts = [t for t in p.iter(W_T) if next(t.iterancestors("{%s}p" % W)) is p]
+            text = "".join(t.text or "" for t in ts)
+            if not IDENTITY.search(text):
+                continue
+            new = re.sub(r"\S+@\S+", "withheld for review", text).replace("Herrera-Vásquez", "Author")
+            ts[0].text = new
+            for t in ts[1:]:
+                t.text = ""
+
+
+def check_blind(path):
+    """Fail if the author can be identified outside the reference list."""
+    import zipfile
+    with zipfile.ZipFile(path) as z:
+        for name in z.namelist():
+            if not name.endswith((".xml", ".rels")):
+                continue
+            x = z.read(name).decode("utf-8")
+            text = re.sub(r"<[^>]+>", "", x)
+            if name == "word/document.xml":
+                text = text[:text.rindex("References[1]")]
+                x = ""
+            for s in (text, x):
+                m = IDENTITY.search(s)
+                if m:
+                    fail(f"identity trace in {name}: {s[max(0, m.start() - 30):m.end() + 30]!r}")
+
+
+def build_title_page(meta):
+    import docx
+    from docx.oxml import parse_xml
+    d = docx.Document(str(BASE_DOCX))
+    body = d.element.body
+    kids = list(body)
+    keep = [copy.deepcopy(kids[4]), copy.deepcopy(kids[6])]  # author and affiliation lines
+    sect = kids[-1]
+    for k in kids[:-1]:
+        body.remove(k)
+
+    def P(ppr, runs=""):
+        sect.addprevious(parse_xml(f"<w:p {NS}><w:pPr>{ppr}</w:pPr>{runs}</w:p>"))
+    centre, bold = '<w:jc w:val="center"/>', "<w:b/><w:bCs/>"
+    P(centre)
+    for t in (meta["title"], meta["titletr"]):
+        P(centre, runs_xml(t, 28, bold))
+    for el in keep:
+        P(centre)
+        sect.addprevious(el)
+    for line in TITLE_SOURCE.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("%"):
+            continue
+        if line.startswith("# "):
+            P('<w:keepNext/><w:spacing w:before="200" w:after="60"/>', runs_xml(line[2:], 20, bold))
+        else:
+            P('<w:jc w:val="both"/>', runs_xml(line, 20))
+    used = set(re.findall(r'r:(?:embed|id)="(rId\d+)"', d.element.xml))
+    for rid, rel in list(d.part.rels.items()):
+        if rid not in used and rel.reltype.endswith(("/image", "/hyperlink")):
+            del d.part.rels[rid]
+    cp = d.core_properties
+    cp.title, cp.subject, cp.keywords, cp.comments = meta["title"], "Title page", "", ""
+    out = OUT / "paper_j_aair_title_page.docx"
+    d.save(str(out))
+    return out
 
 
 def table_xml(rows, widths, R):
@@ -691,6 +771,7 @@ def main():
         + "\n".join(resolved_md) + "\n", encoding="utf-8")
     citer2 = Citer(refs)
     out, tc, fc = build_docx(meta, blocks, V, citer2, refs, figs, labels, tables)
+    title_page = build_title_page(meta)
     if citer2.order != order:
         fail("citation order differs between the Markdown and the Word builds")
 
@@ -708,7 +789,7 @@ def main():
     pages = None
     soffice = shutil.which("soffice") or shutil.which("libreoffice")
     if soffice and not args.no_pdf:
-        subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", str(OUT), str(out)],
+        subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", str(OUT), str(out), str(title_page)],
                        check=True, capture_output=True, timeout=300)
         info = subprocess.run(["pdfinfo", str(OUT / "paper_j_aair_manuscript.pdf")],
                               capture_output=True, text=True).stdout

@@ -138,13 +138,11 @@ queries [@haldar2025] and their role in evaluating explanations is still being d
 ## 3.1. Origin of the Taxonomy
 
 The four axes were derived from a structured narrative review of surveys, taxonomies, toolkits,
-benchmarks and methodological papers on the evaluation of explanations, carried out within the
-author's doctoral research. The review was not a systematic review: its aim was to organise
+benchmarks and methodological papers on the evaluation of explanations. The review was not a systematic review: its aim was to organise
 constructs that recur in the literature, not to estimate their prevalence. Its first product was a
 list of categories for each axis and a matrix that placed fifteen recurrent metric constructs on the
-axes. The review also served to define the metrics of an earlier multi-metric benchmark of
-model-agnostic explainers [@herrera2026framework], which is used here as a worked example
-(Section 4.5).
+axes. A published multi-metric benchmark of model-agnostic explainers [@herrera2026framework] is
+used as a worked example (Section 4.5).
 
 ## 3.2. The Four Axes and the Admissible Scope
 
@@ -410,7 +408,7 @@ usefulness or cost.
 
 ## 4.5. Worked Example
 
-@tbl:benchmark codes the five metrics of an earlier multi-metric benchmark of model-agnostic
+@tbl:benchmark codes the five metrics of a published multi-metric benchmark of model-agnostic
 explainers [@herrera2026framework]. The benchmark measured local representativeness, consistency,
 compactness, local causal relevance and cost, all functionally grounded. In the taxonomy its
 coverage and its limits become explicit. Its declared use is the comparison of explainers (C6), not
@@ -509,9 +507,8 @@ the codebook to the metrics proposed in the recent literature.
 
 The inventory script, the raw and coded inventories, the codebook, the answers to its questions, the
 quotation and source paper behind each context code, and the scripts that build every
-number, table and figure of this article are available at
-https://github.com/jonnabio/xai-eval-framework (folder docs/reports/paper_j).
-{{PENDING: release tag and archive DOI.}}
+number, table and figure of this article are available in a public repository. The link is withheld
+for double-blind review and is given to the editor on the separate title page.
 
 #* Ethics Statement
 

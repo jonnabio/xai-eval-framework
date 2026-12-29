@@ -23,7 +23,7 @@ cover-letter and copyright files were not opened. Rows marked "Paper E" come fro
 
 | Requirement | Rule | Paper J, draft 0 |
 | --- | --- | --- |
-| Article type | Research, review, short communication, letter; reviews should be "written with the support of original published studies of the author(s)" | Recommended: research article, since it reports a coding of 45 constructs [author to confirm] |
+| Article type | Research, review, short communication, letter; reviews should be "written with the support of original published studies of the author(s)" | **Research article** (author, 2026-12-28): it reports a coding of 45 constructs |
 | Length | At most 15 pages, research and review alike | 13 |
 | Figures and tables | Research: at most 10 combined; review: 12 | 9 (7 tables, 2 figures) |
 | References | Research: at most 60; review: 120 | 45 |
@@ -31,10 +31,10 @@ cover-letter and copyright files were not opened. Rows marked "Paper E" come fro
 | Keywords | 3 to 6 | 6 |
 | Title | English and Turkish | Both present; Turkish title machine-assisted, to be checked |
 | References style | Numbered by first citation; template samples; the policy page names IEEE. No rule on DOIs or on "et al." | Template form |
-| **Blind review** | Home page: "double-blind review"; author details "in a separate document"; acknowledgements removed. The template nevertheless has an author block | **Open.** The manuscript carries the author block, as the published Paper E did. Repository link and self-citations also identify the author |
+| **Blind review** | Home page: "double-blind review"; author details "in a separate document"; acknowledgements removed. The template nevertheless has an author block | **Anonymous manuscript plus separate title page** (author, 2026-12-28). No author block, name, e-mail or repository link; own papers cited in the third person. Paper E carried the author block |
 | **Layout** | Page: two columns, Cambria 9 pt, A4. Paper E followed the template file instead (one column, Times New Roman 10 pt) | Follows Paper E. The disagreement seen in October is still there |
 | Similarity | Report uploaded with the manuscript, at most 20% | To do |
-| Submission files | Manuscript (Word), similarity report, cover letter naming three possible reviewers, copyright form | To do |
+| Submission files | Manuscript (Word), title page, similarity report, cover letter naming three possible reviewers, copyright form | Manuscript and title page built; the others to do |
 | Generative AI, funding, author contributions, data availability, ORCID, preprints | Not mentioned on the pages read | The AI-use declaration stays, on the author's own account |
 | Fees | "No fee is charged from the author or institution under any name." | |
 

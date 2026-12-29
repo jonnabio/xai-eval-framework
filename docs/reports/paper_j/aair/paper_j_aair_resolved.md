@@ -40,7 +40,7 @@ The contributions are: (i) the four-axis taxonomy with admissible scopes; (ii) a
 
 ### 3.1. Origin of the Taxonomy
 
-The four axes were derived from a structured narrative review of surveys, taxonomies, toolkits, benchmarks and methodological papers on the evaluation of explanations, carried out within the author's doctoral research. The review was not a systematic review: its aim was to organise constructs that recur in the literature, not to estimate their prevalence. Its first product was a list of categories for each axis and a matrix that placed fifteen recurrent metric constructs on the axes. The review also served to define the metrics of an earlier multi-metric benchmark of model-agnostic explainers [43], which is used here as a worked example (Section 4.5).
+The four axes were derived from a structured narrative review of surveys, taxonomies, toolkits, benchmarks and methodological papers on the evaluation of explanations. The review was not a systematic review: its aim was to organise constructs that recur in the literature, not to estimate their prevalence. Its first product was a list of categories for each axis and a matrix that placed fifteen recurrent metric constructs on the axes. A published multi-metric benchmark of model-agnostic explainers [43] is used as a worked example (Section 4.5).
 
 
 ### 3.2. The Four Axes and the Admissible Scope
@@ -262,7 +262,7 @@ The scopes in Table 2 also bound what a combination of metrics can show. A stud
 
 ### 4.5. Worked Example
 
-Table 6 codes the five metrics of an earlier multi-metric benchmark of model-agnostic explainers [43]. The benchmark measured local representativeness, consistency, compactness, local causal relevance and cost, all functionally grounded. In the taxonomy its coverage and its limits become explicit. Its declared use is the comparison of explainers (C6), not an audit; it has no construct on agreement with a reference, on human reception or on recourse, although two of the explainers it compared produce rules and counterfactuals. Stated with its scope, a result of that benchmark reads, for example, "the explainer's attribution values agree more with the model's output changes under masking than those of the other explainer", not "the explainer is more faithful".
+Table 6 codes the five metrics of a published multi-metric benchmark of model-agnostic explainers [43]. The benchmark measured local representativeness, consistency, compactness, local causal relevance and cost, all functionally grounded. In the taxonomy its coverage and its limits become explicit. Its declared use is the comparison of explainers (C6), not an audit; it has no construct on agreement with a reference, on human reception or on recourse, although two of the explainers it compared produce rules and counterfactuals. Stated with its scope, a result of that benchmark reads, for example, "the explainer's attribution values agree more with the model's output changes under masking than those of the other explainer", not "the explainer is more faithful".
 
 
 **Table 6.** The five metrics of the benchmark of [43] coded on the target, evidence and property axes. The declared context of all five is method benchmarking (C6).
@@ -311,7 +311,7 @@ Future work will measure the agreement of independent coders who use only the qu
 
 ## Data Availability
 
-The inventory script, the raw and coded inventories, the codebook, the answers to its questions, the quotation and source paper behind each context code, and the scripts that build every number, table and figure of this article are available at https://github.com/jonnabio/xai-eval-framework (folder docs/reports/paper_j). {{PENDING: release tag and archive DOI.}}
+The inventory script, the raw and coded inventories, the codebook, the answers to its questions, the quotation and source paper behind each context code, and the scripts that build every number, table and figure of this article are available in a public repository. The link is withheld for double-blind review and is given to the editor on the separate title page.
 
 
 ## Ethics Statement
