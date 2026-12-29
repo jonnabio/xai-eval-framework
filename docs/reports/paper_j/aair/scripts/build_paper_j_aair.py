@@ -38,7 +38,9 @@ J = HERE.parent                                      # docs/reports/paper_j
 ROOT = Path(__file__).resolve().parents[5]
 INV = J / "inventory"
 RAW = INV / "suite_metrics_raw.csv"
-CODED = INV / "suite_metrics_coded_checked.csv"  # author-checked (review of 2026-12-28)
+CODED = INV / "suite_metrics_coded_final.csv"  # from the questions (scripts/paper_j_questions.py)
+CONTEXT = INV / "questions/context.csv"
+MISMATCH = INV / "questions/mismatches.csv"
 SOURCE = HERE / "paper_j_aair_source.md"
 REFS = HERE / "references.toml"
 BASE_DOCX = ROOT / "docs/reports/paper_e/aair_journal/submission/paper_e_aair_manuscript.docx"
@@ -74,7 +76,7 @@ PROPERTIES = OrderedDict([
 CONTEXTS = OrderedDict([
     ("C1", ("Audit and compliance", "R")), ("C2", ("Real-time inference", "R")),
     ("C3", ("End-user support", "R")), ("C4", ("Model diagnosis", "R")),
-    ("C5", ("Recourse", "M")), ("C6", ("Method benchmarking", "K"))])
+    ("C5", ("Recourse", "M")), ("C6", ("Method benchmarking", "K")), ("C0", ("Not stated", "K"))])
 INITIAL = {c for d in (TARGETS, EVIDENCE, PROPERTIES) for c, (_, o) in d.items() if o == "R"}
 
 NUMBER_WORDS = {0: "no", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six",
@@ -92,7 +94,7 @@ def compute_values():
     cons = [r for r in coded if not r["same_construct_as"] and r["target"]]
     merged = [r for r in coded if r["same_construct_as"]]
     src_raw = "docs/reports/paper_j/inventory/suite_metrics_raw.csv"
-    src_coded = "docs/reports/paper_j/inventory/suite_metrics_coded_checked.csv"
+    src_coded = "docs/reports/paper_j/inventory/suite_metrics_coded_final.csv"
     V: dict[str, tuple[str, str, str]] = {}
 
     def put(name, value, source, how):
@@ -115,12 +117,21 @@ def compute_values():
     put("n_cons_codable", len(cons) - len(unc), src_coded, "constructs with an evidence category")
     if unc:
         fail("constructs without an evidence category: " + ", ".join(r["metric"] for r in unc))
-    rev = [r for r in coded if r.get("review_decision")]
-    if len(rev) != len(coded):
-        fail("rows without a review decision in the checked coding")
-    put("n_rev_rows", len(rev), src_coded, "rows with a review decision")
-    put("n_rev_accept", sum(r["review_decision"] == "Accept" for r in rev), src_coded, "Accept")
-    put("n_rev_change", sum(r["review_decision"] == "Change" for r in rev), src_coded, "Change")
+    ctx = list(csv.DictReader(CONTEXT.open(encoding="utf-8")))
+    mis = list(csv.DictReader(MISMATCH.open(encoding="utf-8")))
+    src_q = "docs/reports/paper_j/inventory/questions/"
+    if {r["field"] for r in mis} - {"evidence", "model_access"}:
+        fail("mismatches.csv has a field the text of section 3.5 does not describe")
+    put("n_mis_evidence", NUMBER_WORDS[sum(r["field"] == "evidence" for r in mis)],
+        src_q + "mismatches.csv", "rows with field evidence")
+    put("n_mis_access", NUMBER_WORDS[sum(r["field"] == "model_access" for r in mis)],
+        src_q + "mismatches.csv", "rows with field model_access")
+    cc = Counter(c for r in cons for c in r["context"].split(";"))
+    for c in CONTEXTS:
+        put(f"n_{c}", NUMBER_WORDS.get(cc[c], cc[c]), src_coded, f"context {c}")
+    put("n_ctx_stated", len(cons) - cc["C0"], src_coded, "constructs with a declared use")
+    put("n_ctx_arxiv", sum(r["identifier"].startswith("arXiv") for r in ctx),
+        src_q + "context.csv", "identifier arXiv")
     ok = [r for r in cons if r["target"] in INITIAL and r["evidence"] in INITIAL
           and r["property"] in INITIAL]
     put("n_initial_ok", len(ok), src_coded,
@@ -167,6 +178,10 @@ def compute_values():
     faith = [r for r in cons if r["suite"] == "Quantus" and qcat.get(r["metric"]) == "faithfulness"]
     put("faith_T1", sum(r["target"] == "T1" for r in faith), src_coded + " + raw category",
         "Quantus faithfulness category, target T1")
+    put("faith_T1_E1", sum((r["target"], r["evidence"]) == ("T1", "E1") for r in faith),
+        src_coded + " + raw category", "Quantus faithfulness category, T1 and E1")
+    put("faith_T1_E9", NUMBER_WORDS[sum((r["target"], r["evidence"]) == ("T1", "E9") for r in faith)],
+        src_coded + " + raw category", "Quantus faithfulness category, T1 and E9")
     put("faith_T4", sum(r["target"] == "T4" for r in faith), src_coded + " + raw category",
         "Quantus faithfulness category, target T4")
     put("q_version", Q_VERSION, "docs/reports/paper_j/inventory/README.md", "pinned")
@@ -338,11 +353,11 @@ def gen_constructs(cons, merged):
 def gen_coverage(cons):
     rows = [["Axis", "Code", "Category", "Quantus", "OpenXAI", "Total"]]
     for axis, d, col in (("Target", TARGETS, "target"), ("Evidence", EVIDENCE, "evidence"),
-                         ("Property", PROPERTIES, "property")):
+                         ("Property", PROPERTIES, "property"), ("Context", CONTEXTS, "context")):
         first = True
         codes = list(d)
         for c in codes:
-            hit = (lambda r: r[col].endswith("?")) if c == "?" else (lambda r: r[col] == c)
+            hit = (lambda r: r[col].endswith("?")) if c == "?" else (lambda r: c in r[col].split(";"))
             q = sum(hit(r) and r["suite"] == "Quantus" for r in cons)
             o = sum(hit(r) and r["suite"] == "OpenXAI" for r in cons)
             name = d[c][0] if c in d else "No category (cross-instance comparison)"
@@ -353,7 +368,7 @@ def gen_coverage(cons):
 
 
 STATIC_WIDTHS = {"axes": [9, 6, 24, 51, 10], "scope": [8, 46, 46],
-                 "benchmark": [16, 8, 9, 9, 10, 48], "checklist": [20, 80]}
+                 "questions": [10, 6, 74, 10], "benchmark": [16, 9, 10, 10, 55], "checklist": [20, 80]}
 
 
 # --------------------------------------------------------------------------- figures
@@ -366,10 +381,11 @@ def make_figures(cons):
     FIG.mkdir(parents=True, exist_ok=True)
     fill = {"R": "#1757ac", "M": "#519ced", "K": "#b6d5f8"}
     ink = {"R": "white", "M": "black", "K": "black"}
-    ct = {col: Counter(r[col] for r in cons) for col in ("target", "evidence", "property")}
+    ct = {col: Counter(c for r in cons for c in r[col].split(";"))
+          for col in ("target", "evidence", "property", "context")}
 
     axes_def = [("Evaluation target", TARGETS, "target"), ("Evidence source", EVIDENCE, "evidence"),
-                ("Quality property", PROPERTIES, "property"), ("Task context", CONTEXTS, None)]
+                ("Quality property", PROPERTIES, "property"), ("Task context", CONTEXTS, "context")]
     import textwrap
     fig, ax = plt.subplots(figsize=(6.4, 6.0), dpi=300)
     ax.set_xlim(0, 4); ax.set_ylim(-1.2, 14.6); ax.axis("off")
@@ -390,8 +406,6 @@ def make_figures(cons):
             if col:
                 ax.text(x + 0.88, yy, "–" if empty else str(n), ha="right", va="center",
                         fontsize=7.5, color="#111111", fontweight="normal" if empty else "bold")
-    ax.text(3.4, 6.8, "not coded from\nthe toolkits", ha="center", va="center", fontsize=6.5,
-            style="italic", color="#333333")
     handles = [Patch(fc=fill["R"], ec=fill["R"], label="R: first axis lists of the review"),
                Patch(fc=fill["M"], ec=fill["M"], label="M: review matrix"),
                Patch(fc=fill["K"], ec=fill["K"], label="K: added while coding the toolkits"),

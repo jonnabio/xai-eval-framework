@@ -2,7 +2,7 @@
 
 **Status:** planning, started 2026-12-28. Analysis plan **draft 0**, **not prespecified**. Codebook draft 0 and the
 Quantus/OpenXAI inventory, its coding reviewed by the author (2026-12-28). AAIR manuscript draft 0
-([aair/](aair/README.md)), built from the checked coding. No corpus search.
+([aair/](aair/README.md)), built from the coding derived with the codebook questions, on all four axes. No corpus search.
 **Venue:** *Advances in Artificial Intelligence Research* (AAIR, DergiPark), chosen by the author on
 2026-12-28 (ADR-0026). Alternative: ADCAIJ. Venue rules: [VENUE_AAIR.md](VENUE_AAIR.md).
 **Lane:** `paper-j`, branches `paper/j-*`, main folder (`scripts/pubs/lanes.toml`).

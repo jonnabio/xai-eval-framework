@@ -16,21 +16,22 @@
 
 @abstract
 Evaluation metrics for post-hoc explanations are now computed with a few lines of code, but a
-metric's name rarely says which property of the explanation it tests, which operation produces the
-evidence, or which claim the score can support. This study proposes a four-axis taxonomy for such
-metrics (evaluation target, evidence source, quality property and task context), adds to each target
-the inferential claim it admits and the claims it does not establish, and turns the taxonomy into a
-codebook with closed categories and decision rules. The codebook was applied to every metric
-implemented in two open evaluation toolkits, Quantus and OpenXAI, at pinned versions. The
-<<n_impl>> implementations reduce to <<n_cons>> distinct constructs. Only <<n_initial_ok>> of them
-could be coded with the category lists first derived from the literature; the others required
-categories for agreement with a known reference, dependence on the model and conformity with an
-axiom, and a new evidence category for <<n_E9>> constructs that compare explanations across
-instances. The coding shows what the toolkits leave out: no construct measures cost, human
-reception or recourse, none relies on a user study or an automated judge, and all <<n_attr>>
-constructs evaluate feature attributions only. Constructs listed under one toolkit category, such
-as faithfulness, answer different questions. A reporting checklist derived from the taxonomy is
-proposed, so that a score is stated together with its operator and the claim it admits.
+metric's name rarely says what the metric tests, which operation produces the evidence, or which
+claim the score supports. This study proposes a four-axis taxonomy for such metrics (evaluation
+target, evidence source, quality property and task context), pairs each target with the claim it
+admits, and turns the taxonomy into a codebook of ordered yes/no questions, from which the codes are
+derived by rule. The codebook was applied to every metric implemented in two open toolkits, Quantus
+and OpenXAI, at pinned versions. The <<n_impl>> implementations reduce to <<n_cons>> constructs. On
+the first three axes, only <<n_initial_ok>> could be coded with the categories first derived from the
+literature; the others required new ones, such as agreement with a reference and dependence on the
+model. The task context was coded from the use that the paper introducing each metric declares:
+<<n_C6>> constructs serve to evaluate or compare explanation methods, <<n_C4>> to inspect a model, and
+none is introduced for audit, real-time use or recourse. No construct measures cost, human reception
+or recourse, none relies on a user study or an automated judge, and all evaluate feature attributions
+only. Constructs under one toolkit category, such as faithfulness, answer different questions. A
+reporting checklist is proposed, so that a score is stated with its operator and the claim it
+admits. The coding was assisted by a language model, and its agreement with independent coders
+remains to be measured.
 @end
 
 @keywords: Explainable artificial intelligence; evaluation metrics; taxonomy; faithfulness; robustness; benchmarking.
@@ -72,15 +73,15 @@ This study proposes a four-axis taxonomy of evaluation metrics for post-hoc expl
 the signal), the *quality property* (which quality the score is taken to show) and the *task
 context* (for which use the property matters). Each target is paired with an *admissible scope*:
 the claim a score on that target can support, and what it does not establish. The taxonomy is
-turned into a codebook with closed categories and decision rules, and the codebook is applied to
+turned into a codebook of closed categories and ordered yes/no questions, and the codebook is applied to
 every metric implemented in two widely used open toolkits. The research questions (RQ) are:
 
 - **RQ1.** Can every metric implemented in the two toolkits be placed on the four axes with closed categories, and which categories does that require?
-- **RQ2.** Which categories do the toolkits cover, and which do they leave empty?
+- **RQ2.** Which categories do the toolkits cover, which do they leave empty, and for which use were their metrics introduced?
 - **RQ3.** Which claim does each class of metric admit, and where do the toolkits' own labels obscure it?
 
 The contributions are: (i) the four-axis taxonomy with admissible scopes; (ii) a codebook with
-closed categories, decision rules for the cases that are hard to separate, and a record of the
+closed categories and ordered questions that derive the codes, and a record of the
 categories that coding forced; (iii) a coded inventory of the <<n_impl>> metric implementations of
 Quantus and OpenXAI at pinned versions, released with the script that builds it; and (iv) a
 reporting checklist for studies that use these metrics.
@@ -152,10 +153,13 @@ The axes answer four separate questions about a metric (@tbl:axes).
 - **Evaluation target:** what the metric interrogates, for example the agreement between attribution values and the model's behaviour, or the similarity of explanations for similar inputs.
 - **Evidence source:** the operation that produces the signal, for example removing features and measuring the model output, or perturbing the input and recomputing the explanation.
 - **Quality property:** the quality that the score is taken to show, for example faithfulness or robustness.
-- **Task context:** the use for which the property matters, for example an audit, real-time inference or support of an end user.
+- **Task context:** the use that the source of the metric declares for it, for example an audit, real-time inference or support of an end user. It is the declared use, not the use for which the metric would be suitable.
 
-The axes are meant to be independent: a metric can be valid for its target and still say nothing
-about another property, and the same property can be measured from different evidence. Each target
+The axes are distinct but not independent. In this codebook the property follows from the target,
+except for axiomatic tests, where it depends on the axiom. It is kept as a separate axis because it is
+the name under which scores are reported, and because one property gathers several targets: a
+faithfulness score can rest on T1, T4 or T8. The same property can also be measured from different
+evidence. Each target
 is paired with an admissible scope (@tbl:scope): the claim that a score on that target supports
 when the operator is declared, and the claim it does not establish. The scope is what a study may
 write in its conclusions.
@@ -180,7 +184,7 @@ caption: The four axes of the taxonomy and their categories. Origin: R, category
 | | E4 | User study | Responses or performance of people | R |
 | | E5 | Explanation-only computation | Computed from the explanation alone, with no model query | M |
 | | E6 | Resource measurement | Time, memory or number of model calls | M |
-| | E7 | Model intervention | Model parameters or the explained output are randomised | K |
+| | E7 | Model intervention | Model parameters or the explained output are changed | K |
 | | E8 | Automated judge | A model, for example a language model, rates the explanation | M |
 | | E9 | Cross-instance comparison | Explanations and predictions of different instances are compared | K |
 | Property | P1 | Faithfulness | | R |
@@ -194,6 +198,7 @@ caption: The four axes of the taxonomy and their categories. Origin: R, category
 | | P9–P13 | Plausibility, usefulness, counterfactual validity, actionability, causal alignment | | M |
 | Context | C1–C4 | Audit and compliance; real-time inference; end-user support; model diagnosis | | R |
 | | C5–C6 | Recourse; method benchmarking | | M, K |
+| | C0 | Not stated | The source declares no use for the metric | K |
 :::
 
 ::: table scope
@@ -216,22 +221,52 @@ caption: Admissible scope of a score, by evaluation target. A score supports the
 
 The unit of coding is a *construct*: one operationalisation of a metric, defined by what is computed,
 from what and on which object. Two implementations of the same operationalisation are one construct;
-a metric name with two readings is split into two constructs. Each construct receives one code per
-axis, three modifiers where they apply (R, the model is retrained after removal; D, the replacement
+a metric name with two readings is split into two constructs. Each construct receives one code on
+each of the first three axes, one or more codes on the context axis, three modifiers where they apply (R, the model is retrained after removal; D, the replacement
 is distribution-aware; S, the score is compared across subgroups) and three auxiliary attributes: the
 explanation object (attribution, rule, counterfactual, example or concept), the model access the
 metric needs (none, black-box queries or white-box access to parameters or internals) and the data
 modality the implementation supports.
 
-Four rules decide the hard cases:
+The codes are not chosen by judging which category fits best. For the target and the evidence, the
+coder answers the questions of @tbl:questions in order, and the first "yes" gives the code; if every
+answer is "no", the construct is flagged and the codebook must be extended. The questions ask what the
+score is computed from, not what it is meant to show. The property, the admissible scope and the model
+access are then derived by rule: for example, T1 and T4 give faithfulness (P1) and T2 gives robustness
+(P2). A construct is coded from its definition in the source, not from its name or from the category
+under which a toolkit lists it; where the documentation and the code differ, the code decides.
 
-- **Definition over name.** A construct is coded from its definition in the source, not from its name or from the category under which a toolkit lists it.
-- **Representativeness or causal relevance.** A correlation or error between attribution values and output changes over many interventions is local representativeness (T1); an output change when features are acted on in the order or selection that the explanation gives is local causal relevance (T4).
-- **Intervention or perturbation.** If the model output is measured after the change, the evidence is a feature intervention (E1); if the explanation is recomputed and compared, it is an input perturbation (E2).
-- **Dominant use and flags.** A construct that admits two codes takes the code of its dominant use, and the other reading is recorded as an ambiguity; a construct that fits no category is flagged, and the codebook is revised and the revision recorded.
+::: table questions
+caption: The ordered questions for the target and evidence axes. The first "yes" gives the code.
+| Axis | No. | Question about what the metric computes | Code |
+|---|---|---|---|
+| Target | 1 | Is it measured on people? | T9 |
+| | 2 | Does it measure time, memory or number of model calls? | T5 |
+| | 3 | Does it test whether a suggested change alters the prediction or can be carried out? | T10 |
+| | 4 | Is the explanation compared with a reference that is known in advance? | T6 |
+| | 5 | Is the model, or the output being explained, randomised? | T7 |
+| | 6 | Are features changed in the explanation's order or selection, and the score computed from the outputs only? | T4 |
+| | 7 | Is the result a pass, a fail or a count of violations of an exact condition? | T8 |
+| | 8 | Is the score computed from the explanation alone? | T3 |
+| | 9 | Is the explanation recomputed for a changed input and compared with the first one? | T2 |
+| | 10 | Are the attribution values compared numerically with changes in the output? | T1 |
+| | 11 | Are instances with the same or similar explanations checked for the same prediction? | T1 |
+| Evidence | 1 | Do people give the responses? | E4 |
+| | 2 | Is the measurement time, memory or number of model calls? | E6 |
+| | 3 | Does an AI model rate the explanation? | E8 |
+| | 4 | Is there a comparison with a reference known in advance? | E3 |
+| | 5 | Are the model's parameters, or the output being explained, changed? | E7 |
+| | 6 | Is the input changed and the explanation recomputed? | E2 |
+| | 7 | Is the input changed and the output measured? | E1 |
+| | 8 | Are the predictions of different instances compared? | E9 |
+| | 9 | Is only the explanation used? | E5 |
+:::
 
-The task context is coded from what the original source of a metric declares; when a toolkit is the
-source, its purpose is method benchmarking (C6).
+The task context is coded from the paper that introduces the metric, as cited by the toolkit. For
+each category C1 to C6 the question is whether the paper says that the metric, or the evaluation made
+with it, serves that use. A code requires an exact quotation about the metric; a statement about
+explanations in general, for example that they help to satisfy regulation, does not count. Several
+codes are allowed, and a paper that declares no use is coded as not stated (C0).
 
 ## 3.4. Inventory of the Two Toolkits
 
@@ -246,18 +281,25 @@ source file, documentation summary and references. OpenXAI also reports each met
 difference between majority and minority subgroups; these fairness variants were coded as the
 modifier S on the base metric, not as separate constructs.
 
-## 3.5. Coding Procedure and Agreement
+## 3.5. Coding Procedure
 
-Each construct was coded from its definition in the toolkit's documentation and in the original
-paper that the toolkit cites. A first coding was drafted with the assistance of a large language
-model and then checked by the author construct by construct against the same sources, with a
-review sheet that showed each draft code beside the toolkit's description: the author accepted
-<<n_rev_accept>> of the <<n_rev_rows>> rows and changed <<n_rev_change>>, which led to the evidence
-category for cross-instance comparison (Section 4.2).
-To check the reliability of the codebook, a second coder coded a random subset of constructs
-independently, and agreement was measured per axis with Cohen's kappa, with 0.60 as the threshold
-for substantial agreement. {{PENDING: second coder, subset size and kappa per axis (ANALYSIS_PLAN, section 5).}}
-Disagreements were resolved by discussion, and each resulting change to the codebook was recorded.
+The questions were answered for each construct from the toolkit's documentation and source code at
+the pinned version. A large language model gave the answers and selected the quotations for the
+context axis; each answer is recorded with its basis in the source, and a script derives the codes
+from the answers. A second script confirmed that each quotation appears on the stated page of the
+source paper, with one exception, the source of the AUC metric, which was read only through its
+abstract.
+
+An earlier coding of the same constructs, drafted without the ordered questions and reviewed by the
+author, served as a consistency check. The two codings agreed on the target and the property of all
+<<n_cons>> constructs and differed in the evidence source of <<n_mis_evidence>> and in the model access of
+<<n_mis_access>>. Each difference was traced to the source code, and the author accepted the code given
+by the questions. The two codings are not independent: the wording and the order of the questions were
+settled while they were applied to these constructs, with the earlier codes known. The comparison
+therefore shows that the rules are consistent, not that independent coders would agree. No
+inter-coder agreement was measured. The answers, their basis, the quotations and the scripts are
+released, so that each code can be examined and contested.
+
 The analysis is descriptive: counts of constructs per category, and the cross-tabulation of
 evaluation target by evidence source.
 
@@ -280,21 +322,22 @@ caption: The constructs of Quantus (Q) and OpenXAI (O), grouped by their codes o
 ## 4.2. Codability (RQ1)
 
 With the final codebook, all <<n_cons>> constructs could be placed on the target, evidence and
-property axes. Only <<n_initial_ok>> constructs could be coded with the
+property axes, and the source of <<n_ctx_stated>> of them declares a use. On the first three axes, only <<n_initial_ok>> constructs could be coded with the
 category lists first derived from the review (origin R in @tbl:axes): the other
 <<n_added_needed>> needed at least one category that the coding added. Three families forced the
 additions. Localisation metrics and OpenXAI's ground-truth metrics compare the explanation with a
 known reference (T6, P7); the review had listed comparison with a ground truth as an evidence
 source, but no target or property corresponded to it. Randomisation tests ask whether the
 explanation changes when the model's parameters or the explained output are randomised (T7, E7,
-P8). Axiomatic tests ask whether the explanation satisfies a formal property such as completeness
+P8). The input-invariance test also takes its evidence from E7, because it shifts a bias of the model
+together with the input. Axiomatic tests ask whether the explanation satisfies a formal property such as completeness
 (T8). Complexity metrics, computed from the explanation alone, needed the evidence category E5,
 which the review's matrix had used without listing it.
 
 A fourth family fitted no evidence category of the draft codebook. Quantus's sufficiency and
 consistency tests compare explanations and predictions *across* instances: instances with similar
 explanations should share the prediction. They neither intervene on features nor perturb one input,
-so the review added a ninth evidence category, cross-instance comparison (E9), which holds these
+so a ninth evidence category was added, cross-instance comparison (E9), which holds these
 <<n_E9>> constructs. Both read as local representativeness (T1): they ask whether the explanation
 tracks how the model treats the neighbourhood of an instance.
 
@@ -307,11 +350,11 @@ common evidence source (<<n_E1>> constructs) and faithfulness the most common pr
 (<<n_P1>>).
 
 ::: table gen:coverage
-caption: Constructs per category on the target, evidence and property axes (Quantus and OpenXAI together; n = <<n_cons>>).
+caption: Constructs per category (Quantus and OpenXAI together; n = <<n_cons>>). A construct can have more than one context code.
 :::
 
 ::: figure taxonomy
-caption: The four axes of the taxonomy and the number of toolkit constructs in each category. Shade gives the category's origin (@tbl:axes); a dashed outline marks a category with no construct. The context axis is not coded from the toolkits.
+caption: The four axes of the taxonomy and the number of toolkit constructs in each category. Shade gives the category's origin (@tbl:axes); a dashed outline marks a category with no construct. A construct can have more than one context.
 :::
 
 Empty categories are as informative as full ones. No construct targets <<empty_targets>>. No
@@ -333,13 +376,24 @@ a single evidence source.
 caption: Constructs by evaluation target (rows) and evidence source (columns), Quantus and OpenXAI together. Empty cells are left blank.
 :::
 
+The context axis is the most uneven. For <<n_C6>> of the <<n_cons>> constructs, the source declares that
+the metric serves to evaluate, compare or choose explanation methods (C6). The inspection
+of a model (C4) is declared for <<n_C4>>: Focus, to detect biases in models and datasets; the model
+parameter randomisation test, to tell whether a saliency method can help to debug a model; and top-k
+intersection, to identify misleading concepts. Top-k intersection is also the only one whose source
+mentions the people who receive the explanation (C3). No source introduces its metric for audit or
+compliance (C1), real-time use (C2) or recourse (C5), and <<n_C0>> declare no use for explanations
+(C0): sparseness, which its source uses to compare training regimes, and AUC, which was defined for
+classifiers.
+
 ## 4.4. Admissible Scope and Toolkit Labels (RQ3)
 
 The toolkits' categories do not always match the constructs they contain. Quantus's faithfulness
-category holds constructs of two targets: <<faith_T1>> correlate attribution values with output
-changes (local representativeness) and <<faith_T4>> act on features in the order the explanation
-gives (local causal relevance). The two support different claims (@tbl:scope): a high
-representativeness score says that attribution values track the output under the declared
+category holds constructs of two targets. Of its <<faith_T1>> constructs on local representativeness,
+<<faith_T1_E1>> compare attribution values with output changes and <<faith_T1_E9>>, sufficiency, compares
+the predictions of different instances; the other <<faith_T4>> act on features in the order the
+explanation gives (local causal relevance). The two targets support different claims (@tbl:scope): a high
+representativeness score says that the explanation tracks the model's behaviour under the declared
 operator, whereas a high relevance score says that removing the top-ranked features changes the
 prediction, which may be partly an effect of moving the input off the data distribution
 [@nieradzik2024; @edin2025]. Only <<n_modD>> of the <<n_T4>> relevance constructs use a
@@ -359,21 +413,22 @@ usefulness or cost.
 @tbl:benchmark codes the five metrics of an earlier multi-metric benchmark of model-agnostic
 explainers [@herrera2026framework]. The benchmark measured local representativeness, consistency,
 compactness, local causal relevance and cost, all functionally grounded. In the taxonomy its
-coverage and its limits become explicit: it has no construct on agreement with a reference, on human
+coverage and its limits become explicit. Its declared use is the comparison of explainers (C6), not
+an audit; it has no construct on agreement with a reference, on human
 reception or on recourse, although two of the explainers it compared produce rules and
 counterfactuals. Stated with its scope, a result of that benchmark reads, for example, "the
 explainer's attribution values agree more with the model's output changes under masking than those
 of the other explainer", not "the explainer is more faithful".
 
 ::: table benchmark
-caption: The five metrics of the benchmark of [@herrera2026framework] coded on the taxonomy.
-| Metric | Target | Evidence | Property | Context | Admissible claim |
-|---|---|---|---|---|---|
-| Fidelity | T1 | E1 | P1 | C1, C4 | Attribution values agree with output changes under masking |
-| Stability | T2 | E2 | P2 | C1 | Explanations are similar under the declared Gaussian noise |
-| Parsimony | T3 | E5 | P3 | C3 | The explanation uses few features |
-| Faithfulness gap | T4 | E1 | P1 | C4 | Masking the top-k features changes the output more than masking others |
-| Cost | T5 | E6 | P5 | C2 | Time per explanation on the declared hardware |
+caption: The five metrics of the benchmark of [@herrera2026framework] coded on the target, evidence and property axes. The declared context of all five is method benchmarking (C6).
+| Metric | Target | Evidence | Property | Admissible claim |
+|---|---|---|---|---|
+| Fidelity | T1 | E1 | P1 | Attribution values agree with output changes under masking |
+| Stability | T2 | E2 | P2 | Explanations are similar under the declared Gaussian noise |
+| Parsimony | T3 | E5 | P3 | The explanation uses few features |
+| Faithfulness gap | T4 | E1 | P1 | Masking the top-k features changes the output more than masking others |
+| Cost | T5 | E6 | P5 | Time per explanation on the declared hardware |
 :::
 
 # 5. Discussion
@@ -398,6 +453,12 @@ explanation differently on repeated queries [@haldar2025] is a measuring instrum
 validation before its scores can support any claim. This is a prediction of the taxonomy that can
 be tested directly, by measuring agreement between independent judges on the same explanations.
 
+The context axis adds a point that the other three do not show. Nearly all the constructs were
+introduced to compare explanation methods, and none for audit or compliance. A study that offers such
+a score as support for an audit therefore uses the metric beyond the use its source declares. That
+use may still be justified, but the study has to justify it; citing the source of the metric is not
+enough.
+
 @tbl:checklist turns the taxonomy into a reporting checklist. It asks for little more than a
 methods section should already contain, but it asks for it per metric, and it makes the claim
 explicit.
@@ -409,7 +470,7 @@ caption: Reporting checklist for an evaluation metric of post-hoc explanations.
 | Target | The code from @tbl:axes, and why this target answers the study's question |
 | Evidence and operator | The operation, with its parameters: replacement value or imputation, perturbation distribution and size, number of samples, reference used |
 | Property | The quality the score is taken to show, and the target it rests on |
-| Context | The use for which the property matters |
+| Context | The use the study makes of the score, and whether the source of the metric declares that use |
 | Admissible claim | The claim the score supports under the declared operator (@tbl:scope) |
 | Not established | What the score does not show, stated in the limitations |
 | Implementation | Toolkit, version or commit, and any change to its defaults |
@@ -420,9 +481,13 @@ collections, but other toolkits and benchmarks implement metrics that may fill c
 empty here; the inventory script makes it straightforward to add them. Second, the taxonomy was
 derived from a narrative review, not a systematic one, and the categories added during coding show
 that its first lists were incomplete; further additions are likely when the codebook is applied to
-the wider literature. Third, the coding rests on the author's check of a first, assisted coding, to be
-complemented by an independent second coder on a subset; {{PENDING: report the agreement once measured.}} Fourth, the context axis
-could not be coded from the toolkits and requires the original papers. Finally, the inventory
+the wider literature. Third, the
+questions were answered with the assistance of a language model and were settled on the same
+constructs to which they were applied; whether independent coders reach the same codes from the
+questions alone has not been measured, and the questions for human, cost and recourse metrics were not
+exercised, because neither toolkit implements such metrics. Fourth, the context axis records what one
+source paper per metric declares, read for <<n_ctx_arxiv>> of the constructs in the arXiv version; later
+papers may use the metric for other purposes. Finally, the inventory
 describes the toolkits at the pinned versions; later versions may add or change metrics.
 
 # 6. Conclusions
@@ -432,17 +497,18 @@ here says it in four codes and a scope: what the metric interrogates, which oper
 evidence, which quality it is taken to show, for which use, and what a score may and may not be
 claimed to show. Applied to the two toolkits, the codebook needed categories beyond those first
 derived from the literature, and it showed that the toolkits evaluate feature attributions only,
-with no measure of cost, human reception or recourse and no automated judge. Studies that report
+with no measure of cost, human reception or recourse and no automated judge, and that their metrics
+were introduced to compare explanation methods, not to support audits. Studies that report
 metric scores should state each score with its code, operator and admissible claim; the checklist
 proposed here is a means to do so.
 
-Future work will apply the codebook to the metrics proposed in the recent literature, measure its
-reliability with independent coders on that larger set, and code the task context from the
-original sources.
+Future work will measure the agreement of independent coders who use only the questions, and apply
+the codebook to the metrics proposed in the recent literature.
 
 #* Data Availability
 
-The inventory script, the raw and coded inventories, the codebook and the scripts that build every
+The inventory script, the raw and coded inventories, the codebook, the answers to its questions, the
+quotation and source paper behind each context code, and the scripts that build every
 number, table and figure of this article are available at
 https://github.com/jonnabio/xai-eval-framework (folder docs/reports/paper_j).
 {{PENDING: release tag and archive DOI.}}
@@ -459,9 +525,9 @@ The author declares that there is no conflict of interest.
 #* Declaration of generative AI use
 
 {{PENDING: to be confirmed by the author against the journal's policy.}} A large language model
-(Claude, Anthropic) was used to draft parts of the text and a first coding of the toolkit metrics.
-The author checked every code against the sources, revised the text and takes full responsibility
-for the content.
+(Claude, Anthropic) was used to draft parts of the text and of the codebook, to answer the codebook
+questions for each construct and to select the quotations for the context axis. The author decided the
+scope of the taxonomy and the open cases, and takes full responsibility for the content.
 
 #* Nomenclature
 

@@ -9,7 +9,7 @@
 **What this is.** The answers were given by the AI assistant from the docstrings and code of the pinned
 toolkit versions, knowing the current codes. It checks that the rules are consistent. It is **not** an
 independent coding and not evidence of agreement. The author accepted the resulting changes on
-2026-12-28; the coding is `../suite_metrics_coded_final.csv`. The manuscript is not rebuilt from it yet.
+2026-12-28; the coding is `../suite_metrics_coded_final.csv`. The manuscript is built from it.
 
 **Axis 4.** Codes proposed by the AI assistant from 27 source papers. A script confirmed that each quote is
 on the stated page of the arXiv (or PLOS ONE) version. Exception: Fawcett (2006), read only through its
