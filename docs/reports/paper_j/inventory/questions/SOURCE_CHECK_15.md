@@ -136,7 +136,10 @@ one. The AUC article was not searched.
 - **Sentence:** "extensible opensource framework for evaluating and benchmarking post hoc explanation methods" ([Agarwal et al. (2022b), page 1](https://arxiv.org/pdf/2206.11104v5#page=1))
 - **Look at:** Same paper and sentence as SA.
 
-## After the check
+## Result
 
-Record here the date, the number checked and the number changed. Section 3.5 of the manuscript can then report
-them. **Until then the manuscript must not say that the author checked a sample.**
+**2026-12-28:** the author went through this list and reported that nothing looks wrong: 15 constructs, 0 changed,
+including the two marked doubtful (TopKIntersection and Completeness).
+
+Not recorded: whether the code and the papers were opened, or only this list was read. Section 3.5 of the
+manuscript does not mention the check until the author confirms which of the two it was.
