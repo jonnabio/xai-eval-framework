@@ -59,15 +59,27 @@ a field "in trouble", limited and inconsistent evaluation is one of the reasons 
 
 Part of the problem is a reporting gap. A score called *faithfulness* may come from removing
 features and measuring the change in the output, from correlating attribution values with output
-changes over random subsets, or from comparing the explanation with a known ground truth. Each
-operation supports a different claim, and none of them supports a claim about human understanding.
+changes over random subsets, both of which Quantus lists under faithfulness [@hedstrom2023], or from
+comparing the explanation with a known ground truth, which OpenXAI calls ground-truth faithfulness
+[@agarwal2022]. Each operation supports a different claim, and none of them supports a claim about human understanding.
 Existing taxonomies organise the field by evaluation level [@doshivelez2017], by desirable property
 [@nauta2023], by method and concept [@schwalbe2023] or by metric family
 [@abdulkadir2023; @pawlicki2024], but they do not tie each metric to the operation that produces its
 evidence and to the claim that evidence can carry. The context of use, which decides which property
 matters, is usually left implicit [@bhattacharya2024; @velmurugan2025].
 
-This study proposes a four-axis taxonomy of evaluation metrics for post-hoc explanations: the
+A small example shows the consequence. Let a credit score be 10 max(income, savings) + 3 (no late
+payments), with every feature equal to 1 and removal setting a feature to 0. Explanation A gives the
+exact Shapley values, <<ex_expl_a>>; explanation B gives <<ex_expl_b>>. Removing the feature ranked first
+favours B: the output falls by <<ex_drop_b>>, whereas under A it does not change, because savings
+replaces income. Correlating summed attributions with output changes over all subsets favours A
+(<<ex_corr_a>> against <<ex_corr_b>>). Comparing the two top-ranked features with a reference that names
+income and savings also favours A. Each result is correct, but "more faithful" without the operation is
+not a claim that a reader can interpret.
+
+The question that motivates this study is therefore what a given metric score shows about an
+explanation, and what it does not show. This study proposes a four-axis taxonomy of evaluation metrics
+for post-hoc explanations: the
 *evaluation target* (what the metric interrogates), the *evidence source* (which operation produces
 the signal), the *quality property* (which quality the score is taken to show) and the *task
 context* (for which use the property matters). Each target is paired with an *admissible scope*:
@@ -155,7 +167,10 @@ The axes answer four separate questions about a metric (@tbl:axes).
 The axes are distinct but not independent. In this codebook the property follows from the target,
 except for axiomatic tests, where it depends on the axiom. It is kept as a separate axis because it is
 the name under which scores are reported, and because one property gathers several targets: a
-faithfulness score can rest on T1, T4 or T8. The same property can also be measured from different
+faithfulness score can rest on T1, T4 or T8. The codebook uses *faithfulness* more narrowly than the
+literature does: agreement with a known reference, which OpenXAI reports as ground-truth faithfulness
+[@agarwal2022], is coded as correctness against a reference (T6, P7), because its claim is limited by the
+validity of that reference. The same property can also be measured from different
 evidence. Each target
 is paired with an admissible scope (@tbl:scope): the claim that a score on that target supports
 when the operator is declared, and the claim it does not establish. The scope is what a study may
@@ -398,7 +413,9 @@ distribution-aware replacement. Quantus lists the consistency test, which compar
 under robustness, and its axiomatic category mixes a completeness test with two tests that are
 closer to faithfulness and robustness. OpenXAI's ground-truth metrics take the coefficients of a
 logistic regression as the reference, so their scope is agreement with that reference, not
-correctness for other models.
+correctness for other models. OpenXAI labels its <<o_T6>> ground-truth constructs as faithfulness
+[@agarwal2022]; in the codebook they measure agreement with a reference (T6), a different target from its
+<<o_T4>> prediction-gap metrics (T4), which carry the same label.
 
 The scopes in @tbl:scope also bound what a combination of metrics can show. A study that reports
 a faithfulness score (T1 or T4), a stability score (T2) and a complexity score (T3) has evidence on

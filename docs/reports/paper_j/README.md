@@ -1,6 +1,6 @@
 # Paper J: a four-axis taxonomy of XAI evaluation metrics
 
-**Status:** **manuscript complete, not submitted** (2026-12-29). AAIR edition in [aair/](aair/README.md), 12 pages,
+**Status:** **manuscript complete, not submitted** (2026-12-29). AAIR edition in [aair/](aair/README.md), 13 pages,
 archived as Zenodo 0.19.0 (10.5281/zenodo.25737870). The codes of the 45 Quantus/OpenXAI constructs are derived from
 the questions of [CODEBOOK.md](CODEBOOK.md), on all four axes. No corpus search; [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md)
 stayed at draft 0 and was not prespecified.

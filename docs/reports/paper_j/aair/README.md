@@ -34,7 +34,7 @@ the document title, so the build unwraps it; otherwise Word prints the title the
 The build fails if a placeholder, citation or cross-reference is unresolved, a reference is not
 cited, there are more than 60 references or fewer than 80% from 2024 or later, the abstract exceeds
 220 words (the template asks for about 200), keywords are not 3 to 6, figures and tables exceed 10, or the PDF exceeds 15 pages.
-Last build: 12 pages (Word and LibreOffice), 45 references (37 from 2024 or later), abstract 215 words, 7 tables, 2 figures.
+Last build: 13 pages (LibreOffice), 45 references (37 from 2024 or later), abstract 215 words, 7 tables, 2 figures.
 
 ## Design
 

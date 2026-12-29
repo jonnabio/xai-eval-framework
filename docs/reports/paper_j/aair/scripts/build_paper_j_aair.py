@@ -24,6 +24,8 @@ no trace of the author in the blinded copy outside the reference list (text, hea
 from __future__ import annotations
 
 import argparse
+import itertools
+import statistics
 import csv
 import hashlib
 import re
@@ -93,6 +95,38 @@ def fail(msg: str) -> None:
 
 
 # --------------------------------------------------------------------------- values
+def faithfulness_example():
+    """The worked example of the Introduction: one model, two explanations, three operations.
+
+    f = 10 max(income, savings) + 3 (no late payments); all features 1, removal sets 0.
+    Returns the output fall when the top-ranked feature is removed and the Pearson correlation of
+    summed attributions with output changes over all non-empty subsets, for A and for B.
+    """
+    def f(removed):
+        a, b, c = (0 if i in removed else 1 for i in range(3))
+        return 10 * max(a, b) + 3 * c
+
+    def drop(removed):
+        return f(()) - f(removed)
+    a, b = [0.0] * 3, (1, 1, 3)
+    orders = list(itertools.permutations(range(3)))
+    for order in orders:  # exact Shapley values: mean marginal contribution
+        for k, i in enumerate(order):
+            a[i] += (f(order[k + 1:]) - f(order[k:])) / len(orders)
+    if any(abs(x - y) > 1e-9 for x, y in zip(a, (5, 5, 3))):
+        fail(f"the Shapley values of the example are {a}")
+    a = (5, 5, 3)
+    subsets = [s for k in (1, 2, 3) for s in itertools.combinations(range(3), k)]
+    res = {}
+    for name, e in (("a", a), ("b", b)):
+        order = sorted(range(3), key=lambda i: -e[i])
+        r = statistics.correlation([sum(e[i] for i in s) for s in subsets], [drop(s) for s in subsets])
+        res[name] = (drop(order[:1]), r, len(set(order[:2]) & {0, 1}))
+    if not (res["a"][0] == 0 < res["b"][0] and res["a"][1] > res["b"][1] and res["a"][2] > res["b"][2]):
+        fail("the example of the Introduction no longer gives the verdicts the text states")
+    return a, b, res
+
+
 def compute_values():
     raw = list(csv.DictReader(RAW.open(encoding="utf-8")))
     coded = list(csv.DictReader(CODED.open(encoding="utf-8")))
@@ -189,6 +223,17 @@ def compute_values():
         src_coded + " + raw category", "Quantus faithfulness category, T1 and E9")
     put("faith_T4", sum(r["target"] == "T4" for r in faith), src_coded + " + raw category",
         "Quantus faithfulness category, target T4")
+    put("o_T6", sum((r["suite"], r["target"]) == ("OpenXAI", "T6") for r in cons), src_coded,
+        "OpenXAI constructs, target T6")
+    put("o_T4", NUMBER_WORDS[sum((r["suite"], r["target"]) == ("OpenXAI", "T4") for r in cons)], src_coded,
+        "OpenXAI constructs, target T4")
+    ex_a, ex_b, ex = faithfulness_example()
+    src_ex = "docs/reports/paper_j/aair/scripts/build_paper_j_aair.py"
+    put("ex_expl_a", "({}, {}, {})".format(*ex_a), src_ex, "faithfulness_example: exact Shapley values")
+    put("ex_expl_b", "({}, {}, {})".format(*ex_b), src_ex, "faithfulness_example: explanation B")
+    put("ex_drop_b", ex["b"][0], src_ex, "faithfulness_example: output fall, top feature of B removed")
+    put("ex_corr_a", f"{ex['a'][1]:.2f}", src_ex, "faithfulness_example: correlation, A")
+    put("ex_corr_b", f"{ex['b'][1]:.2f}", src_ex, "faithfulness_example: correlation, B")
     put("q_version", Q_VERSION, "docs/reports/paper_j/inventory/README.md", "pinned")
     put("q_sha12", Q_SHA[:12], "docs/reports/paper_j/inventory/README.md", "pinned")
     put("o_commit12", O_COMMIT[:12], "docs/reports/paper_j/inventory/README.md", "pinned")
