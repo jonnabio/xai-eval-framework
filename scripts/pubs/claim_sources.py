@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import re
 import statistics
 from functools import lru_cache
 from pathlib import Path
@@ -818,11 +819,11 @@ def paper_j_build():
 
 
 def paper_j_number(printed: str) -> float | None:
-    """The number a printed value stands for ("42", "three"); None if it is not a count."""
+    """The number a printed value stands for ("42", "three", "0.86"); None if it is not one."""
     words = {w: n for n, w in paper_j_build().NUMBER_WORDS.items()}
     if printed.lower() in words:
         return float(words[printed.lower()])
-    return float(printed) if printed.isdecimal() else None
+    return float(printed) if re.fullmatch(r"\d+(\.\d+)?", printed) else None
 
 
 _PAPER_H_TABLES: dict | None = None
