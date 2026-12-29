@@ -48,8 +48,9 @@ is printed (ADR-0026, point 4); Paper A is cited for the metric definitions of t
    Innovation), three page ranges added, `hedstrom2023` links to its arXiv DOI (JMLR issues none).
    Six entries are arXiv-only; look for published versions again just before submission. Not
    checked: whether each cited work supports the sentence that cites it.
-6. **AAIR rules** recorded from Paper E (`../VENUE_AAIR.md`): re-check on the live page, including the
-   article type (research or review).
+6. ~~AAIR rules~~ **checked on the live pages 2026-12-28** (`../VENUE_AAIR.md`); the draft is within every
+   numeric limit. Two decisions for the author: the article type (research recommended) and the
+   blind-review files (the home page asks for double-blind; the manuscript has the author block).
 7. **Turkish title:** machine-assisted; ask the editorial office to correct it, as for Paper E.
 8. **Claims:** register `generated/claims_paper_j.toml` in `pub/claim_registry.toml` through a
    `pubs/*` branch once the coding is final.

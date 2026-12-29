@@ -273,7 +273,8 @@ def format_ref(r) -> str:
     else:
         body = f"{t}, {r['venue']} ({y})"
     link = f"; doi: https://doi.org/{r['doi']}." if r.get("doi") else f". Available: {r['url']}."
-    return f"{authors}. {body}{link}"
+    # "et al." already ends in a full stop
+    return f"{authors.removesuffix(chr(46))}. {body}{link}"
 
 
 class Citer:
