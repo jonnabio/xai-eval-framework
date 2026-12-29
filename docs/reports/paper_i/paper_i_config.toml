@@ -1,7 +1,7 @@
 # Paper I (RI-002 / G3) configuration. Read by scripts/paper_i_lib.py, paper_i_run.py, paper_i_analyze.py.
-# Mirrors every PI-accepted parameter of docs/reports/paper_i/ANALYSIS_PLAN.md (Draft 2, 2026-12-22;
-# sidedness and variance-split zero-variance/weight rules confirmed 2026-12-26).
-# Status: NOT YET PRESPECIFIED (pilot budgets will be populated in WP4 before prespecification).
+# Mirrors every PI-accepted parameter of docs/reports/paper_i/ANALYSIS_PLAN.md (Prespecified, 2026-12-28;
+# budgets locked from WP3 pilot PR #212 under the 2026-12-27 selection rule).
+# Status: PRESPECIFIED (2026-12-28). Any later change is a documented deviation recorded in ANALYSIS_PLAN.md.
 
 split_seed = 20261220
 test_size = 0.2
@@ -49,9 +49,9 @@ lime_repeats = 3             # J = 3 independent repeats (all 4 families)
 lime_discretize_continuous = false
 lime_kernel_width = 3.0
 lime_reference = "training_mean"   # LIME's fitted training mean (converted via w_j * (x_j - mu_j) / s_j)
-# Placeholder budgets prior to WP3 pilot; overwritten and locked at WP4 prespecification.
-kernelshap_nsamples = 0
-lime_num_samples = 0
+# Prespecified budgets locked from WP3 pilot (pilot, 2026-12-28; PR #212).
+kernelshap_nsamples = 4096
+lime_num_samples = 10000
 
 [semantics]
 # RCA-005 output-space declarations per family (TreeSHAP and KernelSHAP on identical additive output).
