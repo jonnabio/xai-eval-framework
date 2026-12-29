@@ -1,8 +1,9 @@
 # Paper J: a four-axis taxonomy of XAI evaluation metrics
 
-**Status:** planning, started 2026-12-28. Analysis plan **draft 0**, **not prespecified**. Codebook draft 0 and the
-Quantus/OpenXAI inventory, its coding reviewed by the author (2026-12-28). AAIR manuscript draft 0
-([aair/](aair/README.md)), built from the coding derived with the codebook questions, on all four axes. No corpus search.
+**Status:** **manuscript complete, not submitted** (2026-12-29). AAIR edition in [aair/](aair/README.md), 12 pages,
+archived as Zenodo 0.19.0 (10.5281/zenodo.25737870). The codes of the 45 Quantus/OpenXAI constructs are derived from
+the questions of [CODEBOOK.md](CODEBOOK.md), on all four axes. No corpus search; [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md)
+stayed at draft 0 and was not prespecified.
 **Venue:** *Advances in Artificial Intelligence Research* (AAIR, DergiPark), chosen by the author on
 2026-12-28 (ADR-0026). Alternative: ADCAIJ. Venue rules: [VENUE_AAIR.md](VENUE_AAIR.md).
 **Lane:** `paper-j`, branches `paper/j-*`, main folder (`scripts/pubs/lanes.toml`).
