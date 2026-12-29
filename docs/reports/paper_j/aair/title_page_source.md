@@ -1,9 +1,15 @@
 % Title page of Paper J (AAIR): the author details and every statement that identifies the author.
 % Read by scripts/build_paper_j_aair.py; the titles, the author block and the counts come from there.
-% "# " heading; other lines are paragraphs; {{PENDING: ...}} is highlighted for the author.
+% "@name: value" author block, in the template's form; "# " heading; other lines are paragraphs; {{PENDING: ...}} is highlighted for the author.
+
+@author: Jonathan HERRERA-VÁSQUEZ
+@surname: Herrera-Vásquez
+@affiliation: Universidad Americana de Europa (UNADE), Department of Computer Science, Cancún, Quintana Roo, Mexico
+@email: jonnabio@gmail.com
+@orcid: https://orcid.org/0000-0002-7149-6635
 
 # Corresponding author
-Jonathan Herrera-Vásquez, jonnabio@gmail.com
+Jonathan Herrera-Vásquez, jonnabio@gmail.com, https://orcid.org/0000-0002-7149-6635
 
 # Article type
 Research article

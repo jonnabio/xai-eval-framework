@@ -21,17 +21,15 @@ claim the score supports. This study proposes a four-axis taxonomy for such metr
 target, evidence source, quality property and task context), pairs each target with the claim it
 admits, and turns the taxonomy into a codebook of ordered yes/no questions, from which the codes are
 derived by rule. The codebook was applied to every metric implemented in two open toolkits, Quantus
-and OpenXAI, at pinned versions. The <<n_impl>> implementations reduce to <<n_cons>> constructs. On
-the first three axes, only <<n_initial_ok>> could be coded with the categories first derived from the
-literature; the others required new ones, such as agreement with a reference and dependence on the
-model. The task context was coded from the use that the paper introducing each metric declares:
-<<n_C6>> constructs serve to evaluate or compare explanation methods, <<n_C4>> to inspect a model, and
-none is introduced for audit, real-time use or recourse. No construct measures cost, human reception
-or recourse, none relies on a user study or an automated judge, and all evaluate feature attributions
-only. Constructs under one toolkit category, such as faithfulness, answer different questions. A
-reporting checklist is proposed, so that a score is stated with its operator and the claim it
-admits. The coding was assisted by a language model, and its agreement with independent coders
-remains to be measured.
+and OpenXAI. The <<n_impl>> implementations reduce to <<n_cons>> constructs, of which only
+<<n_initial_ok>> fitted the categories first derived from the literature on the first three axes. By
+the use their sources declare, <<n_C6>> constructs serve to evaluate or compare explanation methods,
+<<n_C4>> to inspect a model, and none to support audit, real-time use or recourse. No construct
+measures cost, human reception or recourse, and none relies on a user study or an automated judge.
+Constructs under one toolkit category, such as faithfulness, answer different questions. A reporting
+checklist is proposed, so that a score is stated with its operator and the claim it admits. The
+coding was assisted by a language model, and its agreement with independent coders remains to be
+measured.
 @end
 
 @keywords: Explainable artificial intelligence; evaluation metrics; taxonomy; faithfulness; robustness; benchmarking.
@@ -348,11 +346,11 @@ common evidence source (<<n_E1>> constructs) and faithfulness the most common pr
 (<<n_P1>>).
 
 ::: table gen:coverage
-caption: Constructs per category (Quantus and OpenXAI together; n = <<n_cons>>). A construct can have more than one context code.
+caption: Constructs per category: Quantus (Q), OpenXAI (O) and both (n; <<n_cons>> constructs in all). A construct can have more than one context code.
 :::
 
 ::: figure taxonomy
-caption: The four axes of the taxonomy and the number of toolkit constructs in each category. Shade gives the category's origin (@tbl:axes); a dashed outline marks a category with no construct. A construct can have more than one context.
+caption: The four axes of the taxonomy and the number of toolkit constructs in each category. Shade gives the category's origin (@tbl:axes); a dashed outline marks a category with no construct. A construct can have more than one context (Figure is in color in the on-line version of the paper).
 :::
 
 Empty categories are as informative as full ones. No construct targets <<empty_targets>>. No
@@ -371,7 +369,7 @@ target and an evidence source, <<n_cells_filled>> hold at least one construct, a
 a single evidence source.
 
 ::: figure heatmap
-caption: Constructs by evaluation target (rows) and evidence source (columns), Quantus and OpenXAI together. Empty cells are left blank.
+caption: Constructs by evaluation target (rows) and evidence source (columns), Quantus and OpenXAI together. Empty cells are left blank (Figure is in color in the on-line version of the paper).
 :::
 
 The context axis is the most uneven. For <<n_C6>> of the <<n_cons>> constructs, the source declares that
@@ -526,18 +524,30 @@ answer the codebook questions for each construct and to select the quotations fo
 The author decided the scope of the taxonomy and the open cases, and takes full responsibility for
 the content.
 
+#* Acknowledgements
+
+This research received no external funding.
+
 #* Nomenclature
 
 @nomgroup: Abbreviations
 @nom: AUC | area under the curve
+@nom: FA | feature agreement
 @nom: IROF | iterative removal of features
 @nom: LIME | Local Interpretable Model-agnostic Explanations
 @nom: LLM | large language model
 @nom: MPRT | model parameter randomisation test
-@nom: PGI, PGU | prediction gap on important, unimportant features
-@nom: PRA, RC, FA, RA, SA, SRA | pairwise rank agreement, rank correlation, feature, rank, sign and signed rank agreement
-@nom: RIS, ROS, RRS | relative input, output and representation stability
+@nom: PGI | prediction gap on important features
+@nom: PGU | prediction gap on unimportant features
+@nom: PRA | pairwise rank agreement
+@nom: RA | rank agreement
+@nom: RC | rank correlation
+@nom: RIS | relative input stability
 @nom: ROAD | remove and debias
+@nom: ROS | relative output stability
 @nom: RQ | research question
+@nom: RRS | relative representation stability
+@nom: SA | sign agreement
 @nom: SHAP | SHapley Additive exPlanations
+@nom: SRA | signed rank agreement
 @nom: XAI | explainable artificial intelligence

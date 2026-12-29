@@ -90,7 +90,7 @@ def letter():
     set_text(one(d, "Corresponding author"),
              f"Corresponding author of the manuscript: {AUTHOR}, Universidad Americana de Europa (UNADE), "
              "Department of Computer Science, Cancún, Quintana Roo, Mexico; jonnabio@gmail.com; "
-             "ORCID 0000-0002-7149-6635")
+             "https://orcid.org/0000-0002-7149-6635")
     set_text(one(d, "Submission"), "Submission Date: [Month Day, Year]", "[Month Day, Year]")
     properties(d, "Cover letter")
     return d, OUT / "paper_j_aair_cover_letter.docx"

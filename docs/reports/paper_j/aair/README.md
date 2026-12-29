@@ -23,14 +23,16 @@ python docs/reports/paper_j/aair/scripts/build_paper_j_aair.py
 | `submission/paper_j_aair_copyright_form.docx` | Copyright and conflict-of-interest form; dates and signatures left for the author. Do not commit the signed copy |
 | `submission/paper_j_aair_manuscript.docx` | Generated **anonymous** manuscript in the AAIR layout; the build fails if the author is identifiable outside the reference list (`.pdf` beside it is a LibreOffice print for the page count) |
 
-The journal's template file is not in the repository. The layout is taken from the submitted Paper E
-manuscript (`../../paper_e/aair_journal/submission/`), which was built from that template; Paper E's
-files are only read.
+The manuscript and the title page are built on **the journal's template file itself**
+(<https://dergipark.org.tr/tr/download/journal-file/18038>, local copy in
+`../../paper_e/aair_journal/journal_files/`, not redistributed; identical to the live file on
+2026-12-28). The build stops if the file is missing or changed. The template's running head is bound to
+the document title, so the build unwraps it; otherwise Word prints the title there.
 
 The build fails if a placeholder, citation or cross-reference is unresolved, a reference is not
 cited, there are more than 60 references or fewer than 80% from 2024 or later, the abstract exceeds
-250 words, keywords are not 3 to 6, figures and tables exceed 10, or the PDF exceeds 15 pages.
-Last build: 13 pages, 45 references (37 from 2024 or later), abstract 250 words, 7 tables, 2 figures.
+220 words (the template asks for about 200), keywords are not 3 to 6, figures and tables exceed 10, or the PDF exceeds 15 pages.
+Last build: 12 pages (Word and LibreOffice), 45 references (37 from 2024 or later), abstract 215 words, 7 tables, 2 figures.
 
 ## Design of draft 0
 
