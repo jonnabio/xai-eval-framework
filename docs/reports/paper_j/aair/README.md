@@ -57,7 +57,9 @@ is printed (ADR-0026, point 4); Paper A is cited for the metric definitions of t
 5. ~~References~~ **checked 2026-12-28:** all 45 DOIs resolve at doi.org; title, authors, year, volume,
    issue and pages compared with Crossref or DataCite. Fixed: `gu2024` now cites the published version (The
    Innovation), three page ranges added, `hedstrom2023` links to its arXiv DOI (JMLR issues none).
-   Six entries are arXiv-only; look for published versions again just before submission. Not
+   Six entries are arXiv-only. Checked again 2026-12-29 (arXiv, Crossref, OpenReview, web): no published
+   version with its own DOI; `rawal2026` now names its workshop (MURE, AAAI 2026). `alkan2026` is announced
+   for ACDSA 2027: look again just before submission. Not
    checked: whether each cited work supports the sentence that cites it.
 6. ~~AAIR rules~~ **checked on the live pages 2026-12-28** (`../VENUE_AAIR.md`); the draft is within every
    numeric limit. Decided by the author the same day: research article; a manuscript with the author's name and
