@@ -38,8 +38,8 @@ PARAGRAPHS = [
     "learning and explainable artificial intelligence, and is submitted as a research article.",
     "An earlier form of the taxonomy is a chapter of the author's doctoral thesis, which has not been "
     "deposited. The use of a language model in the study is declared in the manuscript.",
-    "The manuscript is anonymous, for double-blind review. The author's details, the link to the data "
-    "and the relation to the author's earlier work are on the separate title page.",
+    "Two copies of the manuscript are enclosed: one with the author's name and details, and one blinded "
+    "copy for double-blind review. The separate title page states the relation to the author's earlier work.",
     "The Turkish title is a machine-assisted translation, and the author does not speak Turkish. The "
     "editorial office is kindly asked to correct it where needed.",
     "The format follows the journal's manuscript template file. Where the writing-rules page differs "
