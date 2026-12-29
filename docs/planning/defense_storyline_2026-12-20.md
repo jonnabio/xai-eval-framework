@@ -1,9 +1,10 @@
 # Doctoral defense: storyline
 
-**Status:** draft for the author, 2026-12-20. Not part of the thesis text, so not under the claim registry.
+**Status:** draft for the author, 2026-12-20; updated 2026-12-29 for Papers H, I and J. Not part of the thesis text, so not under the claim registry.
 **Sources:** `thesis/*.qmd` on `main` at `ed8ea487` (7 chapters), `pub/fragments/thesis_abstract_en.qmd`,
-`docs/context/ACTIVE_CONTEXT.md`. Papers G and H appear only on the "beyond the thesis" slide, because the
-thesis does not report them.
+`docs/context/ACTIVE_CONTEXT.md` (status as of 2026-12-29 on `main`). Papers G, H and I appear only on the
+"beyond the thesis" slide, because the thesis does not report them. Paper J publishes the thesis's own
+taxonomy (Chapter 5) and supports slide 14, without printing any of its counts.
 **Number rule:** every number below is copied from the thesis. On the slides, print only thesis values, so
 the committee can find each one in the document.
 
@@ -122,6 +123,8 @@ metrics don't measure what rules and counterfactuals optimise."** This bridges t
 source, quality property, task context. Map the five benchmark metrics onto it and show the empty cells.
 Gap 1: proxy ≠ construct. Gap 2: no human-grounded or application-grounded evidence. **Gap 3: semantic
 evaluation is growing faster than its validation base.** End on Gap 3: it is the hand-off to the next slide.
+Say in one line that the taxonomy is being published on its own (Paper J, AAIR, in preparation), where it is
+applied to the two main open evaluation toolkits. Give no counts from Paper J: they are not in the thesis.
 
 **15. Testing Gap 3: can LLM judges replace humans? No.** ICC(1,1) 0.321–0.601 across seven dimensions
 (n = 147, three judges); a second panel on the same cases: −0.025 to 0.731 (n = 192); in the primary
@@ -186,14 +189,19 @@ has to be measured in the actual deployment space before it can count as evidenc
 
 **Publications from this research.** A (RIMI, published), E (AAIR, published 2026-12-16), F (JCSI, accepted,
 Vol. 41), B (C&I, revision 1 submitted), C and D (*Tecnología en Marcha*, submitted), G (*Informática y
-Sistemas*, in review).
+Sistemas*, in review), H (JCSI, submitted 2026-12-26), J (AAIR, in preparation: the taxonomy of Chapter 5).
 **Work after the thesis that extends Act III:**
 - *Do faithfulness metrics agree?* (in review): seven faithfulness metrics broadly agree on rankings of
   explainers but only weakly on individual explanations. **The metric is part of the tuple.**
-- *How many samples are enough?* (not yet submitted): library defaults for KernelSHAP and LIME budgets
-  silently cap quality. **The configuration is part of the tuple.**
+- *How many samples are enough?* (submitted to JCSI, 2026-12-26): library defaults for KernelSHAP and LIME
+  budgets silently cap quality. **The configuration is part of the tuple.**
+- *Same accuracy, different explanation?* (Paper I, planned; analysis plan prespecified 2026-12-28, no
+  confirmatory run yet): does retraining a model of the same accuracy change its explanations, separately
+  from the explainer's own noise? **The trained model instance is part of the tuple.** Present it as a
+  question, not a result.
 
-Present these only as follow-on work, without numbers (neither is in the thesis, and H is unsubmitted).
+Present these only as follow-on work, without numbers: none is in the thesis, H has no review decision yet
+and I has no results.
 They show the thesis opened a research line. Before the deposit, also check item 6 of
 `ACTIVE_CONTEXT.md` (prior-publication policies, Paper E's CC BY-NC licence).
 
@@ -210,6 +218,7 @@ They show the thesis opened a research line. Before the deposit, also check item
 | "What is genuinely new in FOM-7?" | Sequential closure with failure criteria and claim traceability, which OpenXAI/Quantus don't regulate and Canha et al. state only as principles (`tbl-contribucion-separacion`) |
 | "Can I reproduce it?" | Public code and Zenodo archives; every model except RF reproduces from public artefacts (say this plainly) |
 | "Why Friedman over 15 blocks and not instance level?" | To avoid pseudo-replication: blocks are (model, N), runs are the observations, and instances are never the inferential unit; the paired study uses the 75 (model, seed, N) cells (Ch. 3, "Jerarquía de análisis y unidad inferencial", `fig-unidades-analisis`) |
+| "The taxonomy has not been peer reviewed: how was it built, and why these four axes?" | Built as a structured narrative review, not PRISMA (Ch. 5 `sec-taxonomia-metodo`); it has already produced a testable prediction (Gap 3), tested in the LLM-judge study. It is being submitted on its own (Paper J, AAIR), applied to Quantus and OpenXAI; say so without giving its counts |
 | "Anchors coverage 76%: biased comparison?" | Coverage loss from non-convergence is reported (Ch. 3 `sec-cobertura`); the 8.3% missing data was analysed for impact |
 
 ## 6. Presentation craft
@@ -231,9 +240,9 @@ They show the thesis opened a research line. Before the deposit, also check item
 2. Confirm the slot length and language with the university.
 3. Build the deck (Spanish slide titles from the headlines above), then a dry run timed against section 3.
 
-## 8. How the eight papers map to the storyline
+## 8. How the ten papers map to the storyline
 
-| Paper | Status (2026-12-18) | Where it sits | Slides | Element of the tuple it supports |
+| Paper | Status (2026-12-29) | Where it sits | Slides | Element of the tuple it supports |
 |---|---|---|---|---|
 | **A**: framework, operation protocol, multi-metric benchmark | Published (RIMI) | Act II core: FOM-7, EXP1/EXP2, Friedman for H1/H2 (χ² 42.12, 40.68), 275 analysable runs, caveats | 4, 6–9, 12, 13 | Protocol |
 | **B**: *When does SHAP outperform LIME?* | Revision 1 submitted (C&I) | Act II H3, then the turn of Act III | 10, 11, 16 | Method × configuration × feature space |
@@ -241,12 +250,15 @@ They show the thesis opened a research line. Before the deposit, also check item
 | **D**: explanations when the model is wrong | Submitted | Act III, error | 18 | Data regime (correct vs wrong predictions) |
 | **E**: SHAP–LIME agreement per instance | Published (AAIR) | Act III, explainer | 19 | Method |
 | **F**: dataset dependence, 16 datasets | Accepted (JCSI, Vol. 41) | Act III, dataset | 20 | Feature space / dataset |
-| **G**: do faithfulness metrics agree? | In review | Beyond the thesis | optional | Metric |
-| **H**: how many samples are enough? | Not submitted | Beyond the thesis | optional | Configuration (budget, library defaults) |
+| **G**: do faithfulness metrics agree? | In review (*Informática y Sistemas*) | Beyond the thesis | optional | Metric |
+| **H**: how many samples are enough? | Submitted 2026-12-26 (JCSI 11066) | Beyond the thesis | optional | Configuration (budget, library defaults) |
+| **I**: same accuracy, different explanation? | Planning; plan prespecified 2026-12-28, no confirmatory run; venue open | Beyond the thesis (proposed later for the follow-up chapter, ADR-0025) | optional | Trained model instance (seed, training sample) |
+| **J**: four-axis taxonomy of evaluation metrics | Planning; manuscript draft 0 for AAIR; second coder pending | Act II, contribution 3 | 14, backup | None: it maps the metric axis itself (which question each metric answers) |
 
 **What this shows.** Each paper isolates one element of the tuple in the one-sentence thesis, so the
 publication list reads as the storyline itself: A builds the protocol, B produces the verdict and
-finds it is conditional, C tests the instrument, and D, E, F, G and H each vary one element.
+finds it is conditional, C tests the instrument, and D, E, F, G, H and I each vary one element. J is the
+exception: it publishes the map (the taxonomy) that says which question each metric of the tuple answers.
 
 **Gaps and risks:**
 
@@ -260,9 +272,14 @@ finds it is conditional, C tests the instrument, and D, E, F, G and H each vary 
    defense that a later re-run with stricter provenance confirms the faithfulness lead and makes the
    stability result conditional, which is the argument of Act III; (b) add a disclosed paragraph to Ch. 6
    or Ch. 7 before deposit. Either way, slide 10 should lead with faithfulness.
-2. **The taxonomy has no paper built around it.** It is defended from Chapter 5 alone (and in part in the
-   CIFIE chapter). Expect more questions on how it was built (`sec-taxonomia-metodo`).
-3. **G and H are not in the thesis.** Present them only as later work, without numbers.
+2. **The taxonomy is not yet peer reviewed.** It is defended from Chapter 5, and Paper J (AAIR, in
+   preparation) now publishes it on its own. Expect questions on how it was built (`sec-taxonomia-metodo`).
+   Paper J's method (a coding of the two toolkits with a codebook and a second coder) differs from the
+   thesis's narrative review; if asked, say the paper extends and tests the chapter, it does not replace it.
+   Its counts are not in the thesis: do not print them.
+3. **G, H and I are not in the thesis.** Present them only as later work, without numbers. Whether G, H
+   or I enter the thesis before deposit is open (ADR-0025, point 6; `ACTIVE_CONTEXT.md` item 13); if one
+   does, it moves from "beyond the thesis" into Act III, and this table changes.
 4. **Prior publication** (`ACTIVE_CONTEXT.md` item 6): the thesis carries results of B, C, D and F while
    they are under review, and E is CC BY-NC 4.0. Check before deposit.
 
