@@ -511,8 +511,7 @@ the codebook to the metrics proposed in the recent literature.
 The inventory script, the raw and coded inventories, the codebook, the answers to its questions, the
 quotation and source paper behind each context code, and the scripts that build every
 number, table and figure of this article are available [[named:at
-https://github.com/jonnabio/xai-eval-framework (folder docs/reports/paper_j).
-{{PENDING: release tag and archive DOI.}}]][[blind:in a public repository. The link is withheld
+https://github.com/jonnabio/xai-eval-framework.]][[blind:in a public repository. The link is withheld
 for double-blind review and is given to the editor on the separate title page.]]
 
 #* Ethics Statement
