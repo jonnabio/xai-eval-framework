@@ -25,7 +25,7 @@ files are only read.
 The build fails if a placeholder, citation or cross-reference is unresolved, a reference is not
 cited, there are more than 60 references or fewer than 80% from 2024 or later, the abstract exceeds
 250 words, keywords are not 3 to 6, figures and tables exceed 10, or the PDF exceeds 15 pages.
-Last build: 12 pages, 45 references (37 from 2024 or later), abstract 230 words, 6 tables, 2 figures.
+Last build: 13 pages, 45 references (37 from 2024 or later), abstract 250 words, 7 tables, 2 figures.
 
 ## Design of draft 0
 
@@ -36,13 +36,18 @@ is printed (ADR-0026, point 4); Paper A is cited for the metric definitions of t
 
 ## Open items (highlighted in yellow in the manuscript)
 
-1. ~~The coding~~ **done 2026-12-28:** the author checked every row (48 accepted, 2 changed: E9
-   adopted, Consistency recoded to T1 and P1). The build reads `../inventory/suite_metrics_coded_checked.csv`.
-2. **Agreement check.** Second coder, subset, Cohen's kappa per axis (section 3.5 and Limitations).
+1. ~~The coding~~ **done 2026-12-28:** derived from the questions of `../CODEBOOK.md`; the build reads
+   `../inventory/suite_metrics_coded_final.csv`. The author still has to read
+   `../inventory/questions/context.csv` once before submission.
+2. **Agreement check.** The manuscript reports none and states it as a limitation. An independent coder
+   who uses only the questions would let section 3.5 and the limitation be strengthened.
 3. **Generative-AI declaration:** text drafted in the manuscript; the author confirms it against the journal's policy.
 4. **Release tag and archive DOI** (Data Availability).
-5. **References:** DOIs carried from the repository's verified bibliographies, not re-resolved
-   (doi.org blocked in this session). Re-check each before submission.
+5. ~~References~~ **checked 2026-12-28:** all 45 DOIs resolve at doi.org; title, authors, year, volume,
+   issue and pages compared with Crossref or DataCite. Fixed: `gu2024` now cites the published version (The
+   Innovation), three page ranges added, `hedstrom2023` links to its arXiv DOI (JMLR issues none).
+   Six entries are arXiv-only; look for published versions again just before submission. Not
+   checked: whether each cited work supports the sentence that cites it.
 6. **AAIR rules** recorded from Paper E (`../VENUE_AAIR.md`): re-check on the live page, including the
    article type (research or review).
 7. **Turkish title:** machine-assisted; ask the editorial office to correct it, as for Paper E.
