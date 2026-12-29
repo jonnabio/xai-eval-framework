@@ -46,8 +46,8 @@ is printed (ADR-0026, point 4); Paper A is cited for the metric definitions of t
    `../inventory/questions/context.csv` once before submission.
 2. **Agreement check.** The manuscript reports none and states it as a limitation. An independent coder
    who uses only the questions would let section 3.5 and the limitation be strengthened.
-3. **Generative-AI declaration:** text drafted in the manuscript; the author confirms it against the journal's policy.
-4. **Release tag and archive DOI, and the funding statement** (both on the title page). After acceptance,
+3. ~~Generative-AI declaration~~ **worded by the author, 2026-12-28.**
+4. **Release tag and archive DOI** (title page). Funding: none (author, 2026-12-28). After acceptance,
    the author block, the repository link and the DOI go back into the manuscript.
 5. ~~References~~ **checked 2026-12-28:** all 45 DOIs resolve at doi.org; title, authors, year, volume,
    issue and pages compared with Crossref or DataCite. Fixed: `gu2024` now cites the published version (The

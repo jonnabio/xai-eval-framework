@@ -326,7 +326,7 @@ The author declares that there is no conflict of interest.
 
 ## Declaration of generative AI use
 
-{{PENDING: to be confirmed by the author against the journal's policy.}} A large language model (Claude, Anthropic) was used to draft parts of the text and of the codebook, to answer the codebook questions for each construct and to select the quotations for the context axis. The author decided the scope of the taxonomy and the open cases, and takes full responsibility for the content.
+A large language model (Claude, Anthropic) was used to prepare the code and parts of the codebook, to answer the codebook questions for each construct and to select the quotations for the context axis. The author decided the scope of the taxonomy and the open cases, and takes full responsibility for the content.
 
 
 ## Nomenclature

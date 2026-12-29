@@ -15,7 +15,7 @@ The narrative review from which the four axes were derived was carried out withi
 The inventory script, the raw and coded inventories, the codebook, the answers to its questions, the quotation and source paper behind each context code, and the scripts that build every number, table and figure of the article are available at https://github.com/jonnabio/xai-eval-framework (folder docs/reports/paper_j). {{PENDING: release tag and archive DOI.}} The manuscript states that this link is withheld for blind review.
 
 # Funding
-{{PENDING: the author to state the funding, or that the research received none.}}
+This research received no external funding.
 
 # Declaration of interest
 The author declares that there is no conflict of interest.
