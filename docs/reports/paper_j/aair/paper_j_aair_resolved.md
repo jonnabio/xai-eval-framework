@@ -292,7 +292,7 @@ Future work will measure the agreement of independent coders who use only the qu
 
 ## Data Availability
 
-The inventory script, the raw and coded inventories, the codebook, the answers to its questions, the quotation and source paper behind each context code, and the scripts that build every number, table and figure of this article are available at https://github.com/jonnabio/xai-eval-framework (folder docs/reports/paper_j). {{PENDING: release tag and archive DOI.}}
+The inventory script, the raw and coded inventories, the codebook, the answers to its questions, the quotation and source paper behind each context code, and the scripts that build every number, table and figure of this article are available at https://github.com/jonnabio/xai-eval-framework.
 
 
 ## Ethics Statement
