@@ -1,6 +1,7 @@
-# Paper J, AAIR edition: manuscript draft 0
+# Paper J, AAIR edition
 
-**Status:** draft 0, 2026-12-28, for the author's review. **Not ready to submit**: see "Open items".
+**Status:** manuscript complete, 2026-12-29; **not submitted**. The author still has to do the final read, the
+similarity report, the reviewers and date of the cover letter, and the signature of the copyright form.
 
 ## Build
 
@@ -35,14 +36,14 @@ cited, there are more than 60 references or fewer than 80% from 2024 or later, t
 220 words (the template asks for about 200), keywords are not 3 to 6, figures and tables exceed 10, or the PDF exceeds 15 pages.
 Last build: 12 pages (Word and LibreOffice), 45 references (37 from 2024 or later), abstract 215 words, 7 tables, 2 figures.
 
-## Design of draft 0
+## Design
 
 The empirical part is the coding of the two toolkits (Quantus 0.6.0, OpenXAI a1828862), which exists
 now. The corpus search of `../ANALYSIS_PLAN.md` (section 3) is not in this draft: if the author
 chooses it, it becomes a further section and the abstract changes. No result value of Papers A to I
 is printed (ADR-0026, point 4); Paper A is cited for the metric definitions of the worked example.
 
-## Open items (highlighted in yellow in the manuscript)
+## Open items
 
 1. ~~The coding~~ **done 2026-12-28:** derived from the questions of `../CODEBOOK.md`; the build reads
    `../inventory/suite_metrics_coded_final.csv`. The author still has to read

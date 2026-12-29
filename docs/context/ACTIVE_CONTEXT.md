@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-29, by `claude-2026-12-29-j-claims`: Paper J manuscript complete, archived and registered; Paper I plan prespecified.
+**Last updated:** 2026-12-29, by `claude-2026-12-29-session-end`: session handoff; Paper J complete, not submitted.
 
 ## Current objective
 
@@ -134,10 +134,11 @@ Standing task **Task 3 / RCA-001 Phase 2**:
 - `paper/b-rev1-runs` (raw cohort B2 rows and logs, 6,716 files, about 169 MB; merges cleanly) is
   ahead of `main`, **not merged**, and kept on GitHub only (author, 2026-12-01; protected); the
   analyses it feeds are on `main` (`outputs/analysis/paper_b_rev1/`, `revision_1/results/`).
-- **Branches on GitHub (2026-12-21):** `main`, `paper/b-rev1-runs`, `paper/i-analysis-plan`,
-  `pubs/research-ideas-backlog`, `pubs/publication-status-table-2026-12-16` (merged, PR #193) and
-  `claude/compassionate-bell-cdm2q7` (not from this laptop; not checked). On the other machines:
-  `git fetch --prune`, and do not push an old local copy of a deleted branch.
+- **Branches on GitHub (2026-12-29):** `main`, `paper/j-taxonomy` (active), `paper/b-rev1-runs`,
+  `paper/g-runs` (present again; not checked), `pubs/research-ideas-backlog`,
+  `pubs/publication-status-table-2026-12-16` and `pubs/h-submission-2026-12-26` (both merged), and
+  `claude/compassionate-bell-cdm2q7` (defense storyline of Papers A to J; one planning file, not merged). On the
+  other machines: `git fetch --prune`, and do not push an old local copy of a deleted branch.
 - **Research ideas:** the full list (RI-001 to RI-020, with G1 to G12) is in
   `docs/planning/paper_ideas_g2_g6_2026-11-13.md`; `docs/planning/research_ideas.md` only points
   to it. The branch `pubs/research-ideas-backlog` is kept on GitHub (author, 2026-11-30) and takes
@@ -250,30 +251,38 @@ The full list as it stood, with the reason for each: archive `undated-state-sect
   URL and at least 80% date from 2024 or later (`.aceconfig`).
 - **Permissions.** Pushing or merging `main` may be refused to the assistant: try once; if refused, leave it to the author.
 
-## Latest handoff - 2026-12-26, Paper H submitted to JCSI
+## Latest handoff - 2026-12-29, SESSION END (Paper J manuscript complete, archived and registered)
+
+Session of 2026-12-28 and 29 (documentation laptop). Every lock released. Previous handoff: archive `2026-12-26.md`.
 
 - **Completed**
-  - Reviewed Paper H's datasets, design, statistics, metric elbows and Figure 1 with the
-    author. Discussed possible LLM experiments without changing the research plan.
-  - The author completed the final read. PR #201 merged the revised hypotheses, discussion
-    and submission files at `af4b031e4`. Prepared submission instructions for JCSI.
-  - The author submitted Paper H and supplied the portal confirmation and dashboard ID.
-    Updated the Paper H README (PR #204), publication table and active context. Archived
-    the December 21 handoff verbatim and indexed it.
+  - **Paper H:** JCSI editor's timeline and the author's reply recorded (PRs #208, #209).
+  - **Paper J:** lane and ADR-0026 (#210); codebook, inventory of 49 metrics and 45 constructs (#211, #213);
+    codebook rewritten as yes/no questions, context axis coded from the source papers, 45 reference DOIs
+    checked (#217); AAIR template edition with named manuscript, blinded copy, title page, cover letter and
+    copyright form (#218, #219); AI-use declaration worded by the author (#220); release
+    `paper-j-aair-2026-12-28` and its DOI (#221 to #223); 40 claims registered with a CI check (#224);
+    grammar fix (#225).
+  - **Paper I:** status brought up to date (#214, #215, #224). The prespecification (#216) is another session's work.
 - **Current State**
-  - JCSI lists **11066** at **Submission**. The dashboard shows no editorial activity.
-    All eight papers A-H have been submitted. A and E are published and F is accepted.
-  - The eight-page JCSI edition and experimental artifacts remain unchanged since submission.
+  - Paper J: complete, **not submitted**. 12 pages, 45 references, files in
+    `docs/reports/paper_j/aair/submission/`. Zenodo 0.19.0 predates the DOI line and the grammar fix.
+  - Paper I: plan prespecified, no confirmatory run. Papers A to H: unchanged; B, C, D, G and H await their journals.
 - **Next Steps**
-  1. Check for a JCSI message about 11066. If none has arrived, leave Paper H unchanged.
-  2. When the editor responds, record the date and decision in the Paper H README,
-     `docs/context/PUBLICATION_STATUS.md` and this file in their respective lanes.
-  3. If a revision is requested, preserve the submitted edition and plan changes separately.
+  1. Paper J, author: the steps of item 14 (final read, similarity report, letter, form), then submit.
+  2. Paper J, agent, just before submission: look for published versions of the six arXiv-only references.
+  3. After submission: record the date and number in the Paper J README, `PUBLICATION_STATUS.md` and here.
+  4. Paper I: the author approves or refuses the confirmatory run (WP5, item 13).
 - **Blockers/Issues**
-  - No known technical blocker for Paper H. The initial editorial assessment is pending.
-    Paper F's issue and the thesis deposit checks remain open (items 1, 4 and 6).
+  - No technical blocker. Section 3.5 does not mention the author's check of 15 constructs: it is not known
+    whether the sources were opened or only the list was read (item 14).
+  - The declaration omits, by the author's choice, that a language model answered the codebook questions.
+    Section 3.5, the abstract and the limitations state it and must keep doing so.
+  - `claude/compassionate-bell-cdm2q7` (defense storyline) is not merged and has no pull request; the author
+    decides. The Paper J README cites its file, which is not on `main`.
 - **Notes**
-  - Use `docs/reports/paper_h/submission/` for the prepared JCSI files. The portal
-    confirmation did not identify the uploaded files. The LaTeX copies are for checking.
-  - Run `python scripts/pubs/check_lane.py status` and claim the appropriate lane before
-    editing. Keep paper records and shared context in separate commits.
+  - Build: `docs/reports/paper_j/aair/scripts/build_paper_j_aair.py`, `.venv` Python, LibreOffice on PATH. It needs
+    the local AAIR template (not in Git). Do **not** run `build_paper_j_aair_forms.py` once the letter or form is
+    filled in. Never commit the signed form.
+  - When a Paper J phrase with a number changes: commit it on `paper/j-*`, branch `pubs/*` from there, run
+    `scripts/pubs/register_paper_j.py`, commit the registry apart, and open one pull request from `pubs/*`.
