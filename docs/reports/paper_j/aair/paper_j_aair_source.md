@@ -480,10 +480,14 @@ that its first lists were incomplete; further additions are likely when the code
 the wider literature. Third, the
 questions were answered with the assistance of a language model and were settled on the same
 constructs to which they were applied; whether independent coders reach the same codes from the
-questions alone has not been measured, and the questions for human, cost and recourse metrics were not
-exercised, because neither toolkit implements such metrics. Fourth, the context axis records what one
-source paper per metric declares, read for <<n_ctx_arxiv>> of the constructs in the arXiv version; later
-papers may use the metric for other purposes. Finally, the inventory
+questions alone has not been measured. Another model, or the same model on another occasion, could
+also answer differently: the recorded answers can be checked, but the answering step is not exactly
+repeatable. The questions for human, cost and recourse metrics were not exercised, because neither
+toolkit implements such metrics. Fourth, the context axis records what one source paper per metric
+declares, read for <<n_ctx_arxiv>> of the constructs in the arXiv version; later papers may use the metric for
+other purposes. The quotations were selected by the language model: the script confirms that each one
+exists, not that the source declares no other use, so the absence of a use such as audit means that
+none was found. Finally, the inventory
 describes the toolkits at the pinned versions; later versions may add or change metrics.
 
 # 6. Conclusions
