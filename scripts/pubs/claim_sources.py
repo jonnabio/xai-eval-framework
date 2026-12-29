@@ -785,7 +785,44 @@ def resolve(expr: str) -> float:
             raise MissingArtifact(f"paper_h {alias}[{key}].{column}: {exc!r}") from exc
         return value * (float(scale[0][1:]) if scale else 1.0)
 
+    if kind == "paper_j":
+        # Paper J (taxonomy of evaluation metrics): one count of the coding files in
+        # docs/reports/paper_j/inventory/, as its build derives it, addressed as the
+        # placeholders of paper_j_aair_source.md address it.
+        #   paper_j:<name>
+        try:
+            number = paper_j_number(paper_j_build().compute_values()[0][args[0]][0])
+        except KeyError as exc:
+            raise MissingArtifact(f"paper_j {args[0]}: {exc!r}") from exc
+        if number is None:
+            raise MissingArtifact(f"paper_j {args[0]} is not a number")
+        return number
+
     raise MissingArtifact(f"unknown source expression: {expr}")
+
+
+_PAPER_J_BUILD = None
+
+
+def paper_j_build():
+    """The Paper J build, loaded once. Its counts need the standard library only."""
+    global _PAPER_J_BUILD
+    if _PAPER_J_BUILD is None:
+        import importlib.util
+        path = ROOT / "docs" / "reports" / "paper_j" / "aair" / "scripts" / "build_paper_j_aair.py"
+        spec = importlib.util.spec_from_file_location("build_paper_j_aair", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _PAPER_J_BUILD = module
+    return _PAPER_J_BUILD
+
+
+def paper_j_number(printed: str) -> float | None:
+    """The number a printed value stands for ("42", "three"); None if it is not a count."""
+    words = {w: n for n, w in paper_j_build().NUMBER_WORDS.items()}
+    if printed.lower() in words:
+        return float(words[printed.lower()])
+    return float(printed) if printed.isdecimal() else None
 
 
 _PAPER_H_TABLES: dict | None = None

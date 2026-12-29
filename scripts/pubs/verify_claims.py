@@ -54,6 +54,8 @@ _MD_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 _FENCED = re.compile(r"```.*?```", re.DOTALL)
 _INLINE_CODE = re.compile(r"`[^`\n]*`")
 _URL = re.compile(r"https?://\S+|10\.\d{4,}/\S+|zenodo\.\d+", re.IGNORECASE)
+# arXiv identifiers (arXiv:2611.06846). Added 2026-12-29 for the reference list of Paper J.
+_ARXIV = re.compile(r"\barXiv[:\s]\s*\d{4}\.\d{4,5}(?:v\d+)?", re.IGNORECASE)
 _CITEKEY = re.compile(r"@[A-Za-z][A-Za-z0-9_-]*\d{4}[a-z]?")
 # Software version strings with three or more components (scikit-learn 1.7.1,
 # LIME 0.2.0.1). Added 2026-10-02 for the PeerJ computing-infrastructure
@@ -78,7 +80,7 @@ def _literals(text: str) -> set[str]:
 
 def _scannable(text: str) -> str:
     for pattern in (_MD_COMMENT, _FENCED, _TEX_COMMENT, _INLINE_CODE,
-                    _LATEX_CITE, _URL, _CITEKEY, _VERSION, _SECTION):
+                    _LATEX_CITE, _URL, _ARXIV, _CITEKEY, _VERSION, _SECTION):
         text = pattern.sub(" ", text)
     return text
 
