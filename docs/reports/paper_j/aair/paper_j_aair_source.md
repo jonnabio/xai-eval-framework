@@ -393,7 +393,7 @@ explanation gives (local causal relevance). The two targets support different cl
 representativeness score says that the explanation tracks the model's behaviour under the declared
 operator, whereas a high relevance score says that removing the top-ranked features changes the
 prediction, which may be partly an effect of moving the input off the data distribution
-[@nieradzik2024; @edin2025]. Only <<n_modD>> of the <<n_T4>> relevance constructs use a
+[@nieradzik2024; @edin2025]. Only <<n_modD>> of the <<n_T4>> relevance constructs uses a
 distribution-aware replacement. Quantus lists the consistency test, which compares instances,
 under robustness, and its axiomatic category mixes a completeness test with two tests that are
 closer to faithfulness and robustness. OpenXAI's ground-truth metrics take the coefficients of a

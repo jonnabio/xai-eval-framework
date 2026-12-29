@@ -14,7 +14,7 @@ python docs/reports/paper_j/aair/scripts/build_paper_j_aair.py
 | `references.toml` | The references, with the bibliography each one was carried from |
 | `scripts/build_paper_j_aair.py` | Resolves the counts from `../inventory/*.csv`, numbers citations, tables and figures, draws the figures, builds the Word file |
 | `paper_j_aair_resolved.md` | Generated text, for reading and diffing |
-| `generated/claims_paper_j.toml` | Generated: every printed count with its source (not yet in `pub/claim_registry.toml`) |
+| `generated/claims_paper_j.toml` | Generated: every printed count with its source (the numeric ones are in `pub/claim_registry.toml`) |
 | `figures/` | Generated figures |
 | `title_page_source.md` | Text of the title page; edit this file |
 | `submission/paper_j_aair_title_page.docx` | Generated title page: author block and every statement that identifies the author |
@@ -62,5 +62,5 @@ is printed (ADR-0026, point 4); Paper A is cited for the metric definitions of t
    numeric limit. Decided by the author the same day: research article; a manuscript with the author's name and
    a blinded copy, plus a title page.
 7. **Turkish title:** machine-assisted; ask the editorial office to correct it, as for Paper E.
-8. **Claims:** register `generated/claims_paper_j.toml` in `pub/claim_registry.toml` through a
-   `pubs/*` branch once the coding is final.
+8. ~~Claims~~ **registered 2026-12-29** (PR #224). When a phrase with a number changes, run
+   `scripts/pubs/register_paper_j.py` again; CI fails until the registry has the new phrase.
