@@ -43,8 +43,11 @@ is printed (ADR-0026, point 4); Paper A is cited for the metric definitions of t
    who uses only the questions would let section 3.5 and the limitation be strengthened.
 3. **Generative-AI declaration:** text drafted in the manuscript; the author confirms it against the journal's policy.
 4. **Release tag and archive DOI** (Data Availability).
-5. **References:** DOIs carried from the repository's verified bibliographies, not re-resolved
-   (doi.org blocked in this session). Re-check each before submission.
+5. ~~References~~ **checked 2026-12-28:** all 45 DOIs resolve at doi.org; title, authors, year, volume,
+   issue and pages compared with Crossref or DataCite. Fixed: `gu2024` now cites the published version (The
+   Innovation), three page ranges added, `hedstrom2023` links to its arXiv DOI (JMLR issues none).
+   Six entries are arXiv-only; look for published versions again just before submission. Not
+   checked: whether each cited work supports the sentence that cites it.
 6. **AAIR rules** recorded from Paper E (`../VENUE_AAIR.md`): re-check on the live page, including the
    article type (research or review).
 7. **Turkish title:** machine-assisted; ask the editorial office to correct it, as for Paper E.
