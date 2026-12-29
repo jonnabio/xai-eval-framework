@@ -18,6 +18,9 @@ python docs/reports/paper_j/aair/scripts/build_paper_j_aair.py
 | `figures/` | Generated figures |
 | `title_page_source.md` | Text of the title page; edit this file |
 | `submission/paper_j_aair_title_page.docx` | Generated title page: author block and every statement that identifies the author |
+| `scripts/build_paper_j_aair_forms.py` | Builds the cover letter and the copyright form. **Do not run it again once the author has filled them in** |
+| `submission/paper_j_aair_cover_letter.docx` | Cover letter; reviewers and date left for the author |
+| `submission/paper_j_aair_copyright_form.docx` | Copyright and conflict-of-interest form; dates and signatures left for the author. Do not commit the signed copy |
 | `submission/paper_j_aair_manuscript.docx` | Generated **anonymous** manuscript in the AAIR layout; the build fails if the author is identifiable outside the reference list (`.pdf` beside it is a LibreOffice print for the page count) |
 
 The journal's template file is not in the repository. The layout is taken from the submitted Paper E

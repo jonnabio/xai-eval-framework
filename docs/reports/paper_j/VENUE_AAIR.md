@@ -34,7 +34,7 @@ cover-letter and copyright files were not opened. Rows marked "Paper E" come fro
 | **Blind review** | Home page: "double-blind review"; author details "in a separate document"; acknowledgements removed. The template nevertheless has an author block | **Anonymous manuscript plus separate title page** (author, 2026-12-28). No author block, name, e-mail or repository link; own papers cited in the third person. Paper E carried the author block |
 | **Layout** | Page: two columns, Cambria 9 pt, A4. Paper E followed the template file instead (one column, Times New Roman 10 pt) | Follows Paper E. The disagreement seen in October is still there |
 | Similarity | Report uploaded with the manuscript, at most 20% | To do |
-| Submission files | Manuscript (Word), title page, similarity report, cover letter naming three possible reviewers, copyright form | Manuscript and title page built; the others to do |
+| Submission files | Manuscript (Word), title page, similarity report, cover letter naming three possible reviewers, copyright form | Manuscript, title page, cover letter and copyright form built; reviewers, dates, signatures and similarity report to do |
 | Generative AI, funding, author contributions, data availability, ORCID, preprints | Not mentioned on the pages read | The AI-use declaration stays, on the author's own account |
 | Fees | "No fee is charged from the author or institution under any name." | |
 
