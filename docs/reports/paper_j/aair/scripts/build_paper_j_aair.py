@@ -697,7 +697,7 @@ def build_docx(meta, blocks, V, citer, refs, figs, labels, tables, blind):
 
 HYPERLINK = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink"
 IDENTITY = re.compile(r"herrera|v[áa]squez|herrero|uceda|jonna|jonathan|unade|universidad americana|"
-                      r"0000-0002-7149|xai-eval-framework|doctoral", re.I)
+                      r"0000-0002-7149|xai-eval-framework|zenodo\.25737870|doctoral", re.I)
 
 
 def check_blind(path):

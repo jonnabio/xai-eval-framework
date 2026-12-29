@@ -50,8 +50,9 @@ is printed (ADR-0026, point 4); Paper A is cited for the metric definitions of t
 2. **Agreement check.** The manuscript reports none and states it as a limitation. An independent coder
    who uses only the questions would let section 3.5 and the limitation be strengthened.
 3. ~~Generative-AI declaration~~ **worded by the author, 2026-12-28.**
-4. **Release tag and archive DOI** (title page). Funding: none (author, 2026-12-28). The named manuscript
-   prints the same pending tag.
+4. ~~Release tag and archive DOI~~ **done 2026-12-28:** release `paper-j-aair-2026-12-28`, Zenodo 0.19.0,
+   https://doi.org/10.5281/zenodo.25737870. Funding: none (author, 2026-12-28). The archived copy of the
+   manuscript predates the DOI, so it does not print it.
 5. ~~References~~ **checked 2026-12-28:** all 45 DOIs resolve at doi.org; title, authors, year, volume,
    issue and pages compared with Crossref or DataCite. Fixed: `gu2024` now cites the published version (The
    Innovation), three page ranges added, `hedstrom2023` links to its arXiv DOI (JMLR issues none).
