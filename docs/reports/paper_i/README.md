@@ -1,6 +1,6 @@
 # Paper I: attribution stability under retraining (RI-002 / G3)
 
-**Status:** **prespecified (2026-12-28)**. WP1 literature review (PR #203), WP2 implementation &
+**Status:** **prespecified (2026-12-28; prespecified at commit `030db449e`)**. WP1 literature review (PR #203), WP2 implementation &
 24 invariant tests (PR #207), and WP3 pilot (PR #212) are complete. Budgets are locked in
 [paper_i_config.toml](paper_i_config.toml) and [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) (`KernelSHAP
 nsamples = 4096`; `LIME num_samples = 10000`, with LIME shortfall on `adult` RF/XGB/MLP

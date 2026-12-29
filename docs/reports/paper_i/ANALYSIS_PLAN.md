@@ -6,7 +6,7 @@ training algorithm's randomness, from the training data, from the explainer's ow
 from the instance?
 **Working title:** *Same accuracy, different explanation? Separating retraining variance from
 explainer noise in tabular attributions.*
-**Status:** **Prespecified, 2026-12-28.** Draft 0 (2026-12-20) proposals were accepted on
+**Status:** **Prespecified, 2026-12-28** (prespecified at commit `030db449e`). Draft 0 (2026-12-20) proposals were accepted on
 2026-12-21 *(author, 2026-12-21)*; Draft 2 revisions *(author, 2026-12-22)*, test sidedness and
 variance-split edge-case rules *(author, 2026-12-26)*, and seven WP2 implementation clarifications
 *(author, 2026-12-27)* were incorporated before the WP3 pilot (PR #212). Budgets are now locked
