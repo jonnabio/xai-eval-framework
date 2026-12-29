@@ -102,6 +102,9 @@ def resolve_work_dir(cfg: dict[str, Any], override: Path | None = None) -> Path:
     return override.resolve() if override is not None else (lib.ROOT / cfg["run"]["work_dir"])
 
 
+FULL_FAMILY_PRIORITY = {"rf": 0, "mlp": 1, "xgb": 2, "lr": 3}
+
+
 def build_shards(
     stage: str,
     cfg: dict[str, Any],
@@ -124,7 +127,19 @@ def build_shards(
     if families_filter:
         families = [f for f in families if f in set(families_filter)]
 
-    return [{"stage": stage, "dataset": d, "family": f} for d in datasets for f in families]
+    shards = [{"stage": stage, "dataset": d, "family": f} for d in datasets for f in families]
+    if stage == "full":
+        # Largest expected cost first: descending encoded_p, then rf -> mlp -> xgb -> lr,
+        # ties broken by dataset name for determinism (PI decision, 2026-12-28).
+        p_by_ds = {d["key"]: int(d["encoded_p"]) for d in cfg["dataset"]}
+        shards.sort(
+            key=lambda sh: (
+                -p_by_ds[sh["dataset"]],
+                FULL_FAMILY_PRIORITY[sh["family"]],
+                sh["dataset"],
+            )
+        )
+    return shards
 
 
 def shard_dir(sh: dict[str, Any], base_dir: Path) -> Path:

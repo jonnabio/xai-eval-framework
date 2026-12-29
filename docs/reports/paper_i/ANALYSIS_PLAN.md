@@ -1,4 +1,4 @@
-# Paper I (RI-002 / G3): analysis plan, draft 2
+# Paper I (RI-002 / G3): analysis plan (prespecified)
 
 **Question.** For a fixed dataset and model family, how much does a feature attribution change
 when the model is retrained to the same accuracy, and how much of that change comes from the
@@ -6,13 +6,12 @@ training algorithm's randomness, from the training data, from the explainer's ow
 from the instance?
 **Working title:** *Same accuracy, different explanation? Separating retraining variance from
 explainer noise in tabular attributions.*
-**Status:** Draft 2, 2026-12-22. **Not prespecified.** Draft 0 of 2026-12-20 left ten design items
-open; the author accepted every proposal on 2026-12-21, each marked *(author, 2026-12-21)*.
-Draft 2 incorporates six PI-approved revisions marked *(author, 2026-12-22)*, explicit test
-sidedness and variance-split edge-case rules confirmed *(author, 2026-12-26)*, and seven WP2
-implementation clarifications decided *(author, 2026-12-27)*. Still open before the
-plan is prespecified: Sec. 10, items 3 to 5. The plan becomes binding only when it is committed
-with status "prespecified", before the pilot ends and before any confirmatory run.
+**Status:** **Prespecified, 2026-12-28** (prespecified at commit `030db449e`). Draft 0 (2026-12-20) proposals were accepted on
+2026-12-21 *(author, 2026-12-21)*; Draft 2 revisions *(author, 2026-12-22)*, test sidedness and
+variance-split edge-case rules *(author, 2026-12-26)*, and seven WP2 implementation clarifications
+*(author, 2026-12-27)* were incorporated before the WP3 pilot (PR #212). Budgets are now locked
+from the pilot *(pilot, 2026-12-28; PR #212)*. **Any later change is a documented deviation,
+recorded in this plan with its date and reason, and never applied silently.**
 **Lane:** `paper-i` (`paper/i-*`), owning `docs/reports/paper_i/**`, `experiments/exp_i/**`,
 `outputs/analysis/paper_i/**`, `docs/planning/paper_i_*`, `scripts/paper_i_*`,
 `tests/analysis/test_paper_i_*` (`scripts/pubs/lanes.toml`).
@@ -101,8 +100,8 @@ grids where every model is within tolerance. ε = 0.01 *(author, 2026-12-21)*.
   bootstrap sample, explainer, repeat)` draws its own explainer seed from a `SeedSequence`. No
   explainer seed is shared across models for the same repeat index. The model-seed and bootstrap
   streams stay independent, as in Draft 1.
-- **Budgets:** KernelSHAP `nsamples` and LIME `num_samples` are set by the pilot (Sec. 6), not taken
-  from Paper H.
+- **Budgets:** KernelSHAP `nsamples = 4096` and LIME `num_samples = 10000`, set by the WP3 pilot
+  under the Sec. 6 rule *(pilot, 2026-12-28; PR #212)*, not taken from Paper H.
 
 ## 5. Outcomes and hypotheses
 
@@ -202,12 +201,19 @@ dataset, model and explainer before any test, as in Papers F and G.
   16 real datasets *(code citation added 2026-12-24)*.
 - **Pant (2026, preprint):** bootstrap only; compares input noise against retraining.
 
-## 6. Pilot (before the plan is prespecified)
+## 6. Pilot results and locked budgets (PR #212)
 
-- **Datasets:** phoneme (narrow, $p = 5$, $k = 2$) and adult (wide, $k = 5$); 10 instances; full
-  5 × 5 grid for every family.
-- **Purpose:** timing; the semantics check of Sec. 4 (TreeSHAP against KernelSHAP at a large
-  budget, same output); the AUC spread per grid; the budget choice below.
+- **Datasets:** phoneme (narrow, $p = 5$, $k = 2$) and adult (wide, $p = 84$, $k = 5$); 10 instances;
+  full 5 × 5 grid for every family (8/8 shards completed on `JonaAsusROG` in 28 min 25 s at
+  `--jobs 7`, 0 failures, 0 convergence warnings, 160/160 models within $\varepsilon = 0.01$ of grid
+  median test AUC; full details in [PILOT_REPORT.md](PILOT_REPORT.md)).
+- **Semantics check** *(pilot, 2026-12-28; PR #212)*: exact interventional TreeSHAP and KernelSHAP
+  (`l1_reg=False`, `nsamples = 2048`) agreed **exactly** on `phoneme` for both RF (`probability`)
+  and XGBoost (`log_odds`; `max_abs_diff = 0.0`, `nMAE = 0.0`, median Spearman `1.0`). On `adult`,
+  XGBoost agreed closely (`max_abs_diff = 0.0047`, `nMAE = 0.018`, median Spearman `0.93`), and
+  the RF gap (median Spearman `0.79`, `max_abs_diff = 0.0106`) is no larger than KernelSHAP's own
+  repeat-to-repeat agreement at the same budget (`0.73`), so it reflects sampling noise on near-zero
+  one-hot columns, not a semantic mismatch.
 - **Budget rule** *(author, 2026-12-21; updated to top-$k$, author, 2026-12-22; family/worker
   rule confirmed, author, 2026-12-27)*: one budget per explainer — the smallest `nsamples` on
   {512, 1024, 2048, 4096} (and `num_samples` on {1000, 2500, 5000, 10000} for LIME) at which **all
@@ -217,22 +223,33 @@ dataset, model and explainer before any test, as in Papers F and G.
   the largest value within the ceiling is used and the shortfall is reported. Note: on `phoneme`
   ($p = 5$), KernelSHAP is exact at every budget (all 32 coalitions, repeat share 0), which is
   reported and not changed *(author, 2026-12-27)*.
+- **Locked budgets** *(pilot, 2026-12-28; PR #212)*:
+  - **KernelSHAP (`l1_reg=False`):** **`nsamples = 4096`** (`shortfall = False`; all 8 pilot cells
+    reached `1.000` between-repeat top-$k$ Jaccard; `adult/mlp` was `0.889` at `1024` and `2048`).
+  - **LIME (`discretize_continuous=False`, `kernel_width=3.0`):** **`num_samples = 10000`**
+    (`shortfall = True`). LIME did not reach the 0.9 repeat target on `adult` for RF, XGBoost and
+    MLP at any grid budget (plateauing at about `0.78`, `0.7778`; `adult/lr` reached `1.000` at
+    `10000`), so the largest grid budget (`10000`) is used and the shortfall is reported in the
+    paper. The budget grid is **not** extended after the pilot.
 - Pilot outputs are kept under `experiments/exp_i/pilot/` and never enter the confirmatory analysis.
 
-## 7. Compute (estimate, to be replaced by the pilot)
+## 7. Compute and full-run scheduling (pilot projection, PR #212)
 
-- **Fits:** 16 datasets × (3 families × 25 + LR × 5) = 1,280 models. The MLP on the largest
-  tables (adult, credit_default, electricity, amazon_employee) is the main cost.
-- **Explanations:** TreeSHAP 16 × 2 × 25 × 100 = 80,000 (exact, cheap). KernelSHAP
-  1,280 models × 100 instances × 3 repeats = 384,000; LIME the same.
-- **Time:** at Paper H's measured speed on the experiment laptop (about 0.15 s per KernelSHAP
-  explanation with K = 50 and 512 coalitions, 7 jobs), KernelSHAP alone is roughly 3 to 10 hours
-  depending on the budget and K the pilot selects; LIME of the same order. Expected total: one to
-  three days, sharded by dataset × family. Ceiling: 4 days of estimated run time, beyond which the
-  grid or the instance count is reduced before the run *(author, 2026-12-21)*.
-- **Host:** experiment laptop (Windows, Ryzen 5 4600H), as for Paper H, run with 7 workers
-  (`--jobs 7`) for both the pilot and the full run *(author, 2026-12-27)*; versions recorded per
-  row.
+- **Fits:** 16 datasets × (3 families × 25 + LR × 5) = 1,280 models.
+- **Explanations:** TreeSHAP 16 × 2 × 25 × 100 = 80,000 (exact). KernelSHAP (`nsamples = 4096`)
+  1,280 models × 100 instances × 3 repeats = 384,000; LIME (`num_samples = 10000`) 384,000.
+- **Time (pilot projection at 7 workers)** *(pilot, 2026-12-28; PR #212)*: **about 16 to 35 hours**
+  total wall time at `--jobs 7` (automated unweighted pilot projection `15.7 h`: `13.22 h`
+  KernelSHAP + `1.66 h` LIME + fits/TreeSHAP; family-weighted width-scaled 16-dataset estimate
+  `~18.3 h`; conservative all-`adult`-rate upper bound `~35.0 h`). The **4-day (96-hour) ceiling
+  holds** with a > 2.7× margin.
+- **Full-run scheduling** *(author, 2026-12-28)*: run with **`--jobs 7`** (single-threaded
+  BLAS/OpenMP per worker), sharded by `dataset × family`, with shards ordered from the **largest
+  expected cost first** (widest tables first, RF and MLP first) so heavy shards such as
+  `amazon_employee/rf` and `adult/rf` start immediately and avoid tail stragglers.
+- **Host:** experiment laptop (`JonaAsusROG`, Windows, AMD Ryzen 5 4600H, 31.4 GiB RAM), as for
+  Paper H and the WP3 pilot, run with 7 workers (`--jobs 7`) *(author, 2026-12-27)*; versions and
+  commit hash recorded per shard.
 
 ## 8. Thesis
 
@@ -254,22 +271,30 @@ after the results.
 | Overlap with Papers E, F, G | Sec. 1 boundaries; no reprinted value; checked before submission |
 | Novelty against existing retraining-variability work | DOI-verified literature search completed in WP1 ([LITERATURE.md](LITERATURE.md), PR #203; $\ge 80\%$ from 2024 or later); preprints rechecked before submission |
 
-## 10. Before this plan is prespecified
+## 10. Prespecification checklist (all items complete)
 
 1. ~~The author decides every open design item.~~ Done: all Draft 1 proposals accepted (author,
    2026-12-21); Draft 2 revisions accepted (author, 2026-12-22); test sidedness and variance-split
-   zero-variance/weight rules confirmed (author, 2026-12-26).
+   zero-variance/weight rules confirmed (author, 2026-12-26); seven WP2 clarifications decided
+   (author, 2026-12-27).
 2. ~~Literature search, DOI-verified, framing H1 to H4 against prior work on explanation variability
    under retraining and the Rashomon set (Laberge et al., 2023, already cited in Paper A, is a
    starting point).~~ Done: [LITERATURE.md](LITERATURE.md) and [references.bib](references.bib)
    (WP1, PR #203, merged).
-3. Code: `scripts/paper_i_*` (runner, semantics table, analysis) with tests, reusing the Paper F/H
-   loader and the per-replicate refit pattern; never the EXP2 runner (RCA-006). The WP2 tests must
-   also check *(author, 2026-12-22)*: (i) that the per-instance ANOVA recovers known components on
-   simulated balanced data, (ii) that no explainer seed is shared across models, and (iii) the
-   $k = \min(5, \lfloor p / 2 \rfloor)$ rule per dataset.
-4. Pilot run (author's approval), then the budget and ceiling fixed in this plan.
-5. Plan committed as "prespecified", with its commit recorded, before the confirmatory run.
+3. ~~Code: `scripts/paper_i_*` (runner, semantics table, analysis) with tests, reusing the Paper F/H
+   loader and the per-replicate refit pattern; never the EXP2 runner (RCA-006), including the three
+   mandatory WP2 invariants and zero-variance/weight checks.~~ Done: `scripts/paper_i_*.py` and
+   `tests/analysis/test_paper_i_*.py` (24 tests passing) + end-to-end smoke run (WP2, PR #207,
+   merged).
+4. ~~Pilot run (author's approval), then the budget and ceiling fixed in this plan.~~ Done: WP3
+   pilot on `phoneme` and `adult` (8/8 shards, 28 min 25 s at `--jobs 7`, PR #212, merged;
+   [PILOT_REPORT.md](PILOT_REPORT.md)), locking KernelSHAP `nsamples = 4096` and LIME
+   `num_samples = 10000` (with LIME shortfall on `adult` RF/XGB/MLP documented) within the 4-day
+   ceiling.
+5. ~~Plan committed as "prespecified", with its commit recorded, before the confirmatory run.~~
+   Done: WP4 prespecification (2026-12-28); prespecification commit hash recorded in the status
+   line above and in [README.md](README.md). Any later change is a documented deviation, recorded
+   in this plan with its date and reason, and never applied silently.
 
 ---
 
@@ -284,3 +309,4 @@ after the results.
 - **7. Bookkeeping (Sec. 9, Sec. 10 & README):** updated status to Draft 2, marked WP1 done (PR #203), and added three mandatory WP2 test invariants to Sec. 10 *(author, 2026-12-22)*.
 - **8. Variance-split zero-variance & weight rule (Sec. 5):** specified that features with zero total variance at an instance have undefined shares and weight 0 (excluded from that instance's average), and that feature weights (mean $|\text{attribution}|$) are computed on the L1-normalised vectors used by the split *(author, 2026-12-26)*.
 - **9. WP2 implementation clarifications (Sec. 3–7):** confirmed LIME contribution scaling $w_j(x_j - \mu_j)/s_j$, exclusion and count reporting of all-zero-variance instances, mean-over-pairs then median-over-instances aggregation for pairwise agreement metrics, `1e-12` zero-sign tolerance, all-four-families-on-both-datasets pilot budget rule projected at 7 workers (`--jobs 7` for pilot and full runs), shared `R = 5` bootstrap samples across families per dataset, identical ANOVA rules for global importance, and documented that KernelSHAP on `phoneme` ($p = 5$) is exact (32 coalitions, repeat share 0; reported, not changed) *(author, 2026-12-27)*.
+- **10. Draft 2 → Prespecified (Sec. 4, 6, 7, 10):** locked budgets from WP3 pilot (PR #212) under the 2026-12-27 rule (`kernelshap_nsamples = 4096`, `lime_num_samples = 10000`), documented LIME's shortfall on `adult` RF/XGB/MLP (~0.78; grid not extended), recorded semantics-check findings (exact on `phoneme`; `adult/rf` 0.79 gap within KernelSHAP's own 0.73 repeat agreement), replaced compute estimate with 16–35 h 7-worker pilot projection (4-day ceiling holds) and largest-cost-first shard ordering (widest tables, RF and MLP first), marked Sec. 10 items 3–5 done, and froze the plan as prespecified with deviation-logging rule *(pilot, 2026-12-28; PR #212; author, 2026-12-28)*.

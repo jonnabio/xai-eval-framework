@@ -169,7 +169,8 @@ def test_plan_sec10_iii_top_k_rule_across_all_16_datasets():
 def test_rca006_no_exp2_runner_import_and_full_stage_requires_budgets():
     """Guard checks:
     - No Paper I script imports `src.experiment.runner` (RCA-006).
-    - `--stage full` refuses to run while placeholder budgets are 0.
+    - Prespecified budgets (4096 / 10000) are locked in config and `_stage_params("full", cfg)` succeeds.
+    - Passing `ks_override=0` or `lime_override=0` still refuses the full stage.
     """
     for script in sorted(SCRIPTS_DIR.glob("paper_i_*.py")):
         text = script.read_text(encoding="utf-8")
@@ -177,7 +178,73 @@ def test_rca006_no_exp2_runner_import_and_full_stage_requires_budgets():
         assert "import src.experiment.runner" not in text
 
     cfg = lib.load_config()
-    assert cfg["explainers"]["kernelshap_nsamples"] == 0
-    assert cfg["explainers"]["lime_num_samples"] == 0
+    assert cfg["explainers"]["kernelshap_nsamples"] == 4096
+    assert cfg["explainers"]["lime_num_samples"] == 10000
+    params = runner._stage_params("full", cfg)
+    assert params["kernelshap_nsamples"] == 4096
+    assert params["lime_num_samples"] == 10000
+
     with pytest.raises(ValueError, match="prespecified"):
-        runner._stage_params("full", cfg)
+        runner._stage_params("full", cfg, ks_override=0)
+    with pytest.raises(ValueError, match="prespecified"):
+        runner._stage_params("full", cfg, lime_override=0)
+
+
+def test_full_stage_shard_order_deterministic_complete_and_seed_invariant():
+    """PI decision (2026-12-28): `build_shards("full", ...)` sorts by descending `encoded_p`,
+    then family `rf -> mlp -> xgb -> lr`, ties broken by dataset name; smoke and pilot keep
+    config order; shard set and derived seeds are invariant to order.
+    """
+    cfg = lib.load_config()
+    full_a = runner.build_shards("full", cfg)
+    full_b = runner.build_shards("full", cfg)
+
+    # (a) First full shard is amazon_employee/rf and order is deterministic
+    assert full_a == full_b
+    assert full_a[0] == {"stage": "full", "dataset": "amazon_employee", "family": "rf"}
+    assert full_a[1] == {"stage": "full", "dataset": "amazon_employee", "family": "mlp"}
+    assert full_a[2] == {"stage": "full", "dataset": "amazon_employee", "family": "xgb"}
+    assert full_a[3] == {"stage": "full", "dataset": "amazon_employee", "family": "lr"}
+    # Tie on encoded_p = 37 (pc3 vs pc4): family rf -> mlp -> xgb -> lr, ties broken by dataset name
+    p37 = [(sh["dataset"], sh["family"]) for sh in full_a if sh["dataset"] in ("pc3", "pc4")]
+    assert p37 == [
+        ("pc3", "rf"), ("pc4", "rf"),
+        ("pc3", "mlp"), ("pc4", "mlp"),
+        ("pc3", "xgb"), ("pc4", "xgb"),
+        ("pc3", "lr"), ("pc4", "lr"),
+    ]
+    # Smoke and pilot remain in config order (phoneme/lr first)
+    assert runner.build_shards("smoke", cfg)[0] == {"stage": "smoke", "dataset": "phoneme", "family": "lr"}
+    assert runner.build_shards("pilot", cfg)[0] == {"stage": "pilot", "dataset": "phoneme", "family": "lr"}
+
+    # (b) Exact same set of 64 full shards before and after sorting
+    expected_pairs = {(d["key"], f) for d in cfg["dataset"] for f in cfg["families"]}
+    actual_pairs = {(sh["dataset"], sh["family"]) for sh in full_a}
+    assert len(full_a) == 64
+    assert actual_pairs == expected_pairs
+
+    # (c) Derived model, bootstrap, and explainer seeds depend only on shard identity, not position
+    split_seed = int(cfg["split_seed"])
+    unsorted_full = [{"stage": "full", "dataset": d["key"], "family": f} for d in cfg["dataset"] for f in cfg["families"]]
+
+    def _seeds_for_shard(sh: dict[str, str]) -> tuple[list[int], list[int], list[int]]:
+        ds_id = int(lib.dataset_entry(sh["dataset"], cfg)["id"])
+        fam = sh["family"]
+        S_eff = lib.family_seed_count(fam, 5)
+        m_seeds = [lib.model_seed_for(split_seed, ds_id, fam, s) for s in range(S_eff)]
+        b_seeds = [lib.bootstrap_seed_for(split_seed, ds_id, r) for r in range(5)]
+        e_seeds = [
+            lib.explainer_seed_for(split_seed, ds_id, fam, s, r, exp, j, 4096, i)
+            for s in range(S_eff)
+            for r in range(2)
+            for exp in ("kernelshap", "lime")
+            for j in range(3)
+            for i in range(3)
+        ]
+        return m_seeds, b_seeds, e_seeds
+
+    for target in ({"stage": "full", "dataset": "amazon_employee", "family": "rf"}, {"stage": "full", "dataset": "phoneme", "family": "xgb"}):
+        idx_sorted = full_a.index(target)
+        idx_unsorted = unsorted_full.index(target)
+        assert idx_sorted != idx_unsorted
+        assert _seeds_for_shard(full_a[idx_sorted]) == _seeds_for_shard(unsorted_full[idx_unsorted])
