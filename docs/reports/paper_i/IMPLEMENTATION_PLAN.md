@@ -3,7 +3,7 @@
 **Date:** 2026-12-27
 **Role:** Architect (plan) -> Developer (implementation and tests)
 **Lane:** `paper-i` (`paper/i-wp2-code`)
-**Governing specification:** [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) (Draft 2, approved 2026-12-22; sidedness and zero-variance/weight rules confirmed 2026-12-26; seven WP2 implementation decisions confirmed 2026-12-27; **not yet prespecified**) and [AGENT_BRIEF_GEMINI.md](AGENT_BRIEF_GEMINI.md) Sec. 3 WP2. Where the brief and Draft 2 differ, Draft 2 governs. Sakana is not used. `src/experiment/runner.py` (EXP2 runner, RCA-006) is never imported or reused.
+**Governing specification:** [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) (**Prespecified, 2026-12-28**; Draft 2 approved 2026-12-22; sidedness and zero-variance/weight rules confirmed 2026-12-26; seven WP2 decisions confirmed 2026-12-27; WP3 pilot budgets locked 2026-12-28 from PR #212) and [AGENT_BRIEF_GEMINI.md](AGENT_BRIEF_GEMINI.md) Sec. 3. Where the brief and the prespecified plan differ, the prespecified plan governs. Sakana is not used. `src/experiment/runner.py` (EXP2 runner, RCA-006) is never imported or reused.
 
 ---
 
@@ -57,7 +57,7 @@ For each `(dataset, family, explainer, instance i, feature f)`:
 6. **Global importance ANOVA (Secondary 6(b)):** uses the exact same L1-normalised balanced random-effects ANOVA and zero-variance/weight rules *(author, 2026-12-27)*.
 7. **Pairwise agreement & sign tolerance:** between-retraining and between-repeat top-$k$ Jaccard, Spearman, and sign agreement (`zero_sign_tol = 1e-12`, `sign(0) = 0`) take the **mean** over pairs within each instance (`per_instance_mean_*`), then the **median** over instances (`median_*`) *(author, 2026-12-27)*.
 8. **LIME contributions:** `c_j = w_j * (x_j - mu_j) / s_j` using LIME's fitted scaler mean/scale *(author, 2026-12-27)*.
-9. **Pilot budget rule & workers:** one budget per explainer — smallest grid value where all four families reach 0.9 between-repeat top-$k$ Jaccard on both pilot datasets within the 4-day ceiling projected at **7 workers** (`--jobs 7`, also the default worker count for `--stage pilot` and `--stage full`); otherwise largest grid value within the ceiling with shortfall reported *(author, 2026-12-27)*.
+9. **Pilot budget rule, locked budgets & full-run scheduling:** one budget per explainer — smallest grid value where all four families reach 0.9 between-repeat top-$k$ Jaccard on both pilot datasets within the 4-day ceiling projected at **7 workers** (`--jobs 7`, default worker count for `--stage pilot` and `--stage full`); otherwise largest grid value within the ceiling with shortfall reported *(author, 2026-12-27)*. From the WP3 pilot (PR #212), locked budgets are **`kernelshap_nsamples = 4096`** (all 8 pilot cells reach `1.000`) and **`lime_num_samples = 10000`** (LIME shortfall on `adult` RF/XGB/MLP at ~0.78 reported; grid not extended), projecting **~16–35 hours** at `--jobs 7` (inside the 96-hour ceiling). In `paper_i_run.py`, `build_shards("full", ...)` sorts the 64 full-run shards deterministically by **descending `encoded_p`**, then family priority **`rf -> mlp -> xgb -> lr`**, breaking ties by **dataset name** (order only — no change to shard contents, seeds, budgets, or outputs; applied to `"full"` only, leaving `smoke` and `pilot` in config order) *(pilot, 2026-12-28; PR #212; author, 2026-12-28)*.
 10. **`phoneme` exactness note:** on `phoneme` ($p = 5$), KernelSHAP enumerates all $2^5 = 32$ coalitions and is exact at every budget (repeat share 0); this is reported and not changed *(author, 2026-12-27)*.
 
 ---
