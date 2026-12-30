@@ -1,0 +1,80 @@
+{
+  "stage": "full",
+  "dataset": "phoneme",
+  "openml_id": 1489,
+  "family": "xgb",
+  "output_space": "log_odds",
+  "split_seed": 20261220,
+  "n_train": 4323,
+  "n_test": 1081,
+  "n_instances": 100,
+  "background_size": 100,
+  "encoded_p": 5,
+  "top_k": 2,
+  "grid_S_eff": 5,
+  "grid_R": 5,
+  "kernelshap_repeats": 3,
+  "lime_repeats": 3,
+  "kernelshap_l1_reg": false,
+  "kernelshap_nsamples": 4096,
+  "lime_num_samples": 10000,
+  "pilot_kernelshap_budget_grid": null,
+  "pilot_lime_budget_grid": null,
+  "median_test_auc": 0.935501,
+  "auc_spread": 0.005871,
+  "n_within_tolerance": 25,
+  "n_models": 25,
+  "n_convergence_warnings": 0,
+  "collinearity": {
+    "median_abs_spearman_r": 0.13716693274237513,
+    "max_abs_spearman_r": 0.32024117982368455,
+    "condition_number": 1.8066224062463352
+  },
+  "semantics_check": {},
+  "n_explainer_seeds": 15000,
+  "explainer_seeds_unique": true,
+  "explainer_seed_coincidences": {
+    "count": 1,
+    "pairs": [
+      [
+        {
+          "s": 2,
+          "r": 3,
+          "explainer": "lime",
+          "repeat": 2,
+          "instance": 66,
+          "seed": 328252347
+        },
+        {
+          "s": 3,
+          "r": 3,
+          "explainer": "kernelshap",
+          "repeat": 1,
+          "instance": 6,
+          "seed": 328252347
+        }
+      ]
+    ]
+  },
+  "explainer_seeds_sha256": "73f04c8e1e424cf2fcb580265a12ff4db975bf9d381a4dbc967583660d5258f2",
+  "timings": {
+    "fit_seconds": 2.781,
+    "treeshap_seconds": 5.156,
+    "kernelshap_seconds": 71.874,
+    "lime_seconds": 470.851,
+    "total_wall_seconds": 554.968
+  },
+  "host": "JonaAsusROG",
+  "commit": "d5790324a931",
+  "versions": {
+    "python": "3.11.11",
+    "os": "Windows 10",
+    "numpy": "2.2.6",
+    "scipy": "1.16.3",
+    "scikit_learn": "1.7.1",
+    "xgboost": "3.1.2",
+    "shap": "0.50.0",
+    "lime": "0.2.0.1"
+  },
+  "completed_utc": "2026-12-30T13:56:51Z"
+}
