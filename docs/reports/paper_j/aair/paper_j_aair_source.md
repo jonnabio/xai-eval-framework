@@ -294,9 +294,9 @@ modifier S on the base metric, not as separate constructs.
 ## 3.5. Coding Procedure
 
 The questions were answered for each construct from the toolkit's documentation and source code at
-the pinned version. A large language model gave the answers and selected the quotations for the
-context axis; each answer is recorded with its basis in the source, and a script derives the codes
-from the answers. A second script confirmed that each quotation appears on the stated page of the
+the pinned version. Each answer is recorded with its basis in the source, and a script derives the codes
+from the answers. A second script confirmed that each quotation used
+for the context axis appears on the stated page of the
 source paper, with one exception, the source of the AUC metric, which was read only through its
 abstract.
 
