@@ -28,9 +28,7 @@ the use their sources declare, <<n_C6>> constructs serve to evaluate or compare 
 <<n_C4>> to inspect a model, and none to support audit, real-time use or recourse. No construct
 measures cost, human reception or recourse, and none relies on a user study or an automated judge.
 Constructs under one toolkit category, such as faithfulness, answer different questions. A reporting
-checklist is proposed, so that a score is stated with its operator and the claim it admits. The
-coding was assisted by a language model, and its agreement with independent coders remains to be
-measured.
+checklist is proposed, so that a score is stated with its operator and the claim it admits.
 @end
 
 @keywords: Explainable artificial intelligence; evaluation metrics; taxonomy; faithfulness; robustness; benchmarking.
