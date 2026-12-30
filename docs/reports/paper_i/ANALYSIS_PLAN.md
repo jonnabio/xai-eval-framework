@@ -298,6 +298,22 @@ after the results.
 
 ---
 
+## Deviations (post-prespecification)
+
+### Deviation 1 — Explainer-seed uniqueness check scope (2026-12-29; timing update 2026-12-30)
+
+- **Date & approval:** Approved by the PI on **2026-12-29** *(author, 2026-12-29)*; early stop of `electricity/rf` after `compas/rf` finished approved on **2026-12-30** *(author, 2026-12-30)*. The prespecification stamp (`030db449e`) is unchanged.
+- **Reason:** `explainer_seed_for` derives 31-bit integer seeds (`SeedSequence` masked to `0x7FFFFFFF`). Across 15,000 explainer calls per non-LR full-run shard (`25 models × 100 instances × 3 repeats × 2 explainers`), birthday-paradox coincidences across unrelated `(explainer, instance)` pairs are expected (~2.5–4 of 48 shards). The original shard-wide uniqueness assertion in `scripts/paper_i_run.py` was stricter than the prespecified Sec. 4 rule (*no explainer seed shared across models or repeats for the same explainer and instance*).
+- **Affected shards and exact colliding calls:** Recomputing all 64 full-run shards' seeds from `paper_i_config.toml` identifies exactly four shards with a single cross-group coincidence each (zero within-`(explainer, instance)` duplicates anywhere in all 64 shards):
+  1. `ozone_level/mlp` (**failed** in main run): seed `1945181096` shared by `(s=2, r=1, kernelshap, repeat=2, instance=7)` and `(s=4, r=4, lime, repeat=0, instance=0)`.
+  2. `pc4/xgb` (**failed** in main run): seed `783274960` shared by `(s=3, r=4, kernelshap, repeat=2, instance=69)` and `(s=4, r=3, lime, repeat=0, instance=91)`.
+  3. `phoneme/xgb` (**failed** in main run): seed `328252347` shared by `(s=2, r=3, lime, repeat=2, instance=66)` and `(s=3, r=3, kernelshap, repeat=1, instance=6)`.
+  4. `electricity/rf` (**stopped** in main run after `compas/rf` completed, not failed, saving ~10 hours): seed `1989784175` shared by `(s=0, r=3, lime, repeat=1, instance=1)` and `(s=4, r=1, lime, repeat=0, instance=72)`.
+- **Change:** Replaced the shard-wide check in `scripts/paper_i_run.py` with `check_explainer_seed_uniqueness`, grouping by `(explainer, instance)` and still refusing any duplicate seed across `(s, r, repeat)` within a group, while allowing and logging cross-group coincidences in `meta.json` (`explainer_seed_coincidences`). Seed derivation (`explainer_seed_for`) was **not** changed.
+- **Effect:** None on any attribution vector, variance component, or hypothesis test. All 60 shards finished during the main run also pass the new rule, and the four shards above pass it on rerun.
+
+---
+
 ## Change log: Draft 1 → Draft 2 (2026-12-22)
 
 - **1. Per-instance variance split (Sec. 5):** replaced pooled ANOVA with per-instance, per-feature balanced random-effects ANOVA (method of moments; negative estimates floored at 0; TreeSHAP residual counts as retraining; LR has bootstrap and repeat only; mean-$|\text{attribution}|$-weighted feature average, dataset median over instances; between-instance variance reported separately) *(author, 2026-12-22)*.
@@ -310,3 +326,4 @@ after the results.
 - **8. Variance-split zero-variance & weight rule (Sec. 5):** specified that features with zero total variance at an instance have undefined shares and weight 0 (excluded from that instance's average), and that feature weights (mean $|\text{attribution}|$) are computed on the L1-normalised vectors used by the split *(author, 2026-12-26)*.
 - **9. WP2 implementation clarifications (Sec. 3–7):** confirmed LIME contribution scaling $w_j(x_j - \mu_j)/s_j$, exclusion and count reporting of all-zero-variance instances, mean-over-pairs then median-over-instances aggregation for pairwise agreement metrics, `1e-12` zero-sign tolerance, all-four-families-on-both-datasets pilot budget rule projected at 7 workers (`--jobs 7` for pilot and full runs), shared `R = 5` bootstrap samples across families per dataset, identical ANOVA rules for global importance, and documented that KernelSHAP on `phoneme` ($p = 5$) is exact (32 coalitions, repeat share 0; reported, not changed) *(author, 2026-12-27)*.
 - **10. Draft 2 → Prespecified (Sec. 4, 6, 7, 10):** locked budgets from WP3 pilot (PR #212) under the 2026-12-27 rule (`kernelshap_nsamples = 4096`, `lime_num_samples = 10000`), documented LIME's shortfall on `adult` RF/XGB/MLP (~0.78; grid not extended), recorded semantics-check findings (exact on `phoneme`; `adult/rf` 0.79 gap within KernelSHAP's own 0.73 repeat agreement), replaced compute estimate with 16–35 h 7-worker pilot projection (4-day ceiling holds) and largest-cost-first shard ordering (widest tables, RF and MLP first), marked Sec. 10 items 3–5 done, and froze the plan as prespecified with deviation-logging rule *(pilot, 2026-12-28; PR #212; author, 2026-12-28)*.
+- **11. Deviation 1 (Deviations section & runner):** narrowed the runner's explainer-seed uniqueness check from shard-wide to per-`(explainer, instance)` across `(s, r, repeat)` (matching Sec. 4), logging cross-group 31-bit coincidences in `meta.json` without changing seed derivation; documented the four affected shards (`ozone_level/mlp`, `pc4/xgb`, `phoneme/xgb` failed; `electricity/rf` stopped early after `compas/rf`) and zero effect on values *(author, 2026-12-29; timing update, author, 2026-12-30)*.

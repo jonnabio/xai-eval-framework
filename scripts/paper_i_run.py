@@ -37,6 +37,7 @@ import platform  # noqa: E402
 import subprocess  # noqa: E402
 import time  # noqa: E402
 import traceback  # noqa: E402
+from collections import defaultdict  # noqa: E402
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait  # noqa: E402
 from datetime import datetime, timezone  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -228,6 +229,61 @@ def _stage_params(
     raise KeyError(f"unknown stage: {stage!r}")
 
 
+def check_explainer_seed_uniqueness(
+    call_records: list[dict[str, Any]],
+    shard_label: str,
+) -> dict[str, Any]:
+    """Verify the prespecified Sec. 4 rule (Deviation 1, PI-approved 2026-12-29):
+
+    - Within each `(explainer, instance)` group, all explainer seeds across
+      `(s, r, repeat)` MUST be unique (otherwise raises RuntimeError).
+    - Seeds shared across different `(explainer, instance)` groups are allowed
+      and returned for recording in `meta.json` (`explainer_seed_coincidences`).
+    """
+    by_group: dict[tuple[str, int], dict[int, dict[str, Any]]] = defaultdict(dict)
+    by_seed: dict[int, list[dict[str, Any]]] = defaultdict(list)
+
+    for rec in call_records:
+        grp = (str(rec["explainer"]), int(rec["instance"]))
+        sd = int(rec["seed"])
+        if sd in by_group[grp]:
+            prev = by_group[grp][sd]
+            raise RuntimeError(
+                f"duplicate explainer seed within (explainer, instance)={grp} in {shard_label}: "
+                f"seed={sd} shared by {prev} and {rec}"
+            )
+        by_group[grp][sd] = rec
+        by_seed[sd].append(rec)
+
+    pairs: list[list[dict[str, Any]]] = []
+    for sd, recs in by_seed.items():
+        if len(recs) < 2:
+            continue
+        for idx_a in range(len(recs)):
+            for idx_b in range(idx_a + 1, len(recs)):
+                a, b = recs[idx_a], recs[idx_b]
+                pairs.append([
+                    {
+                        "s": int(a["s"]),
+                        "r": int(a["r"]),
+                        "explainer": str(a["explainer"]),
+                        "repeat": int(a["repeat"]),
+                        "instance": int(a["instance"]),
+                        "seed": int(sd),
+                    },
+                    {
+                        "s": int(b["s"]),
+                        "r": int(b["r"]),
+                        "explainer": str(b["explainer"]),
+                        "repeat": int(b["repeat"]),
+                        "instance": int(b["instance"]),
+                        "seed": int(sd),
+                    },
+                ])
+
+    return {"count": len(pairs), "pairs": pairs}
+
+
 def execute_shard(
     sh: dict[str, Any],
     cfg: dict[str, Any],
@@ -335,7 +391,7 @@ def execute_shard(
             "bootstrap_seeds": np.asarray(boot_seeds, dtype=np.int64),
         }
 
-        used_explainer_seeds: list[int] = []
+        used_explainer_calls: list[dict[str, Any]] = []
         timings: dict[str, float] = {"fit_seconds": round(fit_seconds_total, 4)}
         semantics_check: dict[str, Any] = {}
 
@@ -361,7 +417,9 @@ def execute_shard(
                     c_seed = lib.explainer_seed_for(
                         split_seed, dataset_id, family, 0, 0, "kernelshap", 99, chk_ns, i
                     )
-                    used_explainer_seeds.append(c_seed)
+                    used_explainer_calls.append(
+                        {"s": 0, "r": 0, "explainer": "kernelshap", "repeat": 99, "instance": i, "seed": c_seed}
+                    )
                     phi, dt = lib.explain_kernelshap_one(
                         models[0][0], family, background, X_explain[i], chk_ns, c_seed, l1_reg=False
                     )
@@ -395,7 +453,9 @@ def execute_shard(
                         c_seed = lib.explainer_seed_for(
                             split_seed, dataset_id, family, 0, 0, "kernelshap", j, ns, i
                         )
-                        used_explainer_seeds.append(c_seed)
+                        used_explainer_calls.append(
+                            {"s": 0, "r": 0, "explainer": "kernelshap", "repeat": j, "instance": i, "seed": c_seed}
+                        )
                         phi, dt = lib.explain_kernelshap_one(
                             models[0][0], family, background, X_explain[i], ns, c_seed, l1_reg=False
                         )
@@ -414,7 +474,9 @@ def execute_shard(
                         c_seed = lib.explainer_seed_for(
                             split_seed, dataset_id, family, 0, 0, "lime", j, ns, i
                         )
-                        used_explainer_seeds.append(c_seed)
+                        used_explainer_calls.append(
+                            {"s": 0, "r": 0, "explainer": "lime", "repeat": j, "instance": i, "seed": c_seed}
+                        )
                         vec, dt = lib.explain_lime_one_contributions(
                             models[0][0], lime_exp, X_explain[i], ns, c_seed
                         )
@@ -442,7 +504,9 @@ def execute_shard(
                             c_seed = lib.explainer_seed_for(
                                 split_seed, dataset_id, family, s, r, "kernelshap", j, ks_ns, i
                             )
-                            used_explainer_seeds.append(c_seed)
+                            used_explainer_calls.append(
+                                {"s": s, "r": r, "explainer": "kernelshap", "repeat": j, "instance": i, "seed": c_seed}
+                            )
                             phi, dt = lib.explain_kernelshap_one(
                                 m, family, background, X_explain[i], ks_ns, c_seed, l1_reg=False
                             )
@@ -453,7 +517,9 @@ def execute_shard(
                             c_seed = lib.explainer_seed_for(
                                 split_seed, dataset_id, family, s, r, "lime", j, lm_ns, i
                             )
-                            used_explainer_seeds.append(c_seed)
+                            used_explainer_calls.append(
+                                {"s": s, "r": r, "explainer": "lime", "repeat": j, "instance": i, "seed": c_seed}
+                            )
                             vec, dt = lib.explain_lime_one_contributions(
                                 m, lime_exp, X_explain[i], lm_ns, c_seed
                             )
@@ -466,12 +532,12 @@ def execute_shard(
             timings["lime_seconds"] = round(lm_sec, 4)
             log.info("KernelSHAP (%.2fs) and LIME (%.2fs) complete", ks_sec, lm_sec)
 
-        # Invariant check: no explainer seed repeated inside this shard
-        if len(used_explainer_seeds) != len(set(used_explainer_seeds)):
-            raise RuntimeError(
-                f"duplicate explainer seed detected in {dataset_key}/{family}: "
-                f"{len(used_explainer_seeds)} calls vs {len(set(used_explainer_seeds))} unique"
-            )
+        # Invariant check (Deviation 1, PI-approved 2026-12-29):
+        # unique per (explainer, instance) across (s, r, repeat); cross-group coincidences logged.
+        seed_coincidences = check_explainer_seed_uniqueness(
+            used_explainer_calls, f"{dataset_key}/{family}"
+        )
+        used_explainer_seeds = [int(c["seed"]) for c in used_explainer_calls]
         seed_digest = hashlib.sha256(
             ",".join(str(x) for x in used_explainer_seeds).encode("utf-8")
         ).hexdigest()
@@ -510,6 +576,7 @@ def execute_shard(
             "semantics_check": semantics_check,
             "n_explainer_seeds": len(used_explainer_seeds),
             "explainer_seeds_unique": True,
+            "explainer_seed_coincidences": seed_coincidences,
             "explainer_seeds_sha256": seed_digest,
             "timings": timings,
             "host": host_id(),
