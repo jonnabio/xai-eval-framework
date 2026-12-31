@@ -54,9 +54,35 @@ SUBMISSION_DIR = PAPER_I / "submission"
 SOURCE_PATH = MANUSCRIPT_DIR / "paper_i_source.md"
 FRONT_MATTER_PATH = MANUSCRIPT_DIR / "front_matter.md"
 RESOLVED_PATH = MANUSCRIPT_DIR / "paper_i_resolved.md"
+SUPP_SOURCE_PATH = MANUSCRIPT_DIR / "paper_i_supplement_source.md"
+SUPP_RESOLVED_PATH = MANUSCRIPT_DIR / "paper_i_supplement_resolved.md"
 CLAIMS_TOML_PATH = GENERATED_DIR / "claims_paper_i.toml"
 FILTERED_BIB_PATH = GENERATED_DIR / "references_aip.bib"
 README_PATH = MANUSCRIPT_DIR / "README.md"
+
+MAX_AIP_PAGES = 14
+MAX_CAPTION_WORDS = 30
+CAPTIONS_WORD_BUDGET = 120
+SECTION_WORD_BUDGETS: tuple[tuple[str, str, int], ...] = (
+    ("1", "1 Introduction", 420),
+    ("1.1", "1.1 Related Work", 230),
+    ("2.1", "2.1 Datasets", 200),
+    ("2.2", "2.2 Crossed design", 280),
+    ("2.3", "2.3 Explainers", 330),
+    ("2.4", "2.4 Variance decomposition", 450),
+    ("2.5", "2.5 Prespecification, Deviation 1", 190),
+    ("3.1", "3.1 Run integrity", 120),
+    ("3.2", "3.2 H1", 280),
+    ("3.3", "3.3 H2", 200),
+    ("3.4", "3.4 H3 and H4", 320),
+    ("3.5", "3.5 Sensitivity", 180),
+    ("3.6", "3.6 Exploratory", 120),
+    ("4.1", "4.1 Synthesis", 140),
+    ("4.2", "4.2 Comparison", 170),
+    ("4.3", "4.3 Practical implications", 120),
+    ("4.4", "4.4 Limitations", 220),
+    ("5", "5 Conclusion", 110),
+)
 
 BIB_PATH = PAPER_I / "references.bib"
 CSL_PATH = ROOT / "docs" / "reports" / "paper_g" / "venue" / "csl" / "apa.csl"
@@ -93,7 +119,7 @@ ALLOWED_REFS = (
 
 PLACEHOLDER_RE = re.compile(r"<<([A-Za-z0-9_.:-]+)>>")
 CITE_KEY_RE = re.compile(r"@([a-z]+[0-9]{4}[a-z0-9_]*)")
-HARD_NUM_RE = re.compile(r"\b(Figure|Table|Equation)\s*\(?\d")
+HARD_NUM_RE = re.compile(r"\b(Figure|Table|Equation)\s*\(?S?\d")
 FIRST_PERSON_RE = re.compile(r"\b(we|our|ours|ourselves|us|my|mine|myself)\b", re.IGNORECASE)
 FIRST_PERSON_I_RE = re.compile(r"(?<![A-Za-z0-9_.-])I(?![A-Za-z0-9_.-])")
 BANNED_ACCURACY_RE = re.compile(r"\b(same accuracy|equal accuracy)\b", re.IGNORECASE)
@@ -280,32 +306,52 @@ def resolve_placeholders(
     numbers: dict[str, int],
     ref_mode: str,
     used_refs: set[str],
+    *,
+    supp_numbers: dict[str, int] | None = None,
+    number_prefix: str = "",
 ) -> str:
-    """Resolve <<claim_id>> and <<ref:kind:ident>> tokens for md/docx/latex modes."""
+    """Resolve <<claim_id>> and <<ref:kind:ident>> tokens for md/docx/latex modes.
+
+    When resolving main-manuscript cross-references, <<ref:supp:kind:ident>> (or a
+    <<ref:kind:ident>> whose target moved to Supplement S1) resolves to plain-text
+    S-numbered references (e.g., "Table S1", "Figure S1") in every output mode.
+    """
+    def _format_plain_ref(kind: str, label: str) -> str:
+        if kind == "fig":
+            return f"Figure {label}"
+        if kind == "tbl":
+            return f"Table {label}"
+        return f"Equation ({label})"
+
     def repl(m: re.Match) -> str:
         tok = m.group(1)
         if tok.startswith("ref:"):
             target = tok[4:]
-            if target not in numbers:
-                fail(f"Gate 1: undefined cross-reference <<{tok}>>")
-            used_refs.add(target)
-            kind, ident = target.split(":", 1)
-            num = numbers[target]
-            if ref_mode == "md":
-                if kind == "fig":
-                    return f"Figure {num}"
-                if kind == "tbl":
-                    return f"Table {num}"
-                return f"Equation ({num})"
-            if ref_mode == "docx":
-                return f"ZZPI_REF_{kind}_{ident}ZZ"
-            if ref_mode == "latex":
-                if kind == "fig":
-                    return f"`Figure~\\ref{{fig:{ident}}}`{{=latex}}"
-                if kind == "tbl":
-                    return f"`Table~\\ref{{tbl:{ident}}}`{{=latex}}"
-                return f"`Equation~\\eqref{{eq:{ident}}}`{{=latex}}"
-            fail(f"Unknown ref_mode {ref_mode}")
+            if target.startswith("supp:"):
+                sub = target[5:]
+                if not supp_numbers or sub not in supp_numbers:
+                    fail(f"Gate 1: undefined supplement cross-reference <<{tok}>>")
+                kind, _ = sub.split(":", 1)
+                return _format_plain_ref(kind, f"S{supp_numbers[sub]}")
+            if target in numbers:
+                used_refs.add(target)
+                kind, ident = target.split(":", 1)
+                num = numbers[target]
+                if ref_mode == "md":
+                    return _format_plain_ref(kind, f"{number_prefix}{num}")
+                if ref_mode == "docx":
+                    return f"ZZPI_REF_{kind}_{ident}ZZ"
+                if ref_mode == "latex":
+                    if kind == "fig":
+                        return f"`Figure~\\ref{{fig:{ident}}}`{{=latex}}"
+                    if kind == "tbl":
+                        return f"`Table~\\ref{{tbl:{ident}}}`{{=latex}}"
+                    return f"`Equation~\\eqref{{eq:{ident}}}`{{=latex}}"
+                fail(f"Unknown ref_mode {ref_mode}")
+            if supp_numbers and target in supp_numbers:
+                kind, _ = target.split(":", 1)
+                return _format_plain_ref(kind, f"S{supp_numbers[target]}")
+            fail(f"Gate 1: undefined cross-reference <<{tok}>>")
         if tok not in claims:
             fail(f"Gate 1: unresolved claim placeholder <<{tok}>>")
         used_claims.add(tok)
@@ -516,13 +562,233 @@ def render_latex_figure(ident: str, stem: str, caption: str) -> str:
     ])
 
 
+def check_supplement_gates(
+    supp_raw: str,
+    supp_blocks: list[tuple[str, object]],
+    supp_numbers: dict[str, int],
+    supp_used_refs: set[str],
+    supp_body_md: str,
+    figure_paths: dict[str, tuple[Path, Path]],
+) -> None:
+    """Run build gates on Supplement S1 (no typed numbers, refs, headings, style, double-blind)."""
+    supp_no_comments = "\n".join(l for l in supp_raw.splitlines() if not l.strip().startswith("%"))
+    m_hard = HARD_NUM_RE.search(supp_no_comments)
+    if m_hard:
+        fail(f"Supplement Gate 2: literal typed number found in paper_i_supplement_source.md: {m_hard.group(0)!r}")
+
+    for kind, val in supp_blocks:
+        if kind == "heading":
+            level, htitle = val
+            if level > 3:
+                fail(f"Supplement Gate 6: heading deeper than level 3 (H{level}): {htitle!r}")
+        elif kind == "figure":
+            sym_id = f"fig:{val[0]}"
+            if sym_id not in figure_paths:
+                fail(f"Supplement Gate 8: unknown figure {sym_id}")
+
+    uncited = sorted(set(supp_numbers.keys()) - supp_used_refs)
+    if uncited:
+        fail(f"Supplement Gate 1: uncited supplement float(s): {uncited}")
+
+    m_acc = BANNED_ACCURACY_RE.search(supp_body_md)
+    if m_acc:
+        fail(f"Supplement Gate 9: prohibited accuracy phrase found: {m_acc.group(0)!r}")
+    m_fp = FIRST_PERSON_RE.search(supp_body_md)
+    if m_fp:
+        fail(f"Supplement Gate 9: first-person pronoun found: {m_fp.group(0)!r}")
+    no_math = re.sub(r"\$\$.*?\$\$|\$[^$\n]+\$", " ", supp_body_md, flags=re.S)
+    m_i = FIRST_PERSON_I_RE.search(no_math)
+    if m_i:
+        ctx = no_math[max(0, m_i.start() - 25):m_i.end() + 25]
+        fail(f"Supplement Gate 9: standalone 'I' found: {ctx!r}")
+
+    if "github.com/jonnabio" in supp_body_md.lower():
+        fail("Supplement double-blind check: repository URL appeared in supplement body")
+    m_hash = COMMIT_HASH_RE.search(supp_body_md)
+    if m_hash:
+        fail(f"Supplement double-blind check: commit hash {m_hash.group(0)!r} found in supplement body")
+
+
+def compute_section_word_counts(
+    blocks: list[tuple[str, object]],
+    claims: dict[str, ClaimValue],
+    numbers: dict[str, int],
+    supp_numbers: dict[str, int] | None = None,
+) -> tuple[dict[str, int], dict[str, int]]:
+    """Count resolved prose words per numbered section and words per float caption."""
+    sec_words: dict[str, int] = {}
+    cap_words: dict[str, int] = {}
+    h1 = 0
+    h2 = 0
+    cur_sec = ""
+    dummy_claims: set[str] = set()
+    dummy_refs: set[str] = set()
+
+    for kind, val in blocks:
+        if kind == "heading":
+            level, _ = val
+            if level == 1:
+                h1 += 1
+                h2 = 0
+                cur_sec = str(h1)
+            elif level == 2:
+                h2 += 1
+                cur_sec = f"{h1}.{h2}"
+            sec_words.setdefault(cur_sec, 0)
+        elif kind == "p":
+            resolved = resolve_placeholders(
+                str(val), claims, dummy_claims, numbers, "md", dummy_refs, supp_numbers=supp_numbers
+            )
+            w = len(re.sub(r"[*_`#|]", " ", resolved).split())
+            sec_words[cur_sec] = sec_words.get(cur_sec, 0) + w
+        elif kind in ("table", "figure"):
+            ident, cap_raw = val
+            resolved = resolve_placeholders(
+                cap_raw, claims, dummy_claims, numbers, "md", dummy_refs, supp_numbers=supp_numbers
+            )
+            pfx = "tbl" if kind == "table" else "fig"
+            cap_words[f"{pfx}:{ident}"] = len(re.sub(r"[*_`#|]", " ", resolved).split())
+    return sec_words, cap_words
+
+
+def check_page_gate(docx_pages: int | None, max_pages: int = MAX_AIP_PAGES) -> None:
+    """Enforce the TRIM_PLAN.md Sec. 5/6 page gate on the rendered AIP DOCX."""
+    if docx_pages is None:
+        fail("Page gate: AIP DOCX page count unavailable (LibreOffice render missing)")
+    if docx_pages > max_pages:
+        fail(f"Page gate: AIP DOCX has {docx_pages} pages (limit {max_pages})")
+
+
+def format_budget_report(
+    section_words: dict[str, int],
+    caption_words: dict[str, int],
+    docx_pages: int | None,
+    arxiv_pages: int | None,
+    supp_pages: int | None,
+) -> str:
+    """Format a readable section-by-section word budget and page count report."""
+    lines = [
+        f"Page counts: AIP DOCX = {docx_pages if docx_pages is not None else 'n/a'} pp (limit {MAX_AIP_PAGES}), "
+        f"arXiv PDF = {arxiv_pages if arxiv_pages is not None else 'n/a'} pp, "
+        f"Supplement S1 = {supp_pages if supp_pages is not None else 'n/a'} pp",
+        "Section word budgets (TRIM_PLAN.md Sec. 2):",
+    ]
+    total_prose = 0
+    total_target = 0
+    for sec_id, label, target in SECTION_WORD_BUDGETS:
+        actual = section_words.get(sec_id, 0)
+        total_prose += actual
+        total_target += target
+        delta = actual - target
+        status = f"OVER +{delta}" if delta > 0 else "OK"
+        lines.append(f"  {label:<36} {actual:>5} / {target:<4} ({status})")
+    cap_total = sum(caption_words.values())
+    cap_delta = cap_total - CAPTIONS_WORD_BUDGET
+    cap_status = f"OVER +{cap_delta}" if cap_delta > 0 else "OK"
+    lines.append(f"  {'Captions (' + str(len(caption_words)) + ' floats)':<36} {cap_total:>5} / {CAPTIONS_WORD_BUDGET:<4} ({cap_status})")
+    for key, cw in caption_words.items():
+        if cw > MAX_CAPTION_WORDS:
+            lines.append(f"    - {key}: {cw} words (OVER +{cw - MAX_CAPTION_WORDS} vs {MAX_CAPTION_WORDS}-word caption limit)")
+    lines.append(f"  {'Total (prose + captions)':<36} {total_prose + cap_total:>5} / {total_target + CAPTIONS_WORD_BUDGET:<4}")
+    return "\n".join(lines)
+
+
 # --------------------------------------------------------------------------- Document assembly
+def assemble_supplement(
+    supp_meta: dict[str, str],
+    supp_blocks: list[tuple[str, object]],
+    claims: dict[str, ClaimValue],
+    artifacts: dict,
+) -> tuple[str, str, dict[str, int], dict[str, str], set[str], set[str], str]:
+    """Assemble Supplement S1 resolved Markdown and DOCX-intermediate Markdown with S-numbering."""
+    supp_numbers: dict[str, int] = {}
+    supp_captions: dict[str, str] = {}
+    used_claims: set[str] = set()
+    used_refs: set[str] = set()
+
+    n_tbl = n_fig = 0
+    for kind, val in supp_blocks:
+        if kind == "table":
+            n_tbl += 1
+            supp_numbers[f"tbl:{val[0]}"] = n_tbl
+        elif kind == "figure":
+            n_fig += 1
+            supp_numbers[f"fig:{val[0]}"] = n_fig
+
+    table_data = {
+        f"tbl:{val[0]}": TABLES[f"tbl:{val[0]}"](artifacts)
+        for kind, val in supp_blocks if kind == "table"
+    }
+
+    title = supp_meta.get("title", f"Supplementary Material S1: {DECIDED_TITLE}")
+    md_lines: list[str] = [
+        "<!-- GENERATED by docs/reports/paper_i/scripts/build_paper_i.py from paper_i_supplement_source.md. Do not edit. -->",
+        "",
+        f"# {title}",
+        "",
+    ]
+    docx_lines: list[str] = [
+        f"ZZPI_TITLEZZ {title}",
+        "",
+    ]
+    body_chunks: list[str] = []
+
+    for kind, val in supp_blocks:
+        if kind == "heading":
+            level, htitle = val
+            hashes = "#" * level
+            md_lines += [f"{hashes} {htitle}", ""]
+            docx_lines += [f"{hashes} {htitle}", ""]
+            body_chunks.append(htitle)
+        elif kind == "p":
+            txt = str(val)
+            p_md = resolve_placeholders(txt, claims, used_claims, supp_numbers, "md", used_refs, number_prefix="S")
+            p_dx = resolve_placeholders(txt, claims, used_claims, supp_numbers, "docx", used_refs, number_prefix="S")
+            md_lines += [p_md, ""]
+            docx_lines += [p_dx, ""]
+            body_chunks.append(p_md)
+        elif kind == "table":
+            ident, cap_raw = val
+            key = f"tbl:{ident}"
+            cap_md = resolve_placeholders(cap_raw, claims, used_claims, supp_numbers, "md", used_refs, number_prefix="S")
+            supp_captions[key] = cap_md
+            headers, rows = table_data[key]
+            md_tbl = render_markdown_table(headers, rows)
+            num = supp_numbers[key]
+            md_lines += [f"*Table S{num}: {cap_md.rstrip('.')}. Source: Authors.*", "", md_tbl, ""]
+            docx_lines += [f"ZZPI_TBLCAP_{ident}ZZ", "", md_tbl, ""]
+            body_chunks.append(cap_md)
+        elif kind == "figure":
+            ident, cap_raw = val
+            key = f"fig:{ident}"
+            stem = FIGURES[key][0]
+            cap_md = resolve_placeholders(cap_raw, claims, used_claims, supp_numbers, "md", used_refs, number_prefix="S")
+            supp_captions[key] = cap_md
+            num = supp_numbers[key]
+            png_rel = f"../figures/{stem}.png"
+            md_lines += [f"![]({png_rel})", "", f"*Figure S{num}: {cap_md.rstrip('.')}. Source: Authors.*", ""]
+            docx_lines += [f"![]({png_rel}){{width=5.6in}}", "", f"ZZPI_FIGCAP_{ident}ZZ", ""]
+            body_chunks.append(cap_md)
+
+    return (
+        "\n".join(md_lines),
+        "\n".join(docx_lines),
+        supp_numbers,
+        supp_captions,
+        used_claims,
+        used_refs,
+        "\n".join(body_chunks),
+    )
+
+
 def assemble_documents(
     meta: dict[str, str],
     blocks: list[tuple[str, object]],
     front_matter_raw: str,
     claims: dict[str, ClaimValue],
     artifacts: dict,
+    *,
+    supp_numbers: dict[str, int] | None = None,
 ) -> tuple[str, str, str, dict[str, int], dict[str, str], set[str], set[str], str, str]:
     """Build resolved MD, DOCX-intermediate MD, and LaTeX-intermediate MD from one source."""
     # Pre-assign numbers in appearance order
@@ -546,16 +812,22 @@ def assemble_documents(
             n_eq += 1
             numbers[f"eq:{ident}"] = n_eq
 
-    # Resolve front matter (only <<claim>> placeholders, never cross-refs)
-    fm_resolved = resolve_placeholders(front_matter_raw, claims, used_claims, numbers, "md", used_refs)
-    # Split front matter into top block (authors/affiliations/correspondence) and declarations block
-    fm_parts = fm_resolved.split("<!-- DECLARATIONS -->")
-    fm_authors = fm_parts[0].strip()
-    fm_decls = fm_parts[1].strip() if len(fm_parts) > 1 else ""
+    # Resolve front matter per output mode (supports <<ref:tbl:datasets>> in Data Availability)
+    fm_md = resolve_placeholders(front_matter_raw, claims, used_claims, numbers, "md", used_refs, supp_numbers=supp_numbers)
+    fm_dx = resolve_placeholders(front_matter_raw, claims, used_claims, numbers, "docx", used_refs, supp_numbers=supp_numbers)
+    fm_tx = resolve_placeholders(front_matter_raw, claims, used_claims, numbers, "latex", used_refs, supp_numbers=supp_numbers)
 
-    abs_md = resolve_placeholders(meta["abstract"], claims, used_claims, numbers, "md", used_refs)
-    abs_docx = resolve_placeholders(meta["abstract"], claims, used_claims, numbers, "docx", used_refs)
-    abs_tex = resolve_placeholders(meta["abstract"], claims, used_claims, numbers, "latex", used_refs)
+    def _split_fm(fm_str: str) -> tuple[str, str]:
+        parts = fm_str.split("<!-- DECLARATIONS -->")
+        return parts[0].strip(), (parts[1].strip() if len(parts) > 1 else "")
+
+    fm_authors_md, fm_decls_md = _split_fm(fm_md)
+    fm_authors_dx, fm_decls_dx = _split_fm(fm_dx)
+    fm_authors_tx, fm_decls_tx = _split_fm(fm_tx)
+
+    abs_md = resolve_placeholders(meta["abstract"], claims, used_claims, numbers, "md", used_refs, supp_numbers=supp_numbers)
+    abs_docx = resolve_placeholders(meta["abstract"], claims, used_claims, numbers, "docx", used_refs, supp_numbers=supp_numbers)
+    abs_tex = resolve_placeholders(meta["abstract"], claims, used_claims, numbers, "latex", used_refs, supp_numbers=supp_numbers)
 
     # Pre-build table data once (zero drift!)
     table_data = {f"tbl:{ident}": TABLES[f"tbl:{ident}"](artifacts)
@@ -566,7 +838,7 @@ def assemble_documents(
         "",
         f"# {meta['title']}",
         "",
-        fm_authors,
+        fm_authors_md,
         "",
         "**Abstract:**",
         "",
@@ -574,14 +846,14 @@ def assemble_documents(
         "",
         f"**Keywords:** {meta['keywords']}",
         "",
-        fm_decls,
+        fm_decls_md,
         "",
     ]
 
     docx_lines: list[str] = [
         f"ZZPI_TITLEZZ {meta['title']}",
         "",
-        fm_authors,
+        fm_authors_dx,
         "",
         "**Abstract:**",
         "",
@@ -589,7 +861,7 @@ def assemble_documents(
         "",
         f"**Keywords:** {meta['keywords']}",
         "",
-        fm_decls,
+        fm_decls_dx,
         "",
     ]
 
@@ -598,7 +870,7 @@ def assemble_documents(
         f'title: "{meta["title"]}"',
         "---",
         "",
-        fm_authors,
+        fm_authors_tx,
         "",
         "**Abstract**",
         "",
@@ -606,7 +878,7 @@ def assemble_documents(
         "",
         f"**Keywords:** {meta['keywords']}",
         "",
-        fm_decls,
+        fm_decls_tx,
         "",
     ]
 
@@ -623,9 +895,9 @@ def assemble_documents(
 
         elif kind == "p":
             txt = str(val)
-            p_md = resolve_placeholders(txt, claims, used_claims, numbers, "md", used_refs)
-            p_dx = resolve_placeholders(txt, claims, used_claims, numbers, "docx", used_refs)
-            p_tx = resolve_placeholders(txt, claims, used_claims, numbers, "latex", used_refs)
+            p_md = resolve_placeholders(txt, claims, used_claims, numbers, "md", used_refs, supp_numbers=supp_numbers)
+            p_dx = resolve_placeholders(txt, claims, used_claims, numbers, "docx", used_refs, supp_numbers=supp_numbers)
+            p_tx = resolve_placeholders(txt, claims, used_claims, numbers, "latex", used_refs, supp_numbers=supp_numbers)
             md_lines += [p_md, ""]
             docx_lines += [p_dx, ""]
             tex_lines += [p_tx, ""]
@@ -634,7 +906,7 @@ def assemble_documents(
         elif kind == "table":
             ident, cap_raw = val
             key = f"tbl:{ident}"
-            cap_md = resolve_placeholders(cap_raw, claims, used_claims, numbers, "md", used_refs)
+            cap_md = resolve_placeholders(cap_raw, claims, used_claims, numbers, "md", used_refs, supp_numbers=supp_numbers)
             captions[key] = cap_md
             headers, rows = table_data[key]
             md_tbl = render_markdown_table(headers, rows)
@@ -649,7 +921,7 @@ def assemble_documents(
             ident, cap_raw = val
             key = f"fig:{ident}"
             stem = FIGURES[key][0]
-            cap_md = resolve_placeholders(cap_raw, claims, used_claims, numbers, "md", used_refs)
+            cap_md = resolve_placeholders(cap_raw, claims, used_claims, numbers, "md", used_refs, supp_numbers=supp_numbers)
             captions[key] = cap_md
             num = numbers[key]
             png_rel = f"../figures/{stem}.png"
@@ -744,20 +1016,51 @@ def write_claims_toml(claims: dict[str, ClaimValue], used_claims: set[str]) -> N
     CLAIMS_TOML_PATH.write_text("\n".join(lines), encoding="utf-8")
 
 
-def write_manuscript_readme(stats: dict, docx_stats: dict, docx_pages: int | None, arxiv_pages: int | None) -> None:
-    content = f"""# Paper I Manuscript Build (`Acta Informatica Pragensia` + arXiv Edition)
+def write_manuscript_readme(
+    stats: dict,
+    docx_stats: dict,
+    docx_pages: int | None,
+    arxiv_pages: int | None,
+    supp_pages: int | None = None,
+    supp_docx_stats: dict | None = None,
+    section_words: dict[str, int] | None = None,
+    caption_words: dict[str, int] | None = None,
+) -> None:
+    sec_rows = []
+    if section_words is not None and caption_words is not None:
+        for sec_id, label, target in SECTION_WORD_BUDGETS:
+            actual = section_words.get(sec_id, 0)
+            delta = actual - target
+            status = f"OVER (+{delta})" if delta > 0 else "OK"
+            sec_rows.append(f"| {label} | {actual} | {target} | {status} |")
+        cap_total = sum(caption_words.values())
+        cap_delta = cap_total - CAPTIONS_WORD_BUDGET
+        cap_status = f"OVER (+{cap_delta})" if cap_delta > 0 else "OK"
+        sec_rows.append(f"| Captions ({len(caption_words)} floats) | {cap_total} | {CAPTIONS_WORD_BUDGET} | {cap_status} |")
+    sec_table = "\n".join(sec_rows)
+    supp_seq_summary = (
+        f"`SEQ` ({supp_docx_stats['seq_fig']} fig, {supp_docx_stats['seq_tbl']} tbl) + "
+        f"**{supp_docx_stats['ref_fields']} `REF` fields**"
+        if supp_docx_stats
+        else "n/a"
+    )
+    page_status = (
+        "PASS" if (docx_pages is not None and docx_pages <= MAX_AIP_PAGES)
+        else (f"OVER (+{docx_pages - MAX_AIP_PAGES} vs {MAX_AIP_PAGES})" if docx_pages is not None else "n/a")
+    )
+    content = f"""# Paper I Manuscript Build (`Acta Informatica Pragensia` + arXiv + Supplement S1)
 
 **Title:** *{DECIDED_TITLE}*  
-**Status:** Draft built from single source (`paper_i_source.md`); front matter worded by the Principal Investigator (open items below); **not submitted and not posted to arXiv or Zenodo**.
+**Status:** Draft built from single source (`paper_i_source.md`) and Supplement S1 (`paper_i_supplement_source.md`); front matter worded by the Principal Investigator (open items below); **not submitted and not posted to arXiv or Zenodo**.
 
 ## Open Items Before Submission
 
 Open items are tracked here, never as tags in the manuscript text.
 
-1. **Zenodo DOI.** Archive the 64 raw `.npz` shards on Zenodo, check them against `experiments/exp_i/full/NPZ_SHA256_MANIFEST.csv`, and add the DOI to the Data Availability statement in `front_matter.md`.
+1. **Zenodo DOI.** Archive the 64 raw `.npz` shards and Supplement S1 on Zenodo, check the shards against `experiments/exp_i/full/NPZ_SHA256_MANIFEST.csv`, and add the DOI to the Data Availability statement in `front_matter.md`.
 2. **AI statement.** The PI confirms the final wording of the Statement on the Use of Artificial Intelligence Tools and of the matching Methods paragraph (AIP template replaces its default no-AI sentence with it).
 3. **Double-blind copy.** The author block and the repository URL in Data Availability identify the author; the AIP Managing Editor removes the front matter for review. Do not move the URL into the body.
-4. Scientific Advisor re-review of the round-2 fixes on PR #237.
+4. **14-page trim (TRIM_PLAN.md).** Phase B trims `paper_i_source.md` to <= {MAX_AIP_PAGES} pages and applies D1/D3 to `front_matter.md`; Phase C updates `pub/claim_registry.toml`; Phase D completes Scientific Advisor review.
 
 ## How to Build
 
@@ -772,34 +1075,49 @@ Requires the local official AIP template `docs/reports/paper_i/journal_files/000
 | File | Role |
 | --- | --- |
 | `manuscript/paper_i_source.md` | Single human-edited manuscript source (`<<claim_id>>` placeholders, symbolic labels, APA 7 citation keys) |
+| `manuscript/paper_i_supplement_source.md` | Single human-edited Supplement S1 source (Tables S1–S3, Figure S1; S-numbered) |
 | `manuscript/front_matter.md` | Author block, declarations, AI statement, and Data Availability (worded by the Principal Investigator; no tags in the text) |
-| `scripts/build_paper_i.py` | Orchestrates claim resolution, figure/table generation, all 11 build gates, DOCX + arXiv builds |
-| `manuscript/paper_i_resolved.md` | Generated resolved Markdown (for reading, diffs, and claim registration) |
+| `scripts/build_paper_i.py` | Orchestrates claim resolution, figure/table generation, all build gates, page gate, DOCX + arXiv + Supplement S1 builds |
+| `manuscript/paper_i_resolved.md` | Generated resolved main manuscript Markdown (for reading, diffs, and claim registration) |
+| `manuscript/paper_i_supplement_resolved.md` | Generated resolved Supplement S1 Markdown (for reading, diffs, and claim registration) |
 | `manuscript/generated/claims_paper_i.toml` | Generated manifest of every printed placeholder value and its source artifact |
 | `figures/` | Generated 300 DPI PNG (>= 1,000 px) and vector PDF figures (4 figures) |
 | `submission/paper_i_aip.docx` | Generated AIP manuscript on official template `000037.docx` (native Word `SEQ`/`REF` fields, 2x1 OMML equations, booktabs tables >= 8 pt) |
 | `submission/paper_i_aip.pdf` | LibreOffice PDF render of `paper_i_aip.docx` for visual inspection and page count |
+| `submission/paper_i_supplement_S1.docx`, `.pdf` | Generated Supplement S1 (Tables S1–S3, Figure S1; native Word S-numbered `SEQ`/`REF` fields) |
 | `submission/paper_i_arxiv.tex`, `.pdf` | Generated arXiv preprint built from the same resolved text via Tectonic (**held locally; not posted**) |
 
 ## Last Build Verification Summary
 
 | Metric / Check | Result |
 | --- | --- |
-| Build gates (Sec. 6, Gates 1–11 + double-blind + RCA-007) | **ALL PASS** |
-| AIP DOCX page count (LibreOffice render) | **{docx_pages if docx_pages is not None else "n/a"} pages** (target 12–16) |
+| Content build gates (Sec. 6, Gates 1–11 + double-blind + RCA-007 + S1) | **ALL PASS** |
+| AIP DOCX page count (LibreOffice render) | **{docx_pages if docx_pages is not None else "n/a"} pages** (limit {MAX_AIP_PAGES}; **{page_status}**) |
+| Supplement S1 page count (LibreOffice render) | **{supp_pages if supp_pages is not None else "n/a"} pages** ({supp_seq_summary}) |
 | arXiv PDF page count (Tectonic render) | **{arxiv_pages if arxiv_pages is not None else "n/a"} pages** |
 | Structured abstract word count | **{stats["abstract_words"]} words** (limit 300; 5 parts; 0 citations) |
 | Manuscript body word count (resolved prose + captions) | **{stats["body_words"]} words** |
 | Keywords count | **{stats["n_keywords"]}** (limit 5–10) |
 | References cited | **{stats["n_refs"]} / 22** ({stats["n_recent_refs"]}/{stats["n_refs"]} = **{stats["recency_pct"]:.1f}%** from 2024 or later; 100% DOI) |
-| Native Word numbering fields in DOCX | `SEQ` ({docx_stats["seq_fig"]} fig, {docx_stats["seq_tbl"]} tbl, {docx_stats["seq_eq"]} eq) + **{docx_stats["ref_fields"]} `REF` fields**; **{docx_stats["omml_count"]} OMML** equation objects |
+| Native Word numbering fields in AIP DOCX | `SEQ` ({docx_stats["seq_fig"]} fig, {docx_stats["seq_tbl"]} tbl, {docx_stats["seq_eq"]} eq) + **{docx_stats["ref_fields"]} `REF` fields**; **{docx_stats["omml_count"]} OMML** equation objects |
+
+## Section Word Budgets (`TRIM_PLAN.md` Sec. 2)
+
+| Section | Words | Target | Status |
+| --- | ---: | ---: | --- |
+{sec_table}
 """
     README_PATH.write_text(content, encoding="utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Build Paper I AIP DOCX and arXiv PDF from single source.")
+    ap = argparse.ArgumentParser(description="Build Paper I AIP DOCX, Supplement S1, and arXiv PDF from single source.")
     ap.add_argument("--no-pdf", action="store_true", help="Skip LibreOffice DOCX->PDF and Tectonic PDF compilation.")
+    ap.add_argument(
+        "--no-page-gate",
+        action="store_true",
+        help="Report AIP DOCX page count and section word budgets without failing when pages > 14.",
+    )
     args = ap.parse_args(argv)
 
     artifacts = load_artifacts()
@@ -813,6 +1131,19 @@ def main(argv: list[str] | None = None) -> int:
     # Generate figures into FIGURES_DIR first so Gate 8 inspects actual outputs
     figure_paths = generate_all_figures(artifacts, FIGURES_DIR)
 
+    # Assemble Supplement S1 first so S-numbers are available for main-to-supplement cross-refs
+    supp_raw = SUPP_SOURCE_PATH.read_text(encoding="utf-8")
+    supp_meta, supp_blocks = parse_source(supp_raw)
+    (
+        supp_resolved_md,
+        supp_docx_md,
+        supp_numbers,
+        supp_captions,
+        supp_used_claims,
+        supp_used_refs,
+        supp_body_md,
+    ) = assemble_supplement(supp_meta, supp_blocks, claims, artifacts)
+
     (
         resolved_md,
         docx_md,
@@ -823,9 +1154,9 @@ def main(argv: list[str] | None = None) -> int:
         used_refs,
         resolved_body_md,
         resolved_abstract,
-    ) = assemble_documents(meta, blocks, front_matter_raw, claims, artifacts)
+    ) = assemble_documents(meta, blocks, front_matter_raw, claims, artifacts, supp_numbers=supp_numbers)
 
-    # Run ALL 11+ build gates BEFORE writing any submission outputs
+    # Run ALL content build gates (main + supplement) BEFORE writing any submission outputs
     stats = check_gates(
         source_raw=source_raw,
         meta=meta,
@@ -839,8 +1170,20 @@ def main(argv: list[str] | None = None) -> int:
         figure_paths=figure_paths,
         artifacts=artifacts,
     )
+    check_supplement_gates(
+        supp_raw=supp_raw,
+        supp_blocks=supp_blocks,
+        supp_numbers=supp_numbers,
+        supp_used_refs=supp_used_refs,
+        supp_body_md=supp_body_md,
+        figure_paths=figure_paths,
+    )
 
-    # Write filtered 22-entry BibTeX and resolved Markdown + claims manifest
+    section_words, caption_words = compute_section_word_counts(
+        blocks, claims, numbers, supp_numbers=supp_numbers
+    )
+
+    # Write filtered 22-entry BibTeX, resolved Markdowns, and claims manifest
     GENERATED_DIR.mkdir(parents=True, exist_ok=True)
     SUBMISSION_DIR.mkdir(parents=True, exist_ok=True)
     FILTERED_BIB_PATH.write_text(
@@ -848,19 +1191,24 @@ def main(argv: list[str] | None = None) -> int:
         encoding="utf-8",
     )
     RESOLVED_PATH.write_text(resolved_md, encoding="utf-8")
-    write_claims_toml(claims, used_claims)
+    SUPP_RESOLVED_PATH.write_text(supp_resolved_md, encoding="utf-8")
+    write_claims_toml(claims, used_claims | supp_used_claims)
 
     docx_out = SUBMISSION_DIR / "paper_i_aip.docx"
     arxiv_tex = SUBMISSION_DIR / "paper_i_arxiv.tex"
     arxiv_pdf = SUBMISSION_DIR / "paper_i_arxiv.pdf"
     aip_pdf = SUBMISSION_DIR / "paper_i_aip.pdf"
+    supp_docx_out = SUBMISSION_DIR / "paper_i_supplement_S1.docx"
+    supp_pdf = SUBMISSION_DIR / "paper_i_supplement_S1.pdf"
 
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
         docx_md_path = tmp / "paper_i_docx_in.md"
         tex_md_path = tmp / "paper_i_tex_in.md"
+        supp_docx_md_path = tmp / "paper_i_supp_docx_in.md"
         docx_md_path.write_text(docx_md, encoding="utf-8")
         tex_md_path.write_text(tex_md, encoding="utf-8")
+        supp_docx_md_path.write_text(supp_docx_md, encoding="utf-8")
 
         # 1. Build AIP DOCX via Pandoc + reference-doc + APA 7 citeproc
         cmd_docx = [
@@ -878,7 +1226,20 @@ def main(argv: list[str] | None = None) -> int:
         # Post-process DOCX XML (AIP styles, SEQ/REF fields, 2x1 OMML equations, booktabs tables, RCA-007)
         docx_stats = postprocess_aip_docx(docx_out, numbers=numbers, captions=captions)
 
-        # 2. Build arXiv LaTeX via Pandoc + APA 7 citeproc
+        # 2. Build Supplement S1 DOCX via Pandoc + AIP reference-doc + S-numbered SEQ/REF post-processor
+        cmd_supp_docx = [
+            "pandoc",
+            str(supp_docx_md_path),
+            "-o", str(supp_docx_out),
+            f"--reference-doc={TEMPLATE_PATH}",
+            f"--resource-path={MANUSCRIPT_DIR}",
+        ]
+        subprocess.run(cmd_supp_docx, check=True, cwd=str(MANUSCRIPT_DIR))
+        supp_docx_stats = postprocess_aip_docx(
+            supp_docx_out, numbers=supp_numbers, captions=supp_captions, number_prefix="S"
+        )
+
+        # 3. Build arXiv LaTeX via Pandoc + APA 7 citeproc
         cmd_tex = [
             "pandoc",
             str(tex_md_path),
@@ -899,6 +1260,7 @@ def main(argv: list[str] | None = None) -> int:
 
     docx_pages = None
     arxiv_pages = None
+    supp_pages = None
     if not args.no_pdf:
         # Compile arXiv PDF via Tectonic
         if not TECTONIC_EXE.exists():
@@ -910,7 +1272,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         arxiv_pages = count_pdf_pages(arxiv_pdf)
 
-        # Render AIP DOCX to PDF via LibreOffice for exact page count and visual inspection
+        # Render AIP DOCX and Supplement S1 DOCX to PDF via LibreOffice
         soffice = find_soffice()
         if soffice:
             subprocess.run(
@@ -920,14 +1282,35 @@ def main(argv: list[str] | None = None) -> int:
                 timeout=180,
             )
             docx_pages = count_pdf_pages(aip_pdf)
+            subprocess.run(
+                [soffice, "--headless", "--convert-to", "pdf", "--outdir", str(SUBMISSION_DIR), str(supp_docx_out)],
+                check=True,
+                capture_output=True,
+                timeout=180,
+            )
+            supp_pages = count_pdf_pages(supp_pdf)
 
-    write_manuscript_readme(stats, docx_stats, docx_pages, arxiv_pages)
+    write_manuscript_readme(
+        stats,
+        docx_stats,
+        docx_pages,
+        arxiv_pages,
+        supp_pages=supp_pages,
+        supp_docx_stats=supp_docx_stats,
+        section_words=section_words,
+        caption_words=caption_words,
+    )
+    print(format_budget_report(section_words, caption_words, docx_pages, arxiv_pages, supp_pages))
+    if not args.no_pdf and not args.no_page_gate:
+        check_page_gate(docx_pages, MAX_AIP_PAGES)
     print(
-        f"OK: built {docx_out.relative_to(ROOT)} ({docx_pages} pp) and "
+        f"OK: built {docx_out.relative_to(ROOT)} ({docx_pages} pp), "
+        f"{supp_docx_out.relative_to(ROOT)} ({supp_pages} pp), and "
         f"{arxiv_pdf.relative_to(ROOT)} ({arxiv_pages} pp) | "
         f"abstract={stats['abstract_words']}w, body={stats['body_words']}w, "
         f"refs={stats['n_refs']} ({stats['recency_pct']:.1f}% >=2024), "
-        f"claims={len(used_claims)}, SEQ=({docx_stats['seq_fig']}f/{docx_stats['seq_tbl']}t/{docx_stats['seq_eq']}e), "
+        f"claims={len(used_claims | supp_used_claims)}, "
+        f"SEQ=({docx_stats['seq_fig']}f/{docx_stats['seq_tbl']}t/{docx_stats['seq_eq']}e), "
         f"REFs={docx_stats['ref_fields']}"
     )
     return 0

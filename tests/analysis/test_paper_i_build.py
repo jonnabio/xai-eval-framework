@@ -159,3 +159,91 @@ def test_a2_number_and_table_symbol_formats(bundle):
     assert all("e\u2212" not in cell for row in r2 + r3 for cell in row)
     assert sum("\u03c1" in col for col in h4) == 3
     assert all("rho" not in col for col in h4)
+
+
+def test_d2a_table1_split_and_auc_claims(bundle):
+    from tables_paper_i import TABLES, table1_datasets, table_s3_auc
+    h1, r1 = table1_datasets(bundle["artifacts"])
+    assert h1 == ["Dataset", "OpenML ID", "Stratum", "p", "k"]
+    assert len(r1) == 16
+    assert any(row[0] == "adult" and row[1] == "1590" and row[2] == "mixed-large" for row in r1)
+
+    hs3, rs3 = table_s3_auc(bundle["artifacts"])
+    assert hs3 == [
+        "Dataset",
+        "LR AUC (spread) [in]",
+        "RF AUC (spread) [in]",
+        "XGB AUC (spread) [in]",
+        "MLP AUC (spread) [in]",
+    ]
+    assert len(rs3) == 16
+    assert "tbl:auc_diagnostics" in TABLES
+
+    c = bundle["claims"]
+    for key in (
+        "auc.min_median_auc", "auc.max_median_auc",
+        "auc.min_spread", "auc.max_spread", "auc.median_spread",
+        "auc.min_within_tol_pct", "auc.max_within_tol_pct",
+    ):
+        assert key in c
+
+
+def test_supplement_s1_assembly_and_gates(bundle):
+    supp_raw = bpi.SUPP_SOURCE_PATH.read_text(encoding="utf-8")
+    supp_meta, supp_blocks = bpi.parse_source(supp_raw)
+    res = bpi.assemble_supplement(supp_meta, supp_blocks, bundle["claims"], bundle["artifacts"])
+    supp_md, supp_docx_md, supp_numbers, supp_captions, _, supp_used_refs, supp_body = res
+    assert supp_numbers == {
+        "tbl:sensitivity": 1,
+        "tbl:exploratory": 2,
+        "tbl:auc_diagnostics": 3,
+        "fig:exploratory": 1,
+    }
+    assert "*Table S1:" in supp_md
+    assert "*Table S2:" in supp_md
+    assert "*Table S3:" in supp_md
+    assert "*Figure S1:" in supp_md
+    bpi.check_supplement_gates(
+        supp_raw=supp_raw,
+        supp_blocks=supp_blocks,
+        supp_numbers=supp_numbers,
+        supp_used_refs=supp_used_refs,
+        supp_body_md=supp_body,
+        figure_paths=bundle["fig_paths"],
+    )
+    # Gate 2 rejects typed Table S1 in both main and supplement sources
+    with pytest.raises(SystemExit, match="Gate 2"):
+        bpi.check_supplement_gates(
+            supp_raw=supp_raw + "\nSee Table S1.\n",
+            supp_blocks=supp_blocks,
+            supp_numbers=supp_numbers,
+            supp_used_refs=supp_used_refs,
+            supp_body_md=supp_body,
+            figure_paths=bundle["fig_paths"],
+        )
+    # Main-to-supplement cross-reference fallback works in md, docx, and latex modes
+    for mode in ("md", "docx", "latex"):
+        out = bpi.resolve_placeholders(
+            "See <<ref:tbl:sensitivity>>, <<ref:supp:tbl:auc_diagnostics>>, and <<ref:fig:exploratory>>.",
+            bundle["claims"],
+            set(),
+            {"tbl:datasets": 1},
+            mode,
+            set(),
+            supp_numbers=supp_numbers,
+        )
+        assert out == "See Table S1, Table S3, and Figure S1."
+
+
+def test_section_word_counts_and_page_gate(bundle):
+    sec_words, cap_words = bpi.compute_section_word_counts(
+        bundle["blocks"], bundle["claims"], bundle["numbers"]
+    )
+    for sec_id, _, _ in bpi.SECTION_WORD_BUDGETS:
+        assert sec_id in sec_words and sec_words[sec_id] > 0
+    assert len(cap_words) >= 4
+    bpi.check_page_gate(14, max_pages=14)
+    with pytest.raises(SystemExit, match="Page gate"):
+        bpi.check_page_gate(15, max_pages=14)
+    with pytest.raises(SystemExit, match="Page gate"):
+        bpi.check_page_gate(None, max_pages=14)

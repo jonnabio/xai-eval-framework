@@ -132,12 +132,12 @@ def _field_runs(instr: str, cached: str, *, italic: bool = False, sz: int | None
     return [r_begin, r_instr, r_sep, r_val, r_end]
 
 
-def _bookmark_name(kind: str, ident: str) -> str:
-    return f"_Ref_{kind}_{ident}"
+def _bookmark_name(kind: str, ident: str, number_prefix: str = "") -> str:
+    return f"_Ref_{number_prefix}{kind}_{ident}"
 
 
 def _build_caption_paragraph(kind: str, ident: str, num: int, caption_text: str,
-                             bm_id: int, keep_next: bool) -> ET.Element:
+                             bm_id: int, keep_next: bool, number_prefix: str = "") -> ET.Element:
     """Build an AIP FigTab caption paragraph with native Word SEQ field + bookmark."""
     seq_name = "Figure" if kind == "fig" else "Table"
     p = _w("p")
@@ -149,8 +149,8 @@ def _build_caption_paragraph(kind: str, ident: str, num: int, caption_text: str,
     ppr.append(_w("spacing", {"before": "120", "after": "120", "line": "240", "lineRule": "auto"}))
     p.append(ppr)
 
-    p.append(_run(f"{seq_name} ", italic=True, sz=20, font="Arial"))
-    p.append(_w("bookmarkStart", {"id": str(bm_id), "name": _bookmark_name(kind, ident)}))
+    p.append(_run(f"{seq_name} {number_prefix}", italic=True, sz=20, font="Arial"))
+    p.append(_w("bookmarkStart", {"id": str(bm_id), "name": _bookmark_name(kind, ident, number_prefix)}))
     for el in _field_runs(f"SEQ {seq_name} \\* ARABIC", str(num), italic=True, sz=20, font="Arial"):
         p.append(el)
     p.append(_w("bookmarkEnd", {"id": str(bm_id)}))
@@ -248,8 +248,18 @@ def _style_data_table(tbl: ET.Element) -> None:
         else:
             weights = [1.0] * ncols
     elif ncols == 6:
-        # Table 4 (exploratory)
+        # Table 4 / Table S2 (exploratory)
         weights = [1.35, 1.25, 1.25, 1.40, 1.35, 2.45]
+    elif ncols == 5:
+        second_hdr = "".join(rows[0].findall(W + "tc")[1].itertext()).strip()
+        if "OpenML" in second_hdr:
+            # Narrow Table 1 (D2a): Dataset, OpenML ID, Stratum, p, k
+            weights = [2.1, 1.15, 2.1, 0.7, 0.6]
+        elif "LR AUC" in second_hdr:
+            # Table S3 (D2a): Dataset + 4 per-family AUC columns
+            weights = [1.75, 1.85, 1.85, 1.85, 1.85]
+        else:
+            weights = [1.0] * ncols
     else:
         weights = [1.0] * ncols
 
@@ -341,7 +351,7 @@ def _style_data_table(tbl: ET.Element) -> None:
                         rpr.append(_w("bCs"))
 
 
-def _replace_refs_in_paragraph(p: ET.Element, numbers: dict[str, int]) -> int:
+def _replace_refs_in_paragraph(p: ET.Element, numbers: dict[str, int], number_prefix: str = "") -> int:
     """Replace @@REF:kind:ident@@ markers inside runs with native Word REF fields."""
     count = 0
     children = list(p)
@@ -372,8 +382,12 @@ def _replace_refs_in_paragraph(p: ET.Element, numbers: dict[str, int]) -> int:
             if key not in numbers:
                 raise RuntimeError(f"Undefined cross-reference target in DOCX post-processor: {key}")
             num_str = str(numbers[key])
-            bm = _bookmark_name(kind, ident)
-            prefix = {"fig": "Figure ", "tbl": "Table ", "eq": "Equation ("}[kind]
+            bm = _bookmark_name(kind, ident, number_prefix)
+            prefix = {
+                "fig": f"Figure {number_prefix}",
+                "tbl": f"Table {number_prefix}",
+                "eq": f"Equation ({number_prefix}",
+            }[kind]
             suffix = ")" if kind == "eq" else ""
 
             r_pfx = _w("r")
@@ -411,6 +425,7 @@ def postprocess_aip_docx(
     *,
     numbers: dict[str, int],
     captions: dict[str, str],
+    number_prefix: str = "",
 ) -> dict[str, int]:
     """Post-process Pandoc DOCX in place and return verification counts."""
     tmp_path = docx_path.with_suffix(".tmp.docx")
@@ -473,7 +488,9 @@ def postprocess_aip_docx(
                 key = f"tbl:{ident}"
                 bm_id += 1
                 seq_counts["tbl"] += 1
-                new_children.append(_build_caption_paragraph("tbl", ident, numbers[key], captions[key], bm_id, keep_next=True))
+                new_children.append(_build_caption_paragraph(
+                    "tbl", ident, numbers[key], captions[key], bm_id, keep_next=True, number_prefix=number_prefix
+                ))
                 i += 1
                 continue
 
@@ -483,7 +500,9 @@ def postprocess_aip_docx(
                 key = f"fig:{ident}"
                 bm_id += 1
                 seq_counts["fig"] += 1
-                new_children.append(_build_caption_paragraph("fig", ident, numbers[key], captions[key], bm_id, keep_next=False))
+                new_children.append(_build_caption_paragraph(
+                    "fig", ident, numbers[key], captions[key], bm_id, keep_next=False, number_prefix=number_prefix
+                ))
                 i += 1
                 continue
 
@@ -552,7 +571,7 @@ def postprocess_aip_docx(
     # 3. Replace all @@REF:...@@ tokens across every paragraph (body + tables)
     ref_count = 0
     for p in body.iter(W + "p"):
-        ref_count += _replace_refs_in_paragraph(p, numbers)
+        ref_count += _replace_refs_in_paragraph(p, numbers, number_prefix=number_prefix)
 
     # 4. Verify zero leftover ZZPI_...ZZ markers and RCA-007 (no plain negative-number OMML)
     full_text = "".join(body.itertext())
