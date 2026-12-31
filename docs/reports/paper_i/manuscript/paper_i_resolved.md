@@ -249,15 +249,15 @@ All five prespecified secondary analyses below are **exploratory**; in particula
 
 *Table 4: Exploratory secondary measures across n = 16 datasets (unadjusted p-values across 44 exploratory cross-dataset Spearman correlations; no multiplicity correction applied), summarizing prediction-consensus versus non-consensus top-k Jaccard, global importance rank stability and retraining share, and cross-dataset correlations with grid AUC spread, encoded width p, and three training-feature collinearity metrics. Source: Authors.*
 
-| Arm | Cons. / Non-c. Jaccard | Global rho (Retr. sh.) | AUC spr. rho (p) | Width p rho (p) | Coll. med|r| / max|r| / cond vs. seed |
+| Arm | Cons. / Non-c. Jaccard | Global rho (Retr. sh.) | AUC spr. rho (p) | Width p rho (p) | Collinearity (med / max / cond) vs. seed |
 | --- | --- | --- | --- | --- | --- |
 | TreeSHAP / RF | 0.538 / 0.556 | 0.897 (1.000) | −0.759 (0.0007) | −0.297 (0.263) | −0.115 (0.672) / +0.030 (0.913) / −0.076 (0.778) |
 | TreeSHAP / XGB | 0.521 / 0.578 | 0.803 (1.000) | −0.759 (0.0007) | −0.290 (0.276) | −0.376 (0.151) / +0.021 (0.939) / −0.021 (0.940) |
-| KernelSHAP / LR | 0.545 / 0.504 | 0.787 (1.000) | −0.802 (0.0002) | −0.329 (0.214) | — (seed = 0) |
+| KernelSHAP / LR | 0.545 / 0.584 | 0.787 (1.000) | −0.802 (0.0002) | −0.329 (0.214) | — (seed = 0) |
 | KernelSHAP / RF | 0.536 / 0.552 | 0.897 (0.998) | −0.718 (0.0017) | −0.253 (0.344) | −0.076 (0.778) / +0.024 (0.930) / −0.068 (0.803) |
 | KernelSHAP / XGB | 0.524 / 0.585 | 0.823 (1.000) | −0.735 (0.0012) | −0.278 (0.297) | −0.362 (0.169) / −0.018 (0.948) / −0.053 (0.846) |
 | KernelSHAP / MLP | 0.524 / 0.440 | 0.805 (0.999) | −0.732 (0.0013) | −0.230 (0.392) | −0.506 (0.046) / +0.636 (0.008) / +0.612 (0.012) |
-| LIME / LR | 0.537 / 0.565 | 0.781 (0.999) | −0.725 (0.0015) | −0.288 (0.279) | — (seed = 0) |
+| LIME / LR | 0.537 / 0.583 | 0.781 (0.999) | −0.725 (0.0015) | −0.288 (0.279) | — (seed = 0) |
 | LIME / RF | 0.646 / 0.701 | 0.879 (0.993) | −0.647 (0.0067) | +0.009 (0.974) | −0.103 (0.704) / +0.063 (0.818) / −0.097 (0.721) |
 | LIME / XGB | 0.579 / 0.621 | 0.840 (0.990) | −0.615 (0.0113) | −0.153 (0.571) | −0.135 (0.617) / +0.242 (0.367) / +0.068 (0.803) |
 | LIME / MLP | 0.537 / 0.509 | 0.616 (0.998) | −0.709 (0.0021) | −0.109 (0.688) | −0.021 (0.940) / +0.182 (0.500) / +0.129 (0.633) |

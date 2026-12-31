@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import re
 import statistics
 import tomllib
@@ -572,7 +573,10 @@ def build_claims(artifacts: dict | None = None) -> dict[str, ClaimValue]:
     non_cons_lrrfxgb = []
     for (ex, fam), rows in sorted(cons_grp.items()):
         for field in ("n_consensus", "n_non_consensus", "consensus_median_jaccard", "non_consensus_median_jaccard"):
-            vals = [float(r[field]) for r in rows if r[field] is not None]
+            vals = [
+                float(r[field]) for r in rows
+                if r[field] is not None and not math.isnan(float(r[field]))
+            ]
             med = statistics.median(vals)
             dec = 1 if field.startswith("n_") else 4
             put(f"expl.consensus.{ex}.{fam}.{field}", fmt_fixed(med, dec), med, src_sum,

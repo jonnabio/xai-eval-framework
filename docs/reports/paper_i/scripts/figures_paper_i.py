@@ -14,6 +14,7 @@ legibility in grayscale print.
 """
 from __future__ import annotations
 
+import math
 import statistics
 from pathlib import Path
 
@@ -424,8 +425,20 @@ def make_fig4_exploratory(artifacts: dict, out_dir: Path) -> tuple[Path, Path]:
     for r in expl["prediction_consensus"]:
         cons_grp.setdefault((r["explainer"], r["family"]), []).append(r)
 
-    c_jac = [statistics.median(float(r["consensus_median_jaccard"]) for r in cons_grp[arm]) for arm in ARM_ORDER]
-    n_jac = [statistics.median(float(r["non_consensus_median_jaccard"]) for r in cons_grp[arm]) for arm in ARM_ORDER]
+    c_jac = [
+        statistics.median(
+            float(r["consensus_median_jaccard"]) for r in cons_grp[arm]
+            if r["consensus_median_jaccard"] is not None and not math.isnan(float(r["consensus_median_jaccard"]))
+        )
+        for arm in ARM_ORDER
+    ]
+    n_jac = [
+        statistics.median(
+            float(r["non_consensus_median_jaccard"]) for r in cons_grp[arm]
+            if r["non_consensus_median_jaccard"] is not None and not math.isnan(float(r["non_consensus_median_jaccard"]))
+        )
+        for arm in ARM_ORDER
+    ]
 
     for i, (ex, _) in enumerate(ARM_ORDER):
         col = EXPLAINER_COLORS[ex]

@@ -7,6 +7,7 @@ for negative numbers (RCA-007).
 """
 from __future__ import annotations
 
+import math
 import statistics
 
 from claims_paper_i import MINUS, fmt_fixed, fmt_plain_int, fmt_pval_sci_plain
@@ -207,13 +208,17 @@ def table4_exploratory(artifacts: dict) -> tuple[list[str], list[list[str]]]:
         "Global rho (Retr. sh.)",
         "AUC spr. rho (p)",
         "Width p rho (p)",
-        "Coll. med|r| / max|r| / cond vs. seed",
+        "Collinearity (med / max / cond) vs. seed",
     ]
     rows: list[list[str]] = []
     for ex, fam in order:
         crows = cons_grp[(ex, fam)]
-        cj = fmt_fixed(statistics.median(float(r["consensus_median_jaccard"]) for r in crows), 3)
-        nj = fmt_fixed(statistics.median(float(r["non_consensus_median_jaccard"]) for r in crows), 3)
+        cj_vals = [float(r["consensus_median_jaccard"]) for r in crows
+                   if r["consensus_median_jaccard"] is not None and not math.isnan(float(r["consensus_median_jaccard"]))]
+        nj_vals = [float(r["non_consensus_median_jaccard"]) for r in crows
+                   if r["non_consensus_median_jaccard"] is not None and not math.isnan(float(r["non_consensus_median_jaccard"]))]
+        cj = fmt_fixed(statistics.median(cj_vals), 3)
+        nj = fmt_fixed(statistics.median(nj_vals), 3)
 
         grows = glob_grp[(ex, fam)]
         gsp = fmt_fixed(statistics.median(float(r["global_median_spearman"]) for r in grows), 3)

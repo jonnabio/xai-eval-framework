@@ -611,7 +611,7 @@ def assemble_documents(
             png_rel = f"../figures/{stem}.png"
 
             md_lines += [f"![]({png_rel})", "", f"*Figure {num}: {cap_md.rstrip('.')}. Source: Authors.*", ""]
-            docx_lines += [f"![]({png_rel}){{width=6.1in}}", "", f"ZZPI_FIGCAP_{ident}ZZ", ""]
+            docx_lines += [f"![]({png_rel}){{width=5.6in}}", "", f"ZZPI_FIGCAP_{ident}ZZ", ""]
             tex_lines += ["```{=latex}", render_latex_figure(ident, stem, cap_md), "```", ""]
             body_md_chunks.append(cap_md)
 

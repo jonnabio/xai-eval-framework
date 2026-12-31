@@ -320,8 +320,9 @@ def _style_data_table(tbl: ET.Element) -> None:
                 if ppr is None:
                     ppr = _w("pPr")
                     p.insert(0, ppr)
-                for old in list(ppr.findall(W + "spacing")):
+                for old in list(ppr.findall(W + "spacing")) + list(ppr.findall(W + "jc")):
                     ppr.remove(old)
+                ppr.append(_w("jc", {"val": "left"}))
                 ppr.append(_w("spacing", {"before": "0", "after": "0", "line": "220", "lineRule": "auto"}))
                 if r_idx == 0 and ppr.find(W + "keepNext") is None:
                     ppr.append(_w("keepNext"))
@@ -448,6 +449,11 @@ def postprocess_aip_docx(
             pstyle = el.find(f"{W}pPr/{W}pStyle")
             if pstyle is not None and pstyle.attrib.get(W + "val") == "Nadpis1" and txt == "References":
                 in_references = True
+                ppr = el.find(W + "pPr")
+                if ppr is not None and ppr.find(W + "numPr") is None:
+                    numpr = _w("numPr")
+                    numpr.append(_w("numId", {"val": "0"}))
+                    ppr.append(numpr)
 
             if txt.startswith("ZZPI_TITLEZZ"):
                 title_text = txt.replace("ZZPI_TITLEZZ", "", 1).strip()
