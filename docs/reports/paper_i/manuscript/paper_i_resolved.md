@@ -2,13 +2,11 @@
 
 # The Model or the Explainer? Sources of Variance in Tabular Feature Attributions
 
-**[PROPOSAL — Author block, ORCID, affiliation, and university email to be confirmed/worded by the Principal Investigator]**
+Jonathan Herrera-Vásquez^1*^ (ORCID: https://orcid.org/0000-0002-7149-6635)
 
-Jonathan Herrera-Vásquez^1*^ [ORCID: 0000-0000-0000-0000 — PROPOSAL: insert verified ORCID]
+^1^ Department of Computer Science, Universidad Americana de Europa (UNADE), Cancun, Quintana Roo, Mexico
 
-^1^ [PROPOSAL: Department, Faculty/School, University, City, Country; university-email@university.edu]
-
-\* Correspondence: Jonathan Herrera-Vásquez ([PROPOSAL: corresponding author university email per AIP template 000037.docx])
+\* Correspondence: Jonathan Herrera-Vásquez (jonathan.herrera@unade.edu.mx)
 
 **Abstract:**
 
