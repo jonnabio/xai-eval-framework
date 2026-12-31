@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-31, by `claude-2026-12-31-handoff3`: session end. Paper I registered (PRs #240, #241), trimmed to 13 AIP pages with Supplement S1 (PRs #242, #243) and reviewed; wording fixes registered (PR #244).
+**Last updated:** 2026-12-31, by `claude-2026-12-31-handoff3`: session end. Paper I registered (PRs #240, #241), trimmed to 13 AIP pages with Supplement S1 (PRs #242, #243) and reviewed; wording fixes registered (PR #244); archived as Zenodo 0.20.0, 10.5281/zenodo.25853673, with the 64 shards (PRs #245 to #249).
 
 ## Current objective
 
@@ -30,7 +30,7 @@ plain words with their thresholds and the commit hashes left the body (PRs #189,
 The author completed the final read. PR #201 merged. The editor replied on 2026-12-28 with a
 publication timeline (end of Q1 2027 at the earliest, more likely end of Q2); await the reviews.
 
-**Paper I** (*The Model or the Explainer? Sources of Variance in Tabular Feature Attributions*, title decided by the author 2026-12-30; RI-002 / G3, lane `paper-i`): **results in; venue chosen; manuscript trimmed to 13 AIP pages with Supplement S1 and registered (PRs #240 to #244, 2026-12-31); not submitted.**
+**Paper I** (*The Model or the Explainer? Sources of Variance in Tabular Feature Attributions*, title decided by the author 2026-12-30; RI-002 / G3, lane `paper-i`): **results in; venue chosen; manuscript trimmed to 13 AIP pages with Supplement S1, registered and archived (Zenodo 0.20.0, 10.5281/zenodo.25853673; PRs #240 to #249, 2026-12-31); not submitted.**
 Attribution stability under retraining. Decided by the author on 2026-12-20 (ADR-0025, PR #197):
 both retraining factors crossed (model seed; bootstrap of the training data), reported in the
 thesis follow-up chapter (proposed name *Estudio de Estabilidad ante el Reentrenamiento*). Venue:
@@ -109,7 +109,7 @@ Standing task **Task 3 / RCA-001 Phase 2**:
 | **F** | *How Dataset-Dependent Are Tabular Explainability Benchmarks?* | *Journal of Computer Sciences Institute* | **Accepted by the reviewer; final version submitted 2026-10-25** (editor's request of the same day); to be published in Vol. 41 (2026) | Submitted 2026-10-12; submission 10503; 8 pages. Format corrections sent to the editor 2026-10-13. Zenodo 0.15.0, [10.5281/zenodo.23325483](https://doi.org/10.5281/zenodo.23325483). To be published in Vol. 41 (2026) (author, 2026-11-25). Final files: `herrera-vasquez-final.pdf` (no. 47982) and `.docx` (no. 47981), in `submission/final_2026-10-25/`. Review and what was done: `docs/reports/paper_f/README.md`, sections 9 and 10 |
 | **G** | *Do faithfulness metrics agree? Metric-dependent rankings of post-hoc explanations on tabular data* | *Informática y Sistemas* (UTM) | **In review**: revision 1 submitted; editor proceeding to review, similarity screening cleared 2026-12-10 (author, 2026-12-14); first submitted 2026-11-17 (submission 8895) | `docs/reports/paper_g/` (README, `review/BULLETPROOF_REVIEW_2026-11-17.md`); submitted files `submission/paper_g_blind.docx` (16 pp) and `Figure_1..5.png`, from PR #144 (`db0be47da`). Run: PR #123; analysis: #126-#140 |
 | **H** | *How Many Samples Are Enough? Compute Budget Against Explanation Quality in Post-Hoc Tabular Explainability* | *Journal of Computer Sciences Institute* | **Submitted 2026-12-26**, JCSI 11066. Editor 2026-12-28: subject to positive reviews, published end of Q1 2027 at the earliest, more likely end of Q2; author confirmed by reply. No review decision | `docs/reports/paper_h/` (RESULTS_L1OFF_2026-12-13, ANALYSIS_PLAN section 6 deviations 1-9; review `review/DEEP_REVISION_2026-12-12.md`); 8 pp; 225 claims registered (RCA-001). Runs: first (capped) `experiments/exp_h/full/`, re-run `experiments/exp_h/l1off/full/` (160 shards, `1d6f458ca`). Zenodo 0.18.0, [10.5281/zenodo.25207271](https://doi.org/10.5281/zenodo.25207271), both runs (0.17.0, 10.5281/zenodo.25124538, holds only the capped run) |
-| **I** | *The Model or the Explainer? Sources of Variance in Tabular Feature Attributions* (author, 2026-12-30) | *Acta Informatica Pragensia* (AIP; ADR-0025 point 8) | **Manuscript complete and registered; not submitted.** Draft PR #237 (two reviews); claims registered (PRs #240, #241; 542 claims with S1); trimmed to 14-page limit (`TRIM_PLAN.md`, PR #242; Gemini phases A and B, Claude registration and review, PR #243; wording fixes PR #244): AIP DOCX 13 pp, arXiv PDF 13 pp, Supplement S1 3 pp; abstract unchanged (300 words), 22 references; author block and declarations set by the author | `docs/reports/paper_i/`; ADR-0025; lane `paper-i`. `RESULTS_FULL.md`, `VENUE_AIP.md`, `OUTLINE.md`, `CLAIMS_INVENTORY.md`, `DRAFT_INSTRUCTIONS.md`, `REVIEW_FIXES_INSTRUCTIONS.md`, `manuscript/`, `submission/`. Raw shards only on JonaAsusROG (SHA-256 manifest committed) |
+| **I** | *The Model or the Explainer? Sources of Variance in Tabular Feature Attributions* (author, 2026-12-30) | *Acta Informatica Pragensia* (AIP; ADR-0025 point 8) | **Manuscript complete and registered; not submitted.** Draft PR #237 (two reviews); claims registered (PRs #240, #241; 542 claims with S1); trimmed to 14-page limit (`TRIM_PLAN.md`, PR #242; Gemini phases A and B, Claude registration and review, PR #243; wording fixes PR #244): AIP DOCX 13 pp, arXiv PDF 13 pp, Supplement S1 3 pp; abstract unchanged (300 words), 22 references; Zenodo 0.20.0, [10.5281/zenodo.25853673](https://doi.org/10.5281/zenodo.25853673) (release `paper-i-aip-2026-12-31`; code, 64 full-run shards, S1), in Data Availability; author block and declarations set by the author | `docs/reports/paper_i/`; ADR-0025; lane `paper-i`. `RESULTS_FULL.md`, `VENUE_AIP.md`, `OUTLINE.md`, `CLAIMS_INVENTORY.md`, `DRAFT_INSTRUCTIONS.md`, `REVIEW_FIXES_INSTRUCTIONS.md`, `manuscript/`, `submission/`. Raw shards committed (PR #247; author lifted the WP5 size rule, 2026-12-31) and in Zenodo 0.20.0 |
 | **J** | *Which evaluation metric answers which question? A four-axis taxonomy of evaluation metrics for post-hoc explanations* | *Advances in Artificial Intelligence Research* (AAIR, DergiPark) | **Manuscript complete, not submitted** (2026-12-29) | `docs/reports/paper_j/`; ADR-0026; lane `paper-j`. Files in `aair/submission/` (12 pp). 40 claims registered (RCA-001). No corpus search. Zenodo 0.19.0, [10.5281/zenodo.25737870](https://doi.org/10.5281/zenodo.25737870) (archived before the DOI was printed in the manuscript) |
 
 - **No submitted paper is rebuilt, edited or re-analysed unless its journal asks for a
@@ -207,9 +207,8 @@ Standing task **Task 3 / RCA-001 Phase 2**:
     PR #237 (Gemini), reviewed by Claude 2026-12-31. (j) round-2 fixes (Gemini, from
     `REVIEW_FIXES_INSTRUCTIONS.md`) and Claude re-review: done, PR #237 merged 2026-12-31. **(k) claims registered (PRs #240,
     #241); (l) trim to 14 pages (author's decisions D1 to D6 in `TRIM_PLAN.md` Sec. 3; PRs #242 to #244): done, 13 pp.
-    **Open:** (m) the author asks the editor about arXiv before any preprint is posted; (n) Zenodo release of the
-    64 raw shards and Supplement S1, then the DOI into Data Availability (and remove "prior to journal
-    submission"); (o) AI statement wording kept as is for now (D4); the author may shorten it. Done by
+    **Open:** (m) the author asks the editor about arXiv before any preprint is posted; (n) Zenodo: done, 0.20.0
+    (10.5281/zenodo.25853673) holds the 64 shards and S1; DOI in Data Availability (PRs #245 to #249); (o) AI statement wording kept as is for now (D4); the author may shorten it. Done by
     the Gemini agent from `docs/reports/paper_i/AGENT_BRIEF_GEMINI.md` (PR #198 merged). Also
     for the author: report the fourth follow-up study to the tutor (ADR-0023 was agreed for three), and
     decide whether Papers G and H enter the thesis too (ADR-0025, point 6).
@@ -273,15 +272,17 @@ handoffs are in `docs/context/archive/2026-12-31.md`.
     and exclusivity; 542 claims. AIP DOCX 13 pp, arXiv PDF 13 pp, S1 3 pp.
   - **Review (Phase D):** all items that must stay are present; abstract identical; 5 wording fixes (causal
     or lost qualifiers), made by Gemini (`2dbbdda31`) and registered (PR #244).
+  - **Zenodo:** staging script and deposit README (PRs #245, #246); the author chose the GitHub release
+    route and lifted the WP5 size rule: 64 shards committed (PR #247), 0.20.0 metadata (PR #248), release
+    `paper-i-aip-2026-12-31`, DOI 10.5281/zenodo.25853673 (1,427.92 MiB), in Data Availability (PR #249).
 - **Current State**
   - `main` clean; lane locks free. Paper I complete on `main`, registered, not submitted. Papers A to H and J
     unchanged.
 - **Next Steps**
-  1. Author: ask the AIP editor about arXiv; Zenodo release of the raw shards and S1, then the DOI into Data
-     Availability; Paper J item 14.
+  1. Author: ask the AIP editor about arXiv; then submit Paper I; Paper J item 14.
   2. After a Paper I text edit: rebuild, then `python scripts/pubs/register_paper_i.py` on a `pubs/*` branch.
 - **Blockers/Issues**
-  - Raw Paper I shards have one copy until Zenodo. Claims about Hwang 2026 and Lin 2025 not checked against
+  - Claims about Hwang 2026 and Lin 2025 not checked against
     the papers. Carried over: tutor report for the fourth study, ADR-0025 point 6, unmerged
     `claude/compassionate-bell-cdm2q7`.
 - **Notes**
