@@ -7,6 +7,7 @@ Read this index, pick the file by date and title, and read only that file
 
 | File | Sections |
 |---|---|
+| [2026-12-30.md](2026-12-30.md) | Latest handoff - 2026-12-30, SESSION END (Paper I results merged; venue Acta Informatica Pragensia) |
 | [2026-12-29.md](2026-12-29.md) | Latest handoff - 2026-12-29, SESSION END (Paper J manuscript complete, archived and registered) |
 | [2026-12-26.md](2026-12-26.md) | Latest handoff - 2026-12-26, Paper H submitted to JCSI |
 | [2026-12-21.md](2026-12-21.md) | Latest handoff - 2026-12-21, SESSION END (Paper I: lane, ADR-0025, plan draft 1, Gemini brief; no Sakana) |
