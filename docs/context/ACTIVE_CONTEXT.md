@@ -254,38 +254,46 @@ The full list as it stood, with the reason for each: archive `undated-state-sect
   URL and at least 80% date from 2024 or later (`.aceconfig`).
 - **Permissions.** Pushing or merging `main` may be refused to the assistant: try once; if refused, leave it to the author.
 
-## Latest handoff - 2026-12-29, SESSION END (Paper J manuscript complete, archived and registered)
+## Latest handoff - 2026-12-30, SESSION END (Paper I results merged; venue Acta Informatica Pragensia)
 
-Session of 2026-12-28 and 29 (documentation laptop). Every lock released. Previous handoff: archive `2026-12-26.md`.
+Session of 2026-12-20 to 30 (experiment laptop JonaAsusROG; Claude reviews, the Gemini agent does the
+Paper I work packages). Claude's locks released. Previous handoff: archive `2026-12-29.md`.
 
 - **Completed**
-  - **Paper H:** JCSI editor's timeline and the author's reply recorded (PRs #208, #209).
-  - **Paper J:** lane and ADR-0026 (#210); codebook, inventory of 49 metrics and 45 constructs (#211, #213);
-    codebook rewritten as yes/no questions, context axis coded from the source papers, 45 reference DOIs
-    checked (#217); AAIR template edition with named manuscript, blinded copy, title page, cover letter and
-    copyright form (#218, #219); AI-use declaration worded by the author (#220); release
-    `paper-j-aair-2026-12-28` and its DOI (#221 to #223); 40 claims registered with a CI check (#224);
-    grammar fix (#225).
-  - **Paper I:** status brought up to date (#214, #215, #224). The prespecification (#216) is another session's work.
+  - **Paper I set up:** choice of RI-002, lane `paper-i`, ADR-0025 and context entry (#197, #200, #202); analysis
+    plan drafts 1 and 2 with the author's decisions, Gemini brief (#198, #206); literature review, 29 references
+    checked (#203); code, tests and smoke run, seven WP2 decisions (#207).
+  - **Paper I runs:** pilot (#212); plan prespecified at `030db449e` with budgets KernelSHAP 4096 and LIME 10000 (#216);
+    full confirmatory run, 64 of 64 parts, 45.4 h, **Deviation 1** (seed check narrowed to the plan's rule; four parts
+    rerun, electricity/rf stopped early with the author's approval) (#228). Claude reran the analysis: byte-identical.
+  - **Results (PR #228, `RESULTS_FULL.md`):** H1 8/8, H2 3/3, H3 RF 15/16 and XGB 16/16 (TreeSHAP top-k Jaccard median
+    about 0.51-0.53), H4 Friedman p = 0.0195 (RF and XGB more stable than MLP). 1,052 of 1,280 models within
+    +/-0.01 AUC; the within-tolerance sensitivity keeps 4 to 12 datasets per family.
+  - **Venue:** *Acta Informatica Pragensia*, ADR-0025 point 8 (#229), after checking eight journals.
 - **Current State**
-  - Paper J: complete, **not submitted**. 12 pages, 45 references, files in
-    `docs/reports/paper_j/aair/submission/`. Zenodo 0.19.0 predates the DOI line and the grammar fix.
-  - Paper I: plan prespecified, no confirmatory run. Papers A to H: unchanged; B, C, D, G and H await their journals.
+  - Paper I: results on `main`; **not written, not submitted**. Raw shard files (254 MiB) exist only on JonaAsusROG
+    under `experiments/exp_i/full/` (git-ignored); SHA-256 manifest committed.
+  - Gemini finished WP6 step 1 (venue rules, one-source DOCX and arXiv build plan, reference check, outline, claims
+    list; no prose): **PR #230 open, not yet reviewed**. Lock released.
+  - Papers A to H and J: unchanged from the previous handoff.
 - **Next Steps**
-  1. Paper J, author: the steps of item 14 (final read, similarity report, letter, form), then submit.
-  2. Paper J, agent, just before submission: look for published versions of the six arXiv-only references.
-  3. After submission: record the date and number in the Paper J README, `PUBLICATION_STATUS.md` and here.
-  4. Paper I: the author approves or refuses the confirmatory run (WP5, item 13).
+  1. Review PR #230 (`VENUE_AIP.md`, `OUTLINE.md`, build plan, references, claims list); approve drafting.
+  2. Author: email the AIP editor (from the UNADE address) asking whether an arXiv preprint at submission is allowed;
+     record the answer. Post nothing to arXiv before a written yes.
+  3. Drafting (WP6 step 2): DOCX on the AIP template and arXiv PDF from one source; claims registered with a
+     `register_paper_i.py` on the Paper H pattern (branch `pubs/*`); AI use declared in Methods and the AI statement.
+  4. Before submission: archive the raw shard files (Zenodo release) and check them against the manifest.
+  5. Paper J: the author's steps of item 14, then submit (unchanged).
 - **Blockers/Issues**
-  - No technical blocker. Section 3.5 does not mention the author's check of 15 constructs: it is not known
-    whether the sources were opened or only the list was read (item 14).
-  - The declaration omits, by the author's choice, that a language model answered the codebook questions.
-    Section 3.5, the abstract and the limitations state it and must keep doing so.
-  - `claude/compassionate-bell-cdm2q7` (defense storyline) is not merged and has no pull request; the author
-    decides. The Paper J README cites its file, which is not on `main`.
+  - AIP's preprint policy is not stated; the arXiv mirror waits for the editor.
+  - Equal accuracy holds only in part (small datasets such as german_credit and pc3); the paper must say
+    "comparable accuracy" and report the sensitivity analysis.
+  - The raw Paper I files have one copy, on one laptop, until archived.
+  - Author: report the fourth follow-up study to the tutor; decide ADR-0025 point 6 (Papers G and H in the thesis).
+  - Carried over: section 3.5 of Paper J (item 14); branch `claude/compassionate-bell-cdm2q7` not merged.
 - **Notes**
-  - Build: `docs/reports/paper_j/aair/scripts/build_paper_j_aair.py`, `.venv` Python, LibreOffice on PATH. It needs
-    the local AAIR template (not in Git). Do **not** run `build_paper_j_aair_forms.py` once the letter or form is
-    filled in. Never commit the signed form.
-  - When a Paper J phrase with a number changes: commit it on `paper/j-*`, branch `pubs/*` from there, run
-    `scripts/pubs/register_paper_j.py`, commit the registry apart, and open one pull request from `pubs/*`.
+  - Gemini and Claude share the main folder: while Gemini holds the lock, do not switch branches, pull or edit there.
+  - Analysis: `.venv/Scripts/python.exe scripts/paper_i_analyze.py --stage full` (about 15 minutes; reads the
+    local shards). Full run: `scripts/paper_i_run.py --stage full --jobs 7` (widest shards first; resumable).
+  - In each shard's `meta.json`, `explainer_seeds_unique` means unique per (explainer, instance) for the four
+    rerun parts and unique per shard for the other 60 (see `HOST.md`).
