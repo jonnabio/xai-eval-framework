@@ -10,7 +10,9 @@ from __future__ import annotations
 import csv
 import json
 import math
+import re
 import statistics
+import sys
 from functools import lru_cache
 from pathlib import Path
 
@@ -798,7 +800,64 @@ def resolve(expr: str) -> float:
             raise MissingArtifact(f"paper_j {args[0]} is not a number")
         return number
 
+    if kind == "paper_i":
+        # Paper I (sources of variance in tabular feature attributions). The build
+        # docs/reports/paper_i/scripts/build_paper_i.py prints claims from claims_paper_i.py and
+        # tables from tables_paper_i.py; both read the committed result files only
+        # (paper_i_config.toml, outputs/analysis/paper_i/full/, experiments/exp_i/full/ meta files,
+        # HOST.md, the NPZ manifest, the pilot summary) with the standard library.
+        #   paper_i:<claim_id>[:x<factor>]       the value behind placeholder <<claim_id>>, scaled
+        #                                        to the printed unit (x100000: mantissa of 4.58 x 10^-5)
+        #   paper_i:tbl:<table>:<row>:<col>:<k>  the k-th number with decimals printed in that cell,
+        #                                        as the table generator computes it from the files
+        try:
+            claims_mod, tables_mod = paper_i_modules()
+            if args[0] == "tbl":
+                table, row, col, k = args[1:5]
+                cell = tables_mod.TABLES[f"tbl:{table}"](claims_mod.load_artifacts())[1][int(row)][int(col)]
+                return paper_i_cell_numbers(cell)[int(k)][1]
+            cid, *scale = args
+            value = float(_paper_i_claims()[cid].raw)
+        except (KeyError, IndexError, ValueError) as exc:
+            raise MissingArtifact(f"paper_i {':'.join(args)}: {exc!r}") from exc
+        return value * (float(scale[0][1:]) if scale else 1.0)
+
     raise MissingArtifact(f"unknown source expression: {expr}")
+
+
+_PAPER_I_MODULES = None
+_PAPER_I_CLAIMS = None
+_PAPER_I_NUMBER = re.compile(r"([\u2212+-]?)(\d[\d,]*\.\d+|\d{1,3}(?:,\d{3})+)")
+
+
+def paper_i_modules():
+    """claims_paper_i and tables_paper_i of the Paper I build, loaded once (standard library only)."""
+    global _PAPER_I_MODULES
+    if _PAPER_I_MODULES is None:
+        scripts = ROOT / "docs" / "reports" / "paper_i" / "scripts"
+        if str(scripts) not in sys.path:
+            sys.path.insert(0, str(scripts))
+        import claims_paper_i  # noqa: E402
+        import tables_paper_i  # noqa: E402
+        _PAPER_I_MODULES = (claims_paper_i, tables_paper_i)
+    return _PAPER_I_MODULES
+
+
+def _paper_i_claims() -> dict:
+    global _PAPER_I_CLAIMS
+    if _PAPER_I_CLAIMS is None:
+        _PAPER_I_CLAIMS = paper_i_modules()[0].build_claims()
+    return _PAPER_I_CLAIMS
+
+
+def paper_i_cell_numbers(cell: str) -> list[tuple[str, float]]:
+    """(printed literal, signed value) of every number with decimals or a thousands separator in a
+    Paper I table cell, in order. A minus sign is U+2212 (RCA-007)."""
+    out = []
+    for m in _PAPER_I_NUMBER.finditer(cell):
+        value = float(m.group(2).replace(",", ""))
+        out.append((m.group(2), -value if m.group(1) in ("\u2212", "-") else value))
+    return out
 
 
 _PAPER_J_BUILD = None
