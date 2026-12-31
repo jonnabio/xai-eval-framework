@@ -205,6 +205,9 @@ def build_claims(artifacts: dict | None = None) -> dict[str, ClaimValue]:
     put("design.n_treeshap_total", fmt_int(n_treeshap_total), n_treeshap_total, src_cfg, "16*2*25*100")
     put("design.n_kernelshap_total", fmt_int(n_ks_total), n_ks_total, src_cfg, "1280*100*3")
     put("design.n_lime_total", fmt_int(n_lime_total), n_lime_total, src_cfg, "1280*100*3")
+    n_seeded_calls = n_models_grid * n_inst * (ks_rep + lime_rep)
+    put("design.n_seeded_calls_per_shard", fmt_int(n_seeded_calls), n_seeded_calls, src_cfg,
+        "n_seeds*n_bootstraps*n_instances*(kernelshap_repeats+lime_repeats)")
     put("design.background_size", fmt_plain_int(cfg["explainers"]["background_size"]),
         int(cfg["explainers"]["background_size"]), src_cfg, "explainers.background_size")
     put("design.treeshap_repeats", fmt_plain_int(cfg["explainers"]["treeshap_repeats"]),
