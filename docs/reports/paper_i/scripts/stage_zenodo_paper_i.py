@@ -11,9 +11,13 @@ SHA-256 values are, in experiments/exp_i/full/NPZ_SHA256_MANIFEST.csv. This scri
 3. writes, in docs/reports/paper_i/zenodo/staging/ (ignored by git):
    - paper_i_full_shards.zip: the shards, their meta.json files, HOST.md and the manifest, at their
      repository paths, stored without compression (the .npz files are already compressed), in sorted
-     order with a fixed timestamp, so the same files always give the same zip bytes;
+     order with a fixed timestamp;
    - NPZ_SHA256_MANIFEST.csv, paper_i_supplement_S1.pdf, paper_i_supplement_S1.docx, README.md;
    - SHA256SUMS.txt for the files above, with the commit they were staged from.
+
+Tracked files are read from the commit (git blobs), not from the working tree, so their bytes do
+not depend on the line-ending settings of the clone: the same commit and the same shards always give
+the same zip bytes.
 
 It uploads nothing. The author uploads the staging folder (docs/reports/paper_i/zenodo/RELEASE.md).
 
@@ -63,6 +67,12 @@ def git(*args: str) -> str:
                           text=True).stdout.strip()
 
 
+def committed(p: Path) -> bytes:
+    """The bytes of a tracked file as committed at HEAD."""
+    return subprocess.run(["git", "show", f"HEAD:{rel(p)}"], cwd=ROOT, check=True,
+                          capture_output=True).stdout
+
+
 def check_shards() -> tuple[list[Path], list[str]]:
     problems: list[str] = []
     with MANIFEST.open(newline="", encoding="utf-8") as f:
@@ -107,13 +117,20 @@ def check_clean(files: list[Path]) -> list[str]:
     return problems
 
 
-def write_zip(target: Path, members: list[Path]) -> None:
+def write_zip(target: Path, shards: list[Path], tracked: list[Path]) -> None:
+    """Shards from the disk (they are not in git), the other members from the commit."""
+    members = {rel(p): p for p in shards} | {rel(p): p for p in tracked}
+    shard_names = {rel(p) for p in shards}
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_STORED) as z:
-        for p in sorted(members, key=rel):
-            info = zipfile.ZipInfo(rel(p), date_time=FIXED_TIME)
+        for name in sorted(members):
+            info = zipfile.ZipInfo(name, date_time=FIXED_TIME)
             info.external_attr = 0o644 << 16
-            with p.open("rb") as src, z.open(info, "w", force_zip64=True) as dst:
-                shutil.copyfileobj(src, dst, 1 << 20)
+            with z.open(info, "w", force_zip64=True) as dst:
+                if name in shard_names:
+                    with members[name].open("rb") as src:
+                        shutil.copyfileobj(src, dst, 1 << 20)
+                else:
+                    dst.write(committed(members[name]))
 
 
 def main(argv: list[str]) -> int:
@@ -135,10 +152,10 @@ def main(argv: list[str]) -> int:
     if STAGING.exists():
         shutil.rmtree(STAGING)
     STAGING.mkdir(parents=True)
-    write_zip(STAGING / ZIP_NAME, shards + [p for p in files if p.is_relative_to(FULL)])
+    write_zip(STAGING / ZIP_NAME, shards, [p for p in files if p.is_relative_to(FULL)])
     for p in [MANIFEST, *S1]:
-        shutil.copy2(p, STAGING / p.name)
-    shutil.copy2(DEPOSIT_README, STAGING / "README.md")
+        (STAGING / p.name).write_bytes(committed(p))
+    (STAGING / "README.md").write_bytes(committed(DEPOSIT_README))
 
     with zipfile.ZipFile(STAGING / ZIP_NAME) as z:
         bad = z.testzip()
