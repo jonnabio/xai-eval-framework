@@ -1,11 +1,13 @@
 # Paper I: attribution stability under retraining (RI-002 / G3)
 
-**Status:** **prespecified (2026-12-28; prespecified at commit `030db449e`)**. WP1 literature review (PR #203), WP2 implementation &
-24 invariant tests (PR #207), and WP3 pilot (PR #212) are complete. Budgets are locked in
-[paper_i_config.toml](paper_i_config.toml) and [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) (`KernelSHAP
-nsamples = 4096`; `LIME num_samples = 10000`, with LIME shortfall on `adult` RF/XGB/MLP
-documented). Confirmatory full run (WP5) awaits separate PI approval.
-**Venue:** to be decided (author, 2026-12-20). Scope kept compatible with 8 to 16 pages.
+**Status:** **manuscript complete, registered and archived; not submitted (2026-12-31).** Plan
+prespecified 2026-12-28 (commit `030db449e`); confirmatory run PR #228 (H1 to H4 supported);
+draft PR #237; claims registered (PRs #240, #241; 542 claims with S1); trimmed to 13 AIP pages
+with Supplementary Material S1 ([TRIM_PLAN.md](TRIM_PLAN.md), PRs #242 to #244).
+**Archive:** Zenodo 0.20.0, [10.5281/zenodo.25853673](https://doi.org/10.5281/zenodo.25853673)
+(release `paper-i-aip-2026-12-31`): code, the 64 full-run shards (committed 2026-12-31, PR #247),
+their SHA-256 manifest and S1; printed in Data Availability. Route: [zenodo/RELEASE.md](zenodo/RELEASE.md).
+**Venue:** *Acta Informatica Pragensia* (author, 2026-12-30; ADR-0025, point 8).
 **Thesis:** reported in the follow-up chapter as *Estudio de Estabilidad ante el Reentrenamiento*
 (proposed name; ADR-0025, point 5).
 

@@ -7,10 +7,10 @@
 
 Open items are tracked here, never as tags in the manuscript text.
 
-1. **Zenodo DOI.** Archive the 64 raw `.npz` shards and Supplement S1 on Zenodo, check the shards against `experiments/exp_i/full/NPZ_SHA256_MANIFEST.csv`, and add the DOI to the Data Availability statement in `front_matter.md`.
+1. **Zenodo DOI.** Done (2026-12-31): release 0.20.0 (`paper-i-aip-2026-12-31`), DOI 10.5281/zenodo.25853673, holds the 64 raw `.npz` shards, their manifest and Supplement S1; the DOI is in the Data Availability statement of `front_matter.md`.
 2. **AI statement.** The PI confirms the final wording of the Statement on the Use of Artificial Intelligence Tools and of the matching Methods paragraph (AIP template replaces its default no-AI sentence with it).
 3. **Double-blind copy.** The author block and the repository URL in Data Availability identify the author; the AIP Managing Editor removes the front matter for review. Do not move the URL into the body.
-4. **14-page trim (TRIM_PLAN.md).** Phase B trims `paper_i_source.md` to <= 14 pages and applies D1/D3 to `front_matter.md`; Phase C updates `pub/claim_registry.toml`; Phase D completes Scientific Advisor review.
+4. **14-page trim (TRIM_PLAN.md).** Done (2026-12-31): <= 14 pages, registered and reviewed (PRs #243, #244).
 
 ## How to Build
 
