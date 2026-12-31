@@ -17,6 +17,7 @@ documented). Confirmatory full run (WP5) awaits separate PI approval.
 | [PILOT_REPORT.md](PILOT_REPORT.md) | WP3 pilot report (PR #212): host, timings, semantics check, AUC spreads, budget sweeps, and 7-worker projection |
 | [AGENT_BRIEF_GEMINI.md](AGENT_BRIEF_GEMINI.md) | Brief for the Gemini agent: ACE work packages WP1 to WP6 with stop points, and the kickoff message. Sakana is not used for Paper I (PI, 2026-12-21) |
 | [DRAFT_INSTRUCTIONS.md](DRAFT_INSTRUCTIONS.md) | Instructions for the draft (WP6 step 2, approved 2026-12-30): decisions, files, rules for the text, build gates, claim registration, stop points, and the kickoff message |
+| [REVIEW_FIXES_INSTRUCTIONS.md](REVIEW_FIXES_INSTRUCTIONS.md) | Instructions for the review fixes (round 2, from the Scientific Advisor review on PR #237, 2026-12-31): Phase A build changes, Phase B text fixes 1 to 6, gates, stop point, and two kickoff messages |
 | [LITERATURE.md](LITERATURE.md) | WP1 DOI-verified literature review, publication status register, and novelty assessment against H1 to H4 |
 | [references.bib](references.bib) | Verified BibTeX bibliography for Paper I (29 entries, 29/29 resolving DOIs, 89.7% dated 2024 or later) |
 
