@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Table generators for Paper I (Tables 1 to 4).
+"""Table generators for Paper I (Tables 1 to 4 and Supplement Table S3).
 
 Every cell value is derived strictly from committed artifacts via the loaded
 artifact dictionary (zero hand-typed numbers). Unicode minus U+2212 is used
@@ -18,11 +18,27 @@ PAIR_LABELS = {"rf_vs_xgb": "RF vs. XGB", "rf_vs_mlp": "RF vs. MLP", "xgb_vs_mlp
 
 
 def table1_datasets(artifacts: dict) -> tuple[list[str], list[list[str]]]:
-    """Table 1: 16-dataset pool, encoded width p, top-k, AUC, spread, and tolerance counts."""
+    """Table 1 (D2a): 16-dataset pool, OpenML ID, stratum, encoded width p, and top-k."""
+    cfg = artifacts["cfg"]
+    headers = ["Dataset", "OpenML ID", "Stratum", "p", "k"]
+    rows: list[list[str]] = []
+    for ds_entry in sorted(cfg["dataset"], key=lambda d: d["key"]):
+        rows.append([
+            ds_entry["key"],
+            fmt_plain_int(ds_entry["id"]),
+            ds_entry["stratum"],
+            fmt_plain_int(ds_entry["encoded_p"]),
+            fmt_plain_int(ds_entry["top_k"]),
+        ])
+    return headers, rows
+
+
+def table_s3_auc(artifacts: dict) -> tuple[list[str], list[list[str]]]:
+    """Table S3 (D2a): Per-family median test AUC, spread, and within-tolerance counts."""
     cfg = artifacts["cfg"]
     metas = {(m["dataset"], m["family"]): m for m in artifacts["metas"]}
     headers = [
-        "Dataset (OpenML ID)", "p", "k",
+        "Dataset",
         "LR AUC (spread) [in]",
         "RF AUC (spread) [in]",
         "XGB AUC (spread) [in]",
@@ -31,8 +47,7 @@ def table1_datasets(artifacts: dict) -> tuple[list[str], list[list[str]]]:
     rows: list[list[str]] = []
     for ds_entry in sorted(cfg["dataset"], key=lambda d: d["key"]):
         ds = ds_entry["key"]
-        oid = ds_entry["id"]
-        row = [f"{ds} ({oid})", fmt_plain_int(ds_entry["encoded_p"]), fmt_plain_int(ds_entry["top_k"])]
+        row = [ds]
         for fam in ("lr", "rf", "xgb", "mlp"):
             m = metas[(ds, fam)]
             auc = fmt_fixed(float(m["median_test_auc"]), 3)
@@ -257,6 +272,7 @@ TABLES = {
     "tbl:primary": table2_primary,
     "tbl:sensitivity": table3_sensitivity,
     "tbl:exploratory": table4_exploratory,
+    "tbl:auc_diagnostics": table_s3_auc,
 }
 
 

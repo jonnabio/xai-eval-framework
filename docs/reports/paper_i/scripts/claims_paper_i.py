@@ -311,6 +311,32 @@ def build_claims(artifacts: dict | None = None) -> dict[str, ClaimValue]:
         cnt = sum(int(m["n_within_tolerance"]) == int(m["n_models"]) for m in metas if m["family"] == fam)
         put(f"run.n_all_within_tol_{fam}", fmt_plain_int(cnt), cnt, src_met,
             f"sum(all_within_tol for family={fam})")
+
+    # Grid-level AUC, spread, and within-tolerance ranges (for Sec. 3.1 after D2a Table 1 split)
+    all_aucs = [float(m["median_test_auc"]) for m in metas]
+    all_spreads = [float(m["auc_spread"]) for m in metas]
+    all_tol_pcts = [100.0 * int(m["n_within_tolerance"]) / int(m["n_models"]) for m in metas]
+    put("auc.min_median_auc", fmt_fixed(min(all_aucs), 3), min(all_aucs), src_met, "min(median_test_auc)", 5e-4)
+    put("auc.max_median_auc", fmt_fixed(max(all_aucs), 3), max(all_aucs), src_met, "max(median_test_auc)", 5e-4)
+    put("auc.min_spread", fmt_fixed(min(all_spreads), 3), min(all_spreads), src_met, "min(auc_spread)", 5e-4)
+    put("auc.max_spread", fmt_fixed(max(all_spreads), 3), max(all_spreads), src_met, "max(auc_spread)", 5e-4)
+    put("auc.median_spread", fmt_fixed(statistics.median(all_spreads), 3), statistics.median(all_spreads),
+        src_met, "median(auc_spread)", 5e-4)
+    put("auc.min_within_tol_pct", fmt_fixed(min(all_tol_pcts), 1), min(all_tol_pcts),
+        src_met, "min(100*n_within_tolerance/n_models)", 0.05)
+    put("auc.max_within_tol_pct", fmt_fixed(max(all_tol_pcts), 1), max(all_tol_pcts),
+        src_met, "max(100*n_within_tolerance/n_models)", 0.05)
+    for fam in ("lr", "rf", "xgb", "mlp"):
+        f_metas = [m for m in metas if m["family"] == fam]
+        f_aucs = [float(m["median_test_auc"]) for m in f_metas]
+        f_sprs = [float(m["auc_spread"]) for m in f_metas]
+        f_in = [int(m["n_within_tolerance"]) for m in f_metas]
+        put(f"auc.{fam}.min_median_auc", fmt_fixed(min(f_aucs), 3), min(f_aucs), src_met, f"min(median_test_auc for {fam})", 5e-4)
+        put(f"auc.{fam}.max_median_auc", fmt_fixed(max(f_aucs), 3), max(f_aucs), src_met, f"max(median_test_auc for {fam})", 5e-4)
+        put(f"auc.{fam}.min_spread", fmt_fixed(min(f_sprs), 3), min(f_sprs), src_met, f"min(auc_spread for {fam})", 5e-4)
+        put(f"auc.{fam}.max_spread", fmt_fixed(max(f_sprs), 3), max(f_sprs), src_met, f"max(auc_spread for {fam})", 5e-4)
+        put(f"auc.{fam}.min_within_tol", fmt_plain_int(min(f_in)), min(f_in), src_met, f"min(n_within_tolerance for {fam})")
+        put(f"auc.{fam}.max_within_tol", fmt_plain_int(max(f_in)), max(f_in), src_met, f"max(n_within_tolerance for {fam})")
     put("run.excluded_zero_var_instances", fmt_plain_int(excl_zero), excl_zero, src_cel,
         "sum(n_excluded_zero_var_instances)")
     put("run.excluded_zero_var_pct", fmt_fixed(excl_pct, 3), excl_pct, src_cel,
