@@ -136,13 +136,17 @@ In accordance with journal ethics guidelines on generative artificial intelligen
 
 ## Run Integrity and Equal-Accuracy Diagnostics
 
-All 64 shards completed with 0 convergence warnings; 1,052 of 1,280 models (82.2%) fell within +/-0.01 AUC.
+All 64 dataset-by-family shards (`60` main run plus `4` Deviation 1 rerun) completed cleanly across all 1,280 fitted models with 0 optimizer convergence warnings. Across all 16,000 evaluated cell-instances (`160` dataset-by-family-by-explainer cells × 100 test instances), only 12 instances (0.075%, at most one per cell) exhibited zero total attribution variance across every feature and were excluded from their cell's dataset median per the prespecified protocol.
+
+Predictive stability across bootstrap resamples varies sharply by dataset size and model family (Table 1). Across all 64 grids, 1,052 of 1,280 models (82.2%) lie within ±0.01 of their grid median test AUC. Exactly 32 of 64 grids satisfy the strict all-models-within-tolerance threshold: 12 of 16 for LR, 9 for XGBoost, 6 for RF, and 5 for MLP. Only 4 large benchmarks (`adult`, `electricity`, `magic_telescope`, and `phoneme`) keep RF, XGBoost, and MLP all simultaneously within ±0.01 AUC, whereas smaller tables (`german_credit`, `pc3`, `kc1`) display wider bootstrap AUC spreads. Consequently, the primary confirmatory analysis evaluates all 64 balanced grids across models of comparable accuracy, while the sensitivity analysis in the subsection below tests robustness strictly on the within-tolerance grids.
 
 ## Retraining Variance Dominates Explainer Noise (H1)
 
-Primary confirmatory results appear in Table 2 and Figure 1.
+Retraining variance overwhelmingly exceeds explainer sampling noise across every model family and stochastic explainer at pilot-calibrated budgets (Table 2 and Figure 1, Panel A). All 8 of 8 explainer-by-family arms reject the null hypothesis under one-sided exact Wilcoxon signed-rank tests over the 16 datasets after Holm adjustment across all 8 tests ($p_{\mathrm{Holm}} \le 0.00015$).
 
-*Table 2: Primary confirmatory hypothesis test results across all n = 16 datasets for H1 (one-sided exact Wilcoxon, Holm over 8 tests), H2 (one-sided exact Wilcoxon, Holm over 3 tests), H3 (count below tau = 0.8 with 2,000-resample 95% bootstrap CI), and H4 (two-sided Friedman and Holm-adjusted paired Wilcoxon over 3 pairs). Source: Authors.*
+For KernelSHAP (`nsamples` = 4,096, `l1_reg=False`), dataset-level median per-instance retraining minus repeat variance shares range from +0.957 (MLP; $W = 136.0$, $p_{\mathrm{Holm}} = 0.00012$) to +0.996 (XGBoost; $W = 136.0$, $p_{\mathrm{Holm}} = 0.00012$), corresponding to median retraining shares of 0.9785 to 0.9979 against repeat shares of 0.0021 to 0.0215. On `phoneme` ($p = 5$), KernelSHAP enumerates all 32 coalitions exhaustively, making its repeat share zero to floating-point precision across all four families. For LIME (`num_samples` = 10,000), median retraining minus repeat shares range from +0.722 (RF; $W = 133.0$, $p_{\mathrm{Holm}} = 0.00015$) to +0.958 (LR; $W = 136.0$, $p_{\mathrm{Holm}} = 0.00012$). Reflecting LIME's documented pilot budget shortfall on wide tables, LIME exhibits larger median repeat shares on RF (0.1389) and XGBoost (0.1203) than KernelSHAP; even so, retraining accounts for 0.8611 (RF) to 0.9792 (LR) of per-instance attribution variance.
+
+*Table 2: Primary confirmatory hypothesis test results across all n = 16 datasets for H1 (one-sided exact Wilcoxon, Holm over 8 tests), H2 (one-sided exact Wilcoxon, Holm over 3 tests), H3 (count below τ = 0.8 with 2,000-resample 95% bootstrap CI), and H4 (two-sided Friedman and Holm-adjusted paired Wilcoxon over 3 pairs). Source: Authors.*
 
 | Hyp. | Arm / Comparison | Effect / Count | Stat. | Raw p | Holm p | Outcome |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -170,15 +174,19 @@ Primary confirmatory results appear in Table 2 and Figure 1.
 
 ## Data Resampling Dominates Algorithmic Randomness (H2)
 
-Placeholder H2 prose referencing Figure 1.
+Within retraining variance, training-data resampling accounts for a substantially larger share than pure algorithmic randomness on fixed data (Table 2 and Figure 1, Panel B). All 3 of 3 prespecified family arms reject the null hypothesis under one-sided exact Wilcoxon signed-rank tests over the 16 datasets with Holm adjustment across 3 tests ($p_{\mathrm{Holm}} \le 0.00084$). Specifically, median per-instance `bootstrap − seed` variance shares reach +0.435 for RF under exact TreeSHAP ($W = 136.0$, $p_{\mathrm{Holm}} = 4.58e−05$), +0.546 for XGBoost under exact TreeSHAP ($W = 136.0$, $p_{\mathrm{Holm}} = 4.58e−05$), and +0.320 for MLP under KernelSHAP ($W = 125.0$, $p_{\mathrm{Holm}} = 0.00084$).
+
+Inspecting all three retraining components clarifies the mechanism (Figure 1, Panel B). Pure model-seed main effects are small for tree ensembles (median seed share 0.0365 for RF TreeSHAP and 0.0342 for XGBoost TreeSHAP) and moderate for neural networks (0.1343 for MLP KernelSHAP; 0.1519 for MLP LIME). By contrast, bootstrap main effects reach 0.4900 (RF TreeSHAP), 0.5857 (XGBoost TreeSHAP), and 0.4433 (MLP KernelSHAP), while the `seed × bootstrap` interaction captures an additional 0.4669 (RF TreeSHAP), 0.3546 (XGBoost TreeSHAP), and 0.3059 (MLP KernelSHAP). Algorithmic randomness therefore enters tabular attributions mainly through its interaction with resampled training data rather than as an isolated seed effect on a fixed sample. Deterministic LR exhibits exact zero seed and interaction shares across all datasets, confirming the control invariant.
 
 ## Attribution Shifts Persist Without Explainer Noise (H3) and Vary by Model Family (H4)
 
-Exact TreeSHAP stability across datasets is shown in Figure 2, and model-family comparisons on KernelSHAP in Figure 3.
+Eliminating explainer sampling noise completely does not stabilize top-feature explanations under retraining (Table 2 and Figure 2). Under exact interventional TreeSHAP (repeat share identically zero), dataset median between-retraining top-$k$ Jaccard (mean over model pairs per instance, then median across the 100 test instances) falls below the prespecified threshold $\tau = 0.8$ on 15 of 16 datasets (93.75%) for RF (cross-dataset median 0.5285, 95% bootstrap CI [0.5020, 0.6541]) and on 16 of 16 datasets (100.00%) for XGBoost (median 0.5120, 95% bootstrap CI [0.4527, 0.6920]). Only the narrowest dataset (`phoneme`, $p = 5, k = 2$) exceeds 0.8 for RF (0.8133). Both tree families satisfy H3's prespecified threshold rule. Notably, top-$k$ union sign agreement under exact TreeSHAP remains high across datasets (median 0.9821 for RF and 0.9544 for XGBoost), and full-vector Spearman correlation attains medians of 0.7492 (RF) and 0.7411 (XGBoost). Retraining thus primarily shuffles rank ordering among influential features rather than flipping attribution signs.
 
 ![](../figures/fig2_h3_treeshap.png)
 
-*Figure 2: Per-dataset median between-retraining top-k Jaccard for exact interventional TreeSHAP across 16 datasets for random forest (circles) and XGBoost (squares) relative to threshold tau = 0.8 (dashed line). Filled markers denote grids where all models lie within +/-0.01 test AUC; open markers denote grids exceeding tolerance. Source: Authors.*
+*Figure 2: Per-dataset median between-retraining top-k Jaccard for exact interventional TreeSHAP across 16 datasets for random forest (circles) and XGBoost (squares) relative to threshold τ = 0.8 (dashed line). Filled markers denote grids where all models lie within ±0.01 test AUC; open markers denote grids exceeding tolerance. Source: Authors.*
+
+Model architecture significantly affects attribution stability when evaluated on one common explainer (Table 2 and Figure 3). On KernelSHAP, between-retraining top-$k$ Jaccard differs across RF (cross-dataset median 0.5273), XGBoost (0.5135), and MLP (0.4871), with a significant two-sided Friedman test ($\chi^2_F = 7.875$, $p = 0.0195$). Two-sided exact paired Wilcoxon post-hoc tests with Holm adjustment across the 3 pairs show that RF is significantly more stable than MLP (median paired difference +0.0642, $W = 15.0$, raw $p = 0.0042$, $p_{\mathrm{Holm}} = 0.0125$) and XGBoost is significantly more stable than MLP (+0.0526, $W = 25.0$, raw $p = 0.0250$, $p_{\mathrm{Holm}} = 0.0499$), whereas RF and XGBoost do not differ (+0.0101, $W = 58.0$, $p_{\mathrm{Holm}} = 0.6322$). For reference, bootstrap-only LR achieves a cross-dataset median KernelSHAP top-$k$ Jaccard of 0.5479, consistent with its deterministic convex fit.
 
 ![](../figures/fig3_h4_families.png)
 
@@ -186,9 +194,13 @@ Exact TreeSHAP stability across datasets is shown in Figure 2, and model-family 
 
 ## Within-Tolerance AUC Sensitivity Analysis
 
-Sensitivity results on grids where all models lie within +/-0.01 AUC appear in Table 3.
+Restricting inference strictly to grids where every fitted model falls within ±0.01 of its grid median test AUC sharply reduces sample size ($n = 12$ for LR, $n = 9$ for XGBoost, $n = 6$ for RF, $n = 5$ for MLP, and $n = 4$ jointly across RF, XGBoost, and MLP), yielding a nuanced sensitivity profile reported in Table 3.
 
-*Table 3: Sensitivity analysis restricted to grids where all models lie within +/-0.01 of their grid median test AUC, showing retained dataset counts n, effects or counts, test statistics, raw p-values, and Holm-adjusted p-values for H1 to H4. Source: Authors.*
+H3 remains fully supported under strict AUC tolerance: exact TreeSHAP median top-$k$ Jaccard stays below $\tau = 0.8$ on 5 of 6 retained grids (83.3%, median 0.7834, 95% CI [0.5403, 0.8031]) for RF and 9 of 9 (100.0%, median 0.6920, 95% CI [0.4817, 0.7712]) for XGBoost. H2 remains Holm-significant for RF ($n = 6$, median difference +0.4242, $p_{\mathrm{Holm}} = 0.0312$) and XGBoost ($n = 9$, +0.4906, $p_{\mathrm{Holm}} = 0.0059$), **but is not statistically significant for MLP** ($n = 5$, median difference +0.0681, $p_{\mathrm{Holm}} = 0.2188$), where seed share rivals bootstrap share on large datasets (`adult`, `electricity`).
+
+For H1, median retraining minus repeat differences remain large and positive in all 8 arms (+0.559 to +0.998), yet Holm-adjusted significance holds in only 3 of 8 arms: LR KernelSHAP ($n = 12$, $p_{\mathrm{Holm}} = 0.0020$), LR LIME ($n = 12$, $p_{\mathrm{Holm}} = 0.0020$), and XGBoost KernelSHAP ($n = 9$, $p_{\mathrm{Holm}} = 0.0117$). This loss of Holm significance reflects a hard exact-test power ceiling rather than a sign reversal: one-sided exact Wilcoxon tests cannot yield raw $p < 0.03125$ at $n = 5$ or $p < 0.015625$ at $n = 6$, making $p_{\mathrm{Holm}} < 0.05$ across 8 tests algebraically unattainable even when every dataset is positive. Likewise, for H4 on the $n = 4$ jointly within-tolerance datasets, the omnibus two-sided Friedman test remains significant ($\chi^2_F = 6.50$, $p = 0.0388$), while exact two-sided pairwise Wilcoxon tests cannot drop below raw $p = 0.125$ (yielding $p_{\mathrm{Holm}} = 0.375$ for all three pairs despite positive differences of +0.1764 for RF vs. MLP and +0.1081 for XGBoost vs. MLP).
+
+*Table 3: Sensitivity analysis restricted to grids where all models lie within ±0.01 of their grid median test AUC, showing retained dataset counts n, effects or counts, test statistics, raw p-values, and Holm-adjusted p-values for H1 to H4. Source: Authors.*
 
 | Hyp. | Arm / Comparison | n | Effect / Count | Stat. | Raw p | Holm p |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -212,7 +224,13 @@ Sensitivity results on grids where all models lie within +/-0.01 AUC appear in T
 
 ## Exploratory Secondary Analyses
 
-Exploratory secondary results appear in Table 4 and Figure 4.
+All five prespecified secondary analyses below are **exploratory**; in particular, **none of the 44 exploratory cross-dataset Spearman correlations carry multiplicity adjustment** (Table 4 and Figure 4).
+
+*Grid AUC spread and encoded feature width (Exploratory).* Across all 10 explainer-by-family arms, grid test AUC spread correlates strongly and negatively with dataset median between-retraining top-$k$ Jaccard ($\rho$ from −0.802 to −0.615, median $\rho$ = −0.728, all unadjusted $p \le$ 0.0113; Figure 4, Panel A). Datasets whose bootstrap resamples induce greater predictive spread consistently experience sharper attribution churn. By contrast, encoded feature width $p$ exhibits weak, statistically non-significant correlations with between-retraining top-$k$ Jaccard across every arm ($\rho$ from −0.329 to +0.009, all unadjusted $p \ge$ 0.21).
+
+*Prediction-consensus stratification and global importance (Exploratory).* Stratifying test instances by whether all models in a grid predict the same class (probability threshold 0.5) shows higher stability on consensus instances for MLP KernelSHAP (median top-$k$ Jaccard 0.524 vs. 0.440 on non-consensus instances; median 18.0 non-consensus instances; Figure 4, Panel B2). On LR, RF, and XGBoost, non-consensus instances are scarce (median 4.0 to 14.5 instances per dataset), and consensus Jaccard is comparable to or slightly lower than non-consensus Jaccard. Aggregating attributions to global feature importance (mean $|\text{attribution}|$ across the 100 instances) increases cross-dataset median Spearman rank stability to 0.78–0.90 for LR, RF, and XGBoost (0.62–0.80 for MLP; Figure 4, Panel B1), while global retraining variance share exceeds 98.99% in every arm.
+
+*Training-feature collinearity versus model-seed share (Exploratory).* Relationships between training-feature collinearity and model-seed variance share are mixed and family-dependent (Table 4). For MLP under KernelSHAP, the three collinearity metrics diverge in sign: median pairwise $|\text{Spearman } r|$ correlates **negatively** with MLP seed share ($\rho = −0.506$, unadjusted $p = 0.0456$), whereas maximum pairwise $|\text{Spearman } r|$ ($\rho = +0.636$, unadjusted $p = 0.0081$) and standardized matrix condition number ($\rho = +0.612$, unadjusted $p = 0.0118$) correlate positively (noting that un-dropped one-hot categorical dummy columns produce extreme condition numbers on mixed datasets). Across all RF and XGBoost arms under fixed hyperparameters, correlations between all three collinearity measures and model-seed share are weak and non-significant ($|\rho| \le 0.376$, all unadjusted $p \ge 0.1506$).
 
 *Table 4: Exploratory secondary measures across n = 16 datasets (unadjusted p-values across 44 exploratory cross-dataset Spearman correlations; no multiplicity correction applied), summarizing prediction-consensus versus non-consensus top-k Jaccard, global importance rank stability and retraining share, and cross-dataset correlations with grid AUC spread, encoded width p, and three training-feature collinearity metrics. Source: Authors.*
 
