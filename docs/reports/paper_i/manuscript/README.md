@@ -10,7 +10,7 @@ Open items are tracked here, never as tags in the manuscript text.
 1. **Zenodo DOI.** Archive the 64 raw `.npz` shards on Zenodo, check them against `experiments/exp_i/full/NPZ_SHA256_MANIFEST.csv`, and add the DOI to the Data Availability statement in `front_matter.md`.
 2. **AI statement.** The PI confirms the final wording of the Statement on the Use of Artificial Intelligence Tools and of the matching Methods paragraph (AIP template replaces its default no-AI sentence with it).
 3. **Double-blind copy.** The author block and the repository URL in Data Availability identify the author; the AIP Managing Editor removes the front matter for review. Do not move the URL into the body.
-4. **Scientific Advisor fixes.** Required fixes 1 to 6 of the review on PR #237.
+4. Scientific Advisor re-review of the round-2 fixes on PR #237.
 
 ## How to Build
 
@@ -42,7 +42,7 @@ Requires the local official AIP template `docs/reports/paper_i/journal_files/000
 | AIP DOCX page count (LibreOffice render) | **19 pages** (target 12–16) |
 | arXiv PDF page count (Tectonic render) | **17 pages** |
 | Structured abstract word count | **282 words** (limit 300; 5 parts; 0 citations) |
-| Manuscript body word count (resolved prose + captions) | **6406 words** |
+| Manuscript body word count (resolved prose + captions) | **6410 words** |
 | Keywords count | **7** (limit 5–10) |
 | References cited | **22 / 22** (18/22 = **81.8%** from 2024 or later; 100% DOI) |
 | Native Word numbering fields in DOCX | `SEQ` (4 fig, 4 tbl, 3 eq) + **22 `REF` fields**; **183 OMML** equation objects |

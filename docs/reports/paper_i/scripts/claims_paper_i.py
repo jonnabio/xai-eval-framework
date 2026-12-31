@@ -37,6 +37,22 @@ MANIFEST_PATH = FULL_EXP_DIR / "NPZ_SHA256_MANIFEST.csv"
 PILOT_SUMMARY_PATH = ROOT / "experiments" / "exp_i" / "pilot" / "analysis" / "pilot_summary.json"
 
 MINUS = "\u2212"
+SUP_MAP = str.maketrans("-0123456789", "\u207b\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079")
+
+
+def _to_superscript(n: int) -> str:
+    return str(int(n)).translate(SUP_MAP)
+
+
+def _format_dataset_list(names: list[str]) -> str:
+    quoted = [f"`{n}`" for n in sorted(names)]
+    if not quoted:
+        return "none"
+    if len(quoted) == 1:
+        return quoted[0]
+    if len(quoted) == 2:
+        return f"{quoted[0]} and {quoted[1]}"
+    return ", ".join(quoted[:-1]) + f", and {quoted[-1]}"
 
 
 @dataclass(frozen=True)
@@ -73,28 +89,20 @@ def fmt_fixed(v: float, dec: int, signed: bool = False) -> str:
 
 
 def fmt_pval(p: float) -> str:
+    """Format p-value using Unicode scientific notation (e.g., 4.58 × 10⁻⁵) for p < 0.0001."""
     fp = float(p)
     if fp < 0.0001:
-        exp = int(f"{fp:.2e}".split("e")[1])
-        mant = fp / (10 ** exp)
-        sign_exp = MINUS + str(abs(exp)) if exp < 0 else str(exp)
-        return f"{mant:.2f} \u00d7 10^{sign_exp}"
+        mant_s, exp_s = f"{fp:.2e}".split("e")
+        exp = int(exp_s)
+        return f"{mant_s} \u00d7 10{_to_superscript(exp)}"
     if fp < 0.001:
         return f"{fp:.5f}"
     return f"{fp:.4f}"
 
 
 def fmt_pval_sci_plain(p: float) -> str:
-    """Compact decimal or scientific string without caret markup for prose/tables."""
-    fp = float(p)
-    if fp < 0.0001:
-        mant_s, exp_s = f"{fp:.2e}".split("e")
-        exp = int(exp_s)
-        sign = MINUS if exp < 0 else ""
-        return f"{mant_s}e{sign}{abs(exp):02d}"
-    if fp < 0.001:
-        return f"{fp:.5f}"
-    return f"{fp:.4f}"
+    """Format p-value for Markdown, DOCX prose, and Tables 2 and 3 (4.58 × 10⁻⁵, not e−05)."""
+    return fmt_pval(p)
 
 
 def load_artifacts() -> dict:
@@ -188,6 +196,10 @@ def build_claims(artifacts: dict | None = None) -> dict[str, ClaimValue]:
     put("design.n_bootstraps", fmt_plain_int(n_boot), n_boot, src_cfg, "grid.n_bootstraps")
     put("design.n_models_grid", fmt_plain_int(n_models_grid), n_models_grid, src_cfg, "n_seeds * n_bootstraps")
     put("design.n_models_lr", fmt_plain_int(n_boot), n_boot, src_cfg, "grid.n_bootstraps")
+    put("design.n_pairs_lr", fmt_plain_int(n_boot * (n_boot - 1) // 2), n_boot * (n_boot - 1) // 2,
+        src_cfg, "C(grid.n_bootstraps, 2)")
+    put("design.n_pairs_grid", fmt_plain_int(n_models_grid * (n_models_grid - 1) // 2),
+        n_models_grid * (n_models_grid - 1) // 2, src_cfg, "C(n_seeds*n_bootstraps, 2)")
     put("design.n_grids", fmt_plain_int(len(metas)), len(metas), src_met, "len(metas)")
     put("design.n_models_total", fmt_int(n_models_total), n_models_total, src_met, "sum(n_models)")
     put("design.n_treeshap_total", fmt_int(n_treeshap_total), n_treeshap_total, src_cfg, "16*2*25*100")
@@ -448,6 +460,8 @@ def build_claims(artifacts: dict | None = None) -> dict[str, ClaimValue]:
         pfx = f"h4.pair.{pair}"
         put(f"{pfx}.median_diff", fmt_fixed(pw["median_diff"], 4, signed=True), float(pw["median_diff"]),
             src_sum, f"primary_hypotheses.H4.pairwise[{idx}].median_diff", 5e-5)
+        put(f"{pfx}.median_diff_2d", fmt_fixed(pw["median_diff"], 2, signed=True), float(pw["median_diff"]),
+            src_sum, f"primary_hypotheses.H4.pairwise[{idx}].median_diff", 5e-3)
         put(f"{pfx}.statistic", fmt_fixed(pw["statistic"], 1), float(pw["statistic"]),
             src_sum, f"primary_hypotheses.H4.pairwise[{idx}].statistic", 0.05)
         put(f"{pfx}.p_value", fmt_fixed(pw["p_value"], 4), float(pw["p_value"]),
@@ -678,5 +692,75 @@ def build_claims(artifacts: dict | None = None) -> dict[str, ClaimValue]:
     put("sens.min_p_n5", fmt_fixed(2.0 ** (-5), 5), 2.0 ** (-5), src_sum, "2^-5 exact one-sided Wilcoxon floor at n=5", 5e-6)
     put("sens.min_p_n6", fmt_fixed(2.0 ** (-6), 6), 2.0 ** (-6), src_sum, "2^-6 exact one-sided Wilcoxon floor at n=6", 5e-7)
     put("sens.min_p_n4_twosided", fmt_fixed(2.0 * (2.0 ** (-4)), 3), 2.0 * (2.0 ** (-4)), src_sum, "2*2^-4 exact two-sided Wilcoxon floor at n=4", 5e-4)
+
+    # --- 8. Exception claims for H1 and H2 (Phase A1; derived from full_cells.csv) ---
+    fam_disp = {"lr": "LR", "rf": "RF", "xgb": "XGB", "mlp": "MLP"}
+    ex_disp = {"treeshap": "TreeSHAP", "kernelshap": "KernelSHAP", "lime": "LIME"}
+    h1_arms = [("kernelshap", f) for f in ("lr", "rf", "xgb", "mlp")] + [
+        ("lime", f) for f in ("lr", "rf", "xgb", "mlp")
+    ]
+    h1_clean_arms = 0
+    h1_all_exc_datasets: set[str] = set()
+    for ex, fam in h1_arms:
+        exc_rows = sorted(
+            [r for r in cells if r["explainer"] == ex and r["family"] == fam and float(r["h1_diff"]) <= 0.0],
+            key=lambda r: r["dataset"],
+        )
+        ds_names = [r["dataset"] for r in exc_rows]
+        if not ds_names:
+            h1_clean_arms += 1
+        h1_all_exc_datasets.update(ds_names)
+        put(f"h1.exc.{ex}.{fam}.n", fmt_plain_int(len(ds_names)), len(ds_names),
+            src_cel, f"count(h1_diff <= 0 for {ex}/{fam})")
+        put(f"h1.exc.{ex}.{fam}.datasets", _format_dataset_list(ds_names), ", ".join(ds_names),
+            src_cel, f"datasets with h1_diff <= 0 for {ex}/{fam}")
+        for r in exc_rows:
+            ds = r["dataset"]
+            rep = float(r["repeat_share"])
+            put(f"h1.exc.{ex}.{fam}.{ds}.repeat_share", fmt_fixed(rep, 3), rep,
+                src_cel, f"cells[{ds},{fam},{ex}].repeat_share", 5e-4)
+            put(f"h1.exc.{ex}.{fam}.{ds}.repeat_share_4d", fmt_fixed(rep, 4), rep,
+                src_cel, f"cells[{ds},{fam},{ex}].repeat_share", 5e-5)
+
+    put("h1.exc.n_arms_clean", fmt_plain_int(h1_clean_arms), h1_clean_arms,
+        src_cel, "count of H1 arms with no h1_diff <= 0 exception")
+    put("h1.exc.n_distinct_datasets", fmt_plain_int(len(h1_all_exc_datasets)), len(h1_all_exc_datasets),
+        src_cel, "distinct datasets with h1_diff <= 0 across H1 arms")
+    put("h1.exc.distinct_datasets", _format_dataset_list(sorted(h1_all_exc_datasets)),
+        ", ".join(sorted(h1_all_exc_datasets)), src_cel, "distinct datasets with h1_diff <= 0 across H1 arms")
+
+    for fam, ex in (("rf", "treeshap"), ("xgb", "treeshap"), ("mlp", "kernelshap")):
+        exc_rows = sorted(
+            [r for r in cells if r["explainer"] == ex and r["family"] == fam and float(r["h2_diff"]) <= 0.0],
+            key=lambda r: r["dataset"],
+        )
+        ds_names = [r["dataset"] for r in exc_rows]
+        put(f"h2.exc.{fam}.{ex}.n", fmt_plain_int(len(ds_names)), len(ds_names),
+            src_cel, f"count(h2_diff <= 0 for {fam}/{ex})")
+        put(f"h2.exc.{fam}.{ex}.datasets", _format_dataset_list(ds_names), ", ".join(ds_names),
+            src_cel, f"datasets with h2_diff <= 0 for {fam}/{ex}")
+
+    sens_pos_small_labels: list[str] = []
+    for ex, fam in h1_arms:
+        tol_rows = [
+            r for r in cells
+            if r["explainer"] == ex and r["family"] == fam and r["all_within_auc_tolerance"] == "True"
+        ]
+        exc_tol = sorted(r["dataset"] for r in tol_rows if float(r["h1_diff"]) <= 0.0)
+        put(f"sens.h1.exc.{ex}.{fam}.n", fmt_plain_int(len(exc_tol)), len(exc_tol),
+            src_cel, f"within-tolerance count(h1_diff <= 0 for {ex}/{fam})")
+        put(f"sens.h1.exc.{ex}.{fam}.datasets", _format_dataset_list(exc_tol), ", ".join(exc_tol),
+            src_cel, f"within-tolerance datasets with h1_diff <= 0 for {ex}/{fam}")
+        if not exc_tol and len(tol_rows) <= 6:
+            sens_pos_small_labels.append(f"{ex_disp[ex]}/{fam_disp[fam]} (n = {len(tol_rows)})")
+
+    put("sens.h1.pos_small_n.n_arms", fmt_plain_int(len(sens_pos_small_labels)), len(sens_pos_small_labels),
+        src_cel, "count of within-tolerance H1 arms with no exception and n <= 6")
+    if len(sens_pos_small_labels) >= 2:
+        arms_str = ", ".join(sens_pos_small_labels[:-1]) + f", and {sens_pos_small_labels[-1]}"
+    else:
+        arms_str = ", ".join(sens_pos_small_labels)
+    put("sens.h1.pos_small_n.arms_list", arms_str, arms_str,
+        src_cel, "within-tolerance H1 arms with no exception and n <= 6")
 
     return C

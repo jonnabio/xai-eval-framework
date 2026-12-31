@@ -161,20 +161,20 @@ For KernelSHAP (`nsamples` = 4,096, `l1_reg=False`), dataset-level median per-in
 
 | Hyp. | Arm / Comparison | Effect / Count | Stat. | Raw p | Holm p | Outcome |
 | --- | --- | --- | --- | --- | --- | --- |
-| H1 | KernelSHAP / LR | +0.9852 | W = 136.0 | 1.53e−05 | 0.00012 | Supported |
-| H1 | KernelSHAP / RF | +0.9732 | W = 136.0 | 1.53e−05 | 0.00012 | Supported |
-| H1 | KernelSHAP / XGB | +0.9959 | W = 136.0 | 1.53e−05 | 0.00012 | Supported |
-| H1 | KernelSHAP / MLP | +0.9570 | W = 136.0 | 1.53e−05 | 0.00012 | Supported |
-| H1 | LIME / LR | +0.9585 | W = 136.0 | 1.53e−05 | 0.00012 | Supported |
-| H1 | LIME / RF | +0.7221 | W = 133.0 | 7.63e−05 | 0.00015 | Supported |
+| H1 | KernelSHAP / LR | +0.9852 | W = 136.0 | 1.53 × 10⁻⁵ | 0.00012 | Supported |
+| H1 | KernelSHAP / RF | +0.9732 | W = 136.0 | 1.53 × 10⁻⁵ | 0.00012 | Supported |
+| H1 | KernelSHAP / XGB | +0.9959 | W = 136.0 | 1.53 × 10⁻⁵ | 0.00012 | Supported |
+| H1 | KernelSHAP / MLP | +0.9570 | W = 136.0 | 1.53 × 10⁻⁵ | 0.00012 | Supported |
+| H1 | LIME / LR | +0.9585 | W = 136.0 | 1.53 × 10⁻⁵ | 0.00012 | Supported |
+| H1 | LIME / RF | +0.7221 | W = 133.0 | 7.63 × 10⁻⁵ | 0.00015 | Supported |
 | H1 | LIME / XGB | +0.7594 | W = 132.0 | 0.00011 | 0.00015 | Supported |
-| H1 | LIME / MLP | +0.9033 | W = 136.0 | 1.53e−05 | 0.00012 | Supported |
-| H2 | TreeSHAP / RF | +0.4348 | W = 136.0 | 1.53e−05 | 4.58e−05 | Supported |
-| H2 | TreeSHAP / XGB | +0.5456 | W = 136.0 | 1.53e−05 | 4.58e−05 | Supported |
+| H1 | LIME / MLP | +0.9033 | W = 136.0 | 1.53 × 10⁻⁵ | 0.00012 | Supported |
+| H2 | TreeSHAP / RF | +0.4348 | W = 136.0 | 1.53 × 10⁻⁵ | 4.58 × 10⁻⁵ | Supported |
+| H2 | TreeSHAP / XGB | +0.5456 | W = 136.0 | 1.53 × 10⁻⁵ | 4.58 × 10⁻⁵ | Supported |
 | H2 | KernelSHAP / MLP | +0.3203 | W = 125.0 | 0.00084 | 0.00084 | Supported |
 | H3 | TreeSHAP / RF | 15/16 (93.8%); med 0.5285 [0.5020, 0.6541] | — | — | — | Supported |
 | H3 | TreeSHAP / XGB | 16/16 (100.0%); med 0.5120 [0.4527, 0.6920] | — | — | — | Supported |
-| H4 | KernelSHAP (RF, XGB, MLP) | Omnibus Friedman (two-sided) | chi2 = 7.875 | 0.0195 | — | Supported |
+| H4 | KernelSHAP (RF, XGB, MLP) | Omnibus Friedman (two-sided) | χ² = 7.875 | 0.0195 | — | Supported |
 | H4 | KernelSHAP (RF vs. XGB) | +0.0101 | W = 58.0 | 0.6322 | 0.6322 | Not significant |
 | H4 | KernelSHAP (RF vs. MLP) | +0.0642 | W = 15.0 | 0.0042 | 0.0125 | Significant |
 | H4 | KernelSHAP (XGB vs. MLP) | +0.0526 | W = 25.0 | 0.0250 | 0.0499 | Significant |
@@ -185,7 +185,7 @@ For KernelSHAP (`nsamples` = 4,096, `l1_reg=False`), dataset-level median per-in
 
 ## Data Resampling Dominates Algorithmic Randomness (H2)
 
-Within retraining variance, training-data resampling accounts for a substantially larger share than pure algorithmic randomness on fixed data (Table 2 and Figure 1, Panel B). All 3 of 3 prespecified family arms reject the null hypothesis under one-sided exact Wilcoxon signed-rank tests over the 16 datasets with Holm adjustment across 3 tests ($p_{\mathrm{Holm}} \le 0.00084$). Specifically, median per-instance `bootstrap − seed` variance shares reach +0.435 for RF under exact TreeSHAP ($W = 136.0$, $p_{\mathrm{Holm}} = 4.58e−05$), +0.546 for XGBoost under exact TreeSHAP ($W = 136.0$, $p_{\mathrm{Holm}} = 4.58e−05$), and +0.320 for MLP under KernelSHAP ($W = 125.0$, $p_{\mathrm{Holm}} = 0.00084$).
+Within retraining variance, training-data resampling accounts for a substantially larger share than pure algorithmic randomness on fixed data (Table 2 and Figure 1, Panel B). All 3 of 3 prespecified family arms reject the null hypothesis under one-sided exact Wilcoxon signed-rank tests over the 16 datasets with Holm adjustment across 3 tests ($p_{\mathrm{Holm}} \le 0.00084$). Specifically, median per-instance `bootstrap − seed` variance shares reach +0.435 for RF under exact TreeSHAP ($W = 136.0$, $p_{\mathrm{Holm}} = 4.58 × 10⁻⁵$), +0.546 for XGBoost under exact TreeSHAP ($W = 136.0$, $p_{\mathrm{Holm}} = 4.58 × 10⁻⁵$), and +0.320 for MLP under KernelSHAP ($W = 125.0$, $p_{\mathrm{Holm}} = 0.00084$).
 
 Inspecting all three retraining components clarifies the mechanism (Figure 1, Panel B). Pure model-seed main effects are small for tree ensembles (median seed share 0.0365 for RF TreeSHAP and 0.0342 for XGBoost TreeSHAP) and moderate for neural networks (0.1343 for MLP KernelSHAP; 0.1519 for MLP LIME). By contrast, bootstrap main effects reach 0.4900 (RF TreeSHAP), 0.5857 (XGBoost TreeSHAP), and 0.4433 (MLP KernelSHAP), while the `seed × bootstrap` interaction captures an additional 0.4669 (RF TreeSHAP), 0.3546 (XGBoost TreeSHAP), and 0.3059 (MLP KernelSHAP). Algorithmic randomness therefore enters tabular attributions mainly through its interaction with resampled training data rather than as an isolated seed effect on a fixed sample. Deterministic LR exhibits exact zero seed and interaction shares across all datasets, confirming the control invariant.
 
@@ -228,7 +228,7 @@ For H1, median retraining minus repeat differences remain large and positive in 
 | H2 | KernelSHAP / MLP | 5 | +0.0681 | W = 11.0 | 0.2188 | 0.2188 |
 | H3 | TreeSHAP / RF | 6 | 5/6 (83.3%); med 0.7834 [0.5403, 0.8031] | — | — | — |
 | H3 | TreeSHAP / XGB | 9 | 9/9 (100.0%); med 0.6920 [0.4817, 0.7712] | — | — | — |
-| H4 | KernelSHAP (RF, XGB, MLP) | 4 | Omnibus Friedman (two-sided) | chi2 = 6.50 | 0.0388 | — |
+| H4 | KernelSHAP (RF, XGB, MLP) | 4 | Omnibus Friedman (two-sided) | χ² = 6.50 | 0.0388 | — |
 | H4 | KernelSHAP (RF vs. XGB) | 4 | +0.0344 | W = 2.0 | 0.375 | 0.375 |
 | H4 | KernelSHAP (RF vs. MLP) | 4 | +0.1764 | W = 0.0 | 0.125 | 0.375 |
 | H4 | KernelSHAP (XGB vs. MLP) | 4 | +0.1081 | W = 0.0 | 0.125 | 0.375 |
@@ -245,7 +245,7 @@ All five prespecified secondary analyses below are **exploratory**; in particula
 
 *Table 4: Exploratory secondary measures across n = 16 datasets (unadjusted p-values across 44 exploratory cross-dataset Spearman correlations; no multiplicity correction applied), summarizing prediction-consensus versus non-consensus top-k Jaccard, global importance rank stability and retraining share, and cross-dataset correlations with grid AUC spread, encoded width p, and three training-feature collinearity metrics. Source: Authors.*
 
-| Arm | Cons. / Non-c. Jaccard | Global rho (Retr. sh.) | AUC spr. rho (p) | Width p rho (p) | Collinearity (med / max / cond) vs. seed |
+| Arm | Cons. / Non-c. Jaccard | Global ρ (Retr. sh.) | AUC spr. ρ (p) | Width p ρ (p) | Collinearity (med / max / cond) vs. seed |
 | --- | --- | --- | --- | --- | --- |
 | TreeSHAP / RF | 0.538 / 0.556 | 0.897 (1.000) | −0.759 (0.0007) | −0.297 (0.263) | −0.115 (0.672) / +0.030 (0.913) / −0.076 (0.778) |
 | TreeSHAP / XGB | 0.521 / 0.578 | 0.803 (1.000) | −0.759 (0.0007) | −0.290 (0.276) | −0.376 (0.151) / +0.021 (0.939) / −0.021 (0.940) |

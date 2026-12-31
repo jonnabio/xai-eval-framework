@@ -32,7 +32,7 @@ COLOR_LIME = "#1b6ca8"
 COLOR_REPEAT = "#d5dbdb"
 COLOR_BOOT = "#2c3e50"
 COLOR_INTER = "#7f8c8d"
-COLOR_SEED = "#d35400"
+COLOR_SEED = "#1e8449"  # unique forest green for model seed (no collision with XGBoost orange)
 
 EXPLAINER_COLORS = {
     "treeshap": COLOR_TREESHAP,
@@ -104,8 +104,8 @@ def make_fig1_variance(artifacts: dict, out_dir: Path) -> tuple[Path, Path]:
     labels = [f"{EXPLAINER_LABELS[ex]} / {FAMILY_LABELS[fam]}" for ex, fam in ARM_ORDER]
     y = np.arange(len(ARM_ORDER))[::-1]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.4, 5.1), sharey=True,
-                                   gridspec_kw={"width_ratios": [1.05, 1.15], "wspace": 0.20})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.6, 5.1), sharey=True,
+                                   gridspec_kw={"width_ratios": [1.05, 1.15], "wspace": 0.24})
 
     # Panel A: Exact 100% additive Retraining vs. Repeat share (H1)
     for idx, (ex, fam) in enumerate(ARM_ORDER):
@@ -135,16 +135,18 @@ def make_fig1_variance(artifacts: dict, out_dir: Path) -> tuple[Path, Path]:
     ax1.set_xlabel("Median variance share (Retraining vs. Repeat)")
     ax1.set_title("(A) H1: Retraining vs. Repeat")
     ax1.axvline(0.5, color="#666666", linestyle=":", linewidth=0.9)
-    # Compact legend below Panel A (never overlaps bars)
+    # Compact legend below Panel A (never overlaps bars; explains 0.5 parity line)
     from matplotlib.patches import Patch
+    from matplotlib.lines import Line2D
     p_handles = [
         Patch(facecolor=COLOR_TREESHAP, edgecolor="#222222", label="TreeSHAP retr."),
         Patch(facecolor=COLOR_KERNELSHAP, edgecolor="#222222", label="KernelSHAP retr."),
         Patch(facecolor=COLOR_LIME, edgecolor="#222222", hatch="//", label="LIME retr."),
         Patch(facecolor=COLOR_REPEAT, edgecolor="#555555", hatch="..", label="Repeat noise"),
+        Line2D([0], [0], color="#666666", linestyle=":", linewidth=1.1, label="0.5 parity"),
     ]
-    ax1.legend(handles=p_handles, loc="upper center", bbox_to_anchor=(0.48, -0.15),
-               frameon=True, framealpha=0.95, ncol=2, fontsize=7.6)
+    ax1.legend(handles=p_handles, loc="upper center", bbox_to_anchor=(0.44, -0.15),
+               frameon=True, framealpha=0.95, ncol=3, fontsize=7.2, columnspacing=0.9)
 
     # Panel B: Individual retraining component medians + IQR (non-additive medians kept unstacked)
     offsets = {"bootstrap_share": 0.22, "seed_x_bootstrap_share": 0.0, "seed_share": -0.22}
@@ -178,8 +180,8 @@ def make_fig1_variance(artifacts: dict, out_dir: Path) -> tuple[Path, Path]:
         Line2D([0], [0], color=col, marker=mk, linewidth=1.4, markersize=5.5, label=lbl)
         for _, lbl, col, mk in comp_meta
     ]
-    ax2.legend(handles=c_handles, loc="upper center", bbox_to_anchor=(0.45, -0.15),
-               frameon=True, framealpha=0.95, ncol=3, fontsize=7.6)
+    ax2.legend(handles=c_handles, loc="upper center", bbox_to_anchor=(0.55, -0.15),
+               frameon=True, framealpha=0.95, ncol=3, fontsize=7.4, columnspacing=0.9)
 
     fig.subplots_adjust(left=0.18, right=0.97, top=0.91, bottom=0.22)
     return _save(fig, out_dir, "fig1_variance_decomposition")
@@ -260,8 +262,12 @@ def make_fig2_h3_treeshap(artifacts: dict, out_dir: Path) -> tuple[Path, Path]:
                markersize=6.5, label=r"XGB (all models within $\pm 0.01$ AUC)"),
         Line2D([0], [0], marker="s", color="w", markerfacecolor="white", markeredgecolor=col_xgb,
                markeredgewidth=1.5, markersize=6.5, label=r"XGB (grid exceeds $\pm 0.01$ AUC)"),
+        Line2D([0], [0], color=col_rf, linestyle=":", linewidth=1.3,
+               label=f"RF median ({rf_h3['median_across_datasets']:.3f})"),
+        Line2D([0], [0], color=col_xgb, linestyle="-.", linewidth=1.3,
+               label=f"XGB median ({xgb_h3['median_across_datasets']:.3f})"),
     ]
-    ax.legend(handles=handles, loc="lower right", frameon=True, framealpha=0.95, fontsize=7.6)
+    ax.legend(handles=handles, loc="lower right", frameon=True, framealpha=0.95, fontsize=7.4)
 
     fig.subplots_adjust(left=0.25, right=0.97, top=0.92, bottom=0.12)
     return _save(fig, out_dir, "fig2_h3_treeshap")
@@ -342,24 +348,26 @@ def make_fig4_exploratory(artifacts: dict, out_dir: Path) -> tuple[Path, Path]:
     expl = artifacts["summary"]["exploratory_secondary"]
     corrs = {(r["relation"], r["family"], r["explainer"]): r for r in expl["cross_dataset_correlations"]}
 
-    fig = plt.figure(figsize=(8.6, 5.2))
+    fig = plt.figure(figsize=(8.6, 5.5))
     gs = gridspec.GridSpec(2, 2, width_ratios=[1.15, 1.0], height_ratios=[1.0, 1.0], wspace=0.28, hspace=0.46)
     ax_a = fig.add_subplot(gs[:, 0])
     ax_b1 = fig.add_subplot(gs[0, 1])
     ax_b2 = fig.add_subplot(gs[1, 1])
 
-    # Panel A: AUC spread vs. between-retraining top-k Jaccard (KernelSHAP & LIME across 16 datasets)
+    # Panel A: AUC spread vs. between-retraining top-k Jaccard (ALL 10 arms: TreeSHAP, KernelSHAP, LIME)
     fam_markers = {"lr": "D", "rf": "o", "xgb": "s", "mlp": "^"}
-    for ex, col in (("kernelshap", COLOR_KERNELSHAP), ("lime", COLOR_LIME)):
+    for ex, col in (("treeshap", COLOR_TREESHAP), ("kernelshap", COLOR_KERNELSHAP), ("lime", COLOR_LIME)):
         for fam in ("lr", "rf", "xgb", "mlp"):
             sub = [r for r in cells if r["explainer"] == ex and r["family"] == fam]
+            if not sub:
+                continue
             xs = [float(r["auc_spread"]) for r in sub]
             ys = [float(r["retraining_jaccard"]) for r in sub]
             ax_a.scatter(xs, ys, s=30, marker=fam_markers[fam], color=col, alpha=0.72,
                          edgecolor="white", linewidth=0.4)
 
-    # Overall visual trend guide per explainer (rank/OLS guide on plotted points)
-    for ex, col, ls in (("kernelshap", COLOR_KERNELSHAP, "-"), ("lime", COLOR_LIME, "--")):
+    # Overall visual trend guide per explainer (computed on plotted arms)
+    for ex, col, ls in (("treeshap", COLOR_TREESHAP, "-."), ("kernelshap", COLOR_KERNELSHAP, "-"), ("lime", COLOR_LIME, "--")):
         sub = [r for r in cells if r["explainer"] == ex]
         xs = np.array([float(r["auc_spread"]) for r in sub])
         ys = np.array([float(r["retraining_jaccard"]) for r in sub])
@@ -368,14 +376,16 @@ def make_fig4_exploratory(artifacts: dict, out_dir: Path) -> tuple[Path, Path]:
         xgrid = np.linspace(xs[order[0]], xs[order[-1]], 50)
         ax_a.plot(xgrid, np.polyval(coef, xgrid), color=col, linestyle=ls, linewidth=1.4, alpha=0.85)
 
+    auc_tol = float(artifacts["cfg"]["grid"]["auc_tolerance"])
+    spread_bound = 2.0 * auc_tol
     auc_rhos = [float(r["spearman_rho"]) for r in expl["cross_dataset_correlations"]
                 if r["relation"] == "auc_spread_vs_retraining_jaccard"]
     auc_ps = [float(r["p_value"]) for r in expl["cross_dataset_correlations"]
               if r["relation"] == "auc_spread_vs_retraining_jaccard"]
-    ax_a.axvline(0.02, color="#666666", linestyle=":", linewidth=0.9)
+    ax_a.axvline(spread_bound, color="#666666", linestyle=":", linewidth=1.0)
     ax_a.text(
-        0.042, 0.92,
-        f"Exploratory (all 10 arms):\n"
+        0.042, 0.94,
+        f"Exploratory (all {len(auc_rhos)} plotted arms):\n"
         f"Spearman $\\rho$: {fmt_fixed(min(auc_rhos), 3)} to {fmt_fixed(max(auc_rhos), 3)}\n"
         f"Unadjusted $p \\leq {max(auc_ps):.4f}$",
         fontsize=7.8, va="top", ha="left",
@@ -383,14 +393,18 @@ def make_fig4_exploratory(artifacts: dict, out_dir: Path) -> tuple[Path, Path]:
     )
     from matplotlib.lines import Line2D
     leg_a = [
+        Line2D([0], [0], color=COLOR_TREESHAP, linestyle="-.", linewidth=1.6, label="TreeSHAP"),
         Line2D([0], [0], color=COLOR_KERNELSHAP, linestyle="-", linewidth=1.6, label="KernelSHAP"),
         Line2D([0], [0], color=COLOR_LIME, linestyle="--", linewidth=1.6, label="LIME"),
         Line2D([0], [0], marker="D", color="w", markerfacecolor="#555555", markersize=5.5, label="LR"),
         Line2D([0], [0], marker="o", color="w", markerfacecolor="#555555", markersize=5.5, label="RF"),
         Line2D([0], [0], marker="s", color="w", markerfacecolor="#555555", markersize=5.5, label="XGB"),
         Line2D([0], [0], marker="^", color="w", markerfacecolor="#555555", markersize=5.5, label="MLP"),
+        Line2D([0], [0], color="#666666", linestyle=":", linewidth=1.1,
+               label=rf"$2\varepsilon$ spread bound ({spread_bound:.2f})"),
     ]
-    ax_a.legend(handles=leg_a, loc="lower left", ncol=2, frameon=True, framealpha=0.94, fontsize=7.5)
+    ax_a.legend(handles=leg_a, loc="upper center", bbox_to_anchor=(0.48, -0.13),
+                ncol=3, frameon=True, framealpha=0.95, fontsize=7.2)
     ax_a.set_xlabel("Grid test AUC spread (max - min)")
     ax_a.set_ylabel("Dataset median between-retraining top-k Jaccard")
     ax_a.set_title("(A) Exploratory: Grid AUC Spread vs. Stability")
@@ -452,7 +466,7 @@ def make_fig4_exploratory(artifacts: dict, out_dir: Path) -> tuple[Path, Path]:
     ax_b2.set_ylabel("Median Jaccard")
     ax_b2.set_title("(B2) Exploratory: Consensus (filled) vs. Non-c. (open)")
 
-    fig.subplots_adjust(left=0.08, right=0.98, top=0.92, bottom=0.14)
+    fig.subplots_adjust(left=0.08, right=0.98, top=0.92, bottom=0.22)
     return _save(fig, out_dir, "fig4_exploratory_diagnostics")
 
 

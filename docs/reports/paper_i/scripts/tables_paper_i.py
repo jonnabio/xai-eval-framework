@@ -98,7 +98,7 @@ def table2_primary(artifacts: dict) -> tuple[list[str], list[list[str]]]:
     rows.append([
         "H4", "KernelSHAP (RF, XGB, MLP)",
         "Omnibus Friedman (two-sided)",
-        f"chi2 = {fmt_fixed(fr['statistic'], 3)}",
+        f"\u03c7\u00b2 = {fmt_fixed(fr['statistic'], 3)}",
         fmt_fixed(fr["p_value"], 4),
         "\u2014",
         "Supported" if float(fr["p_value"]) < 0.05 else "Not supported",
@@ -164,7 +164,7 @@ def table3_sensitivity(artifacts: dict) -> tuple[list[str], list[list[str]]]:
     rows.append([
         "H4", "KernelSHAP (RF, XGB, MLP)", fmt_plain_int(fr["n_datasets"]),
         "Omnibus Friedman (two-sided)",
-        f"chi2 = {fmt_fixed(fr['statistic'], 2)}",
+        f"\u03c7\u00b2 = {fmt_fixed(fr['statistic'], 2)}",
         fmt_fixed(fr["p_value"], 4),
         "\u2014",
     ])
@@ -205,9 +205,9 @@ def table4_exploratory(artifacts: dict) -> tuple[list[str], list[list[str]]]:
     headers = [
         "Arm",
         "Cons. / Non-c. Jaccard",
-        "Global rho (Retr. sh.)",
-        "AUC spr. rho (p)",
-        "Width p rho (p)",
+        "Global \u03c1 (Retr. sh.)",
+        "AUC spr. \u03c1 (p)",
+        "Width p \u03c1 (p)",
         "Collinearity (med / max / cond) vs. seed",
     ]
     rows: list[list[str]] = []

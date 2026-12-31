@@ -242,6 +242,37 @@ def parse_source(source_text: str) -> tuple[dict[str, str], list[tuple[str, obje
 
 
 # --------------------------------------------------------------------------- Placeholders & Gates
+SUP_TO_ASCII = str.maketrans("\u207b\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079", "-0123456789")
+SCI_UNI_RE = re.compile(r"(\d+\.\d+)\s*\u00d7\s*10([\u207b\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079]+)")
+
+
+def _sci_to_latex_math(text: str, wrap_ensure: bool = False) -> str:
+    """Convert Unicode scientific notation (4.58 × 10⁻⁵) to LaTeX 4.58 \\times 10^{-5}."""
+    def repl(m: re.Match) -> str:
+        exp = m.group(2).translate(SUP_TO_ASCII)
+        core = f"{m.group(1)} \\times 10^{{{exp}}}"
+        return f"\\ensuremath{{{core}}}" if wrap_ensure else core
+    return SCI_UNI_RE.sub(repl, text)
+
+
+def _normalize_inline_math_sci(text: str, for_latex: bool) -> str:
+    """Inside $...$ spans convert Unicode 4.58 × 10⁻⁵ to LaTeX 4.58 \\times 10^{-5};
+    for LaTeX prose outside $...$ wrap in \\ensuremath{...} so XeTeX renders cleanly."""
+    parts = re.split(r"(\$[^$\n]+\$)", text)
+    out = []
+    for idx, part in enumerate(parts):
+        if idx % 2 == 1:  # inside $...$
+            out.append(_sci_to_latex_math(part, wrap_ensure=False))
+        elif for_latex:
+            out.append(SCI_UNI_RE.sub(
+                lambda m: f"`\\ensuremath{{{m.group(1)} \\times 10^{{{m.group(2).translate(SUP_TO_ASCII)}}}}}`{{=latex}}",
+                part,
+            ))
+        else:
+            out.append(part)
+    return "".join(out)
+
+
 def resolve_placeholders(
     text: str,
     claims: dict[str, ClaimValue],
@@ -283,6 +314,10 @@ def resolve_placeholders(
     out = PLACEHOLDER_RE.sub(repl, text)
     if "<<" in out or ">>" in out:
         fail(f"Gate 1: leftover angle-bracket placeholder in: {out[:120]}")
+    if ref_mode == "docx":
+        out = _normalize_inline_math_sci(out, for_latex=False)
+    elif ref_mode == "latex":
+        out = _normalize_inline_math_sci(out, for_latex=True)
     return out
 
 
@@ -425,11 +460,20 @@ def check_gates(
 
 # --------------------------------------------------------------------------- LaTeX helpers
 def _latex_escape(s: str) -> str:
+    # Preserve Unicode scientific notation by converting it into \ensuremath{...} after escaping
+    placeholders: list[str] = []
+    def hold_sci(m: re.Match) -> str:
+        exp = m.group(2).translate(SUP_TO_ASCII)
+        placeholders.append(f"\\ensuremath{{{m.group(1)} \\times 10^{{{exp}}}}}")
+        return f"ZZSCITOK{len(placeholders) - 1}ZZ"
+    s = SCI_UNI_RE.sub(hold_sci, s)
     s = s.replace("\\", "\\textbackslash{}")
     for ch, rep in (("&", "\\&"), ("%", "\\%"), ("$", "\\$"), ("#", "\\#"),
                     ("_", "\\_"), ("{", "\\{"), ("}", "\\}"), ("~", "\\textasciitilde{}"),
                     ("^", "\\textasciicircum{}")):
         s = s.replace(ch, rep)
+    for idx, expr in enumerate(placeholders):
+        s = s.replace(f"ZZSCITOK{idx}ZZ", expr)
     return s
 
 
@@ -713,7 +757,7 @@ Open items are tracked here, never as tags in the manuscript text.
 1. **Zenodo DOI.** Archive the 64 raw `.npz` shards on Zenodo, check them against `experiments/exp_i/full/NPZ_SHA256_MANIFEST.csv`, and add the DOI to the Data Availability statement in `front_matter.md`.
 2. **AI statement.** The PI confirms the final wording of the Statement on the Use of Artificial Intelligence Tools and of the matching Methods paragraph (AIP template replaces its default no-AI sentence with it).
 3. **Double-blind copy.** The author block and the repository URL in Data Availability identify the author; the AIP Managing Editor removes the front matter for review. Do not move the URL into the body.
-4. **Scientific Advisor fixes.** Required fixes 1 to 6 of the review on PR #237.
+4. Scientific Advisor re-review of the round-2 fixes on PR #237.
 
 ## How to Build
 

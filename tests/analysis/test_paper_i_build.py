@@ -122,3 +122,40 @@ def test_double_blind_rejects_commit_hash_and_github_url(bundle):
         _run_gates(bundle, resolved_body_md=bundle["resolved_body_md"] + "\nCommit 030db449e.")
     with pytest.raises(SystemExit, match="Double-blind"):
         _run_gates(bundle, resolved_body_md=bundle["resolved_body_md"] + "\nhttps://github.com/jonnabio/xai-eval-framework")
+
+
+def test_a1_exception_claims_match_full_cells(bundle):
+    c = bundle["claims"]
+    assert c["h1.exc.n_arms_clean"].text == "6"
+    assert c["h1.exc.lime.rf.datasets"].text == "`adult` and `amazon_employee`"
+    assert c["h1.exc.lime.xgb.datasets"].text == "`adult`"
+    assert c["h1.exc.lime.xgb.adult.repeat_share"].text == "0.747"
+    assert c["h1.exc.lime.rf.adult.repeat_share"].text == "0.516"
+    assert c["h1.exc.lime.rf.amazon_employee.repeat_share"].text == "0.589"
+    assert c["h2.exc.mlp.kernelshap.datasets"].text == "`adult`, `bank_marketing`, and `electricity`"
+    assert c["h2.exc.rf.treeshap.n"].text == "0"
+    assert c["h2.exc.xgb.treeshap.n"].text == "0"
+    assert c["sens.h1.exc.lime.rf.datasets"].text == "`adult`"
+    assert c["sens.h1.exc.lime.xgb.datasets"].text == "`adult`"
+    assert c["sens.h1.pos_small_n.n_arms"].text == "3"
+    assert c["sens.h1.pos_small_n.arms_list"].text == "KernelSHAP/RF (n = 6), KernelSHAP/MLP (n = 5), and LIME/MLP (n = 5)"
+    assert c["sens.min_p_n5"].text == "0.03125"
+    assert c["sens.min_p_n6"].text == "0.015625"
+
+
+def test_a2_number_and_table_symbol_formats(bundle):
+    c = bundle["claims"]
+    assert c["h2.rf.treeshap.p_holm"].text == "4.58 \u00d7 10\u207b\u2075"
+    assert "e\u2212" not in c["h1.kernelshap.lr.p_value"].text
+    from tables_paper_i import table2_primary, table3_sensitivity, table4_exploratory
+    _, r2 = table2_primary(bundle["artifacts"])
+    _, r3 = table3_sensitivity(bundle["artifacts"])
+    h4, _ = table4_exploratory(bundle["artifacts"])
+    assert any("\u03c7\u00b2" in row[3] for row in r2)
+    assert all("chi2" not in row[3] for row in r2)
+    assert any("\u03c7\u00b2" in row[4] for row in r3)
+    assert all("chi2" not in row[4] for row in r3)
+    assert any("4.58 \u00d7 10\u207b\u2075" in row[5] for row in r2)
+    assert all("e\u2212" not in cell for row in r2 + r3 for cell in row)
+    assert sum("\u03c1" in col for col in h4) == 3
+    assert all("rho" not in col for col in h4)
