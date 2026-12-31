@@ -30,7 +30,7 @@
 | `paper_i.run.n_all_within_tol_grids` | `32` | `int` | `M`: `sum(n_within_tolerance == n_models)` |
 | `paper_i.run.total_conv_warnings` | `0` | `int` | `M`: `sum(m["n_convergence_warnings"])` |
 | `paper_i.run.excluded_zero_var_instances` | `12` | `int` | `C`: `sum(n_excluded_zero_var_instances)` |
-| `paper_i.run.active_wall_hours` | `45.4` | `f1` | `HOST.md`: `(134613 + 28748) / 3600` |
+| `paper_i.run.active_wall_hours` | `45.4` | `f1` | `experiments/exp_i/full/HOST.md`: `(134613 + 28748) / 3600` |
 | `paper_i.run.total_cpu_hours` | `249.1` | `f1` | `M`: `sum(timings.total_wall_seconds) / 3600` |
 | `paper_i.run.npz_total_mib` | `254.31` | `f2` | `NPZ_SHA256_MANIFEST.csv`: `sum(bytes) / 1024**2` |
 

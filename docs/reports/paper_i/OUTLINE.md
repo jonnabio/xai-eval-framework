@@ -6,27 +6,23 @@
 
 ---
 
-## 1. Proposed Title Options (Max 100 Characters; "Comparable Accuracy")
+## 1. Decided Title (Author Decision, 2026-12-30)
 
-The working title used *"Same accuracy"*; because 1,052 of 1,280 models fall within ±0.01 test AUC of their grid median (and 32 of 64 grids have 100% of models within ±0.01), the results support **"comparable accuracy"** rather than strict equality:
+- **Title (79 characters; AIP limit 100):**  
+  *The Model or the Explainer? Sources of Variance in Tabular Feature Attributions*
 
-1. **Option 1 (Recommended, 84 chars):**  
-   *Comparable Accuracy, Different Explanations? Retraining Variance vs. Explainer Noise*
-2. **Option 2 (86 chars):**  
-   *Retraining Variance vs. Explainer Noise in Tabular Attributions of Comparable Accuracy*
-3. **Option 3 (89 chars):**  
-   *Comparable Accuracy, Shifting Attributions: Decomposing Retraining and Explainer Variance*
+Replaces the earlier Options 1–3 and the working title's *"Same accuracy"* wording (1,052 of 1,280 models fall within ±0.01 test AUC of their grid median, supporting *"comparable accuracy"* in the text rather than strict equality). This title will be used verbatim in the manuscript source.
 
 ---
 
 ## 2. Front Matter Blueprint (AIP Template `000037.docx` Order)
 
-- **Authors & Affiliations:** Full author name(s), ORCID, institutional affiliation(s), and **university email** for the corresponding author (required by AIP).
+- **Authors & Affiliations:** Full author name(s), ORCID, institutional affiliation(s), and **university email** for the corresponding author (per bracketed note in `000037.docx`, the sole source of this requirement).
 - **Structured Abstract (target ~240–280 words, hard cap 300 words, zero citations):**
   - *Background* (1–2 sentences): Post-hoc tabular attributions are audited on a single fitted model; retraining multiplicity across models of comparable accuracy threatens whether an attribution describes the task or the fit.
   - *Objective* (1–2 sentences): Separate and quantify variance from model retraining (algorithmic seed, bootstrap data resampling, and their interaction) against explainer sampling noise across model families and tabular datasets.
   - *Methods* (2–3 sentences): Prespecified balanced 5 × 5 crossed retraining grid (1,280 models across 16 OpenML binary tables and four families: LR, RF, XGBoost, MLP), fixed single-fit encoder, 100 fixed test instances, fixed K = 100 background, exact interventional TreeSHAP plus 3-repeat KernelSHAP (`nsamples = 4096`, `l1_reg=False`) and LIME (`num_samples = 10000`, standardized training-mean contributions); per-instance L1-normalised random-effects ANOVA and dataset-level exact Wilcoxon/Friedman tests with Holm adjustment.
-  - *Results* (3–4 sentences): Report exact H1 (8/8 significant, retraining share 0.86–1.00 vs repeat 0.00–0.14, $p_{\text{Holm}} \le 0.00015$), H2 (3/3 significant, bootstrap > seed by +0.32 to +0.55, $p_{\text{Holm}} \le 0.00084$), H3 (exact TreeSHAP top-$k$ Jaccard < 0.8 on 15/16 datasets for RF [median 0.53] and 16/16 for XGBoost [median 0.51]), H4 (Friedman $p = 0.0195$; RF and XGBoost > MLP, $p_{\text{Holm}} = 0.0125$ and $0.0499$), and the equal-accuracy caveat (1,052/1,280 models within ±0.01 AUC; sensitivity retains direction under reduced $n$).
+  - *Results* (3–4 sentences): Report exact H1 (8/8 significant, retraining share 0.86–1.00 vs repeat 0.00–0.14, $p_{\text{Holm}} \le 0.00015$), H2 (3/3 significant, bootstrap > seed by +0.32 to +0.55, $p_{\text{Holm}} \le 0.00084$), H3 (exact TreeSHAP top-$k$ Jaccard < 0.8 on 15/16 datasets for RF [median 0.53] and 16/16 for XGBoost [median 0.51]), H4 (Friedman $p = 0.0195$; RF and XGBoost > MLP, $p_{\text{Holm}} = 0.0125$ and $0.0499$), and the equal-accuracy caveat accurately without overclaiming (1,052/1,280 models within ±0.01 AUC; in the reduced-$n$ within-tolerance sensitivity subset, H3 remains supported and H2 stays significant for RF and XGBoost but not MLP [$p_{\text{Holm}} = 0.219$], while H1 remains Holm-significant in 3 of 8 arms [LR KernelSHAP, LR LIME, XGB KernelSHAP] and H4 Friedman stays significant at $n = 4$ [$p = 0.0388$] without Holm-significant pairwise differences).
   - *Conclusion* (1–2 sentences): Retraining—especially data resampling—dominates attribution variability over explainer noise even when exact TreeSHAP removes sampling variance; tabular explanation audits must report retraining stability alongside predictive accuracy.
 - **Keywords (7 keywords, within AIP's 5–10 range):**  
   `Explainable Artificial Intelligence; Retraining Multiplicity; Feature Attribution Stability; SHAP; LIME; Variance Decomposition; Tabular Classification.`
@@ -35,8 +31,8 @@ The working title used *"Same accuracy"*; because 1,052 of 1,280 models fall wit
   - *Funding* (state funding or none).
   - *Conflict of Interests* (`The authors declare no conflict of interest.`).
   - *Author Contributions* (CRediT 14 roles or sole-author statement).
-  - *Statement on the Use of Artificial Intelligence Tools* (required by AIP Ethics Policy: name tools used, scope — code/test/editing assistance under human PI governance — and affirm full human author responsibility and independent verification).
-  - *Data Availability* (16 public OpenML dataset IDs; full code, prespecified plan, shard metadata, SHA-256 manifest of the 254.31 MiB local `.npz` archive, and aggregated outputs openly available via GitHub/Zenodo).
+  - *Statement on the Use of Artificial Intelligence Tools* (**must replace** the default *"didn't use artificial intelligence tools"* sentence in `000037.docx`): name **both** AI tools used on Paper I — **Antigravity / Gemini** (experiment scripting, unit tests, run orchestration, pilot/full reports, and — if used in Step 2 — manuscript drafting/formatting assistance) and **Claude** (analysis-plan review, independent analysis rerun, and result verification) — under human author governance, with full human accountability and independent verification of all code, outputs, citations, and text.
+  - *Data Availability* (placed **only** here in front matter, which AIP's Managing Editor strips for double-blind review; **never** put the author-identifying GitHub URL in the manuscript body): 16 public OpenML dataset IDs; code, prespecified plan, shard metadata, SHA-256 manifest (`experiments/exp_i/full/NPZ_SHA256_MANIFEST.csv`), and aggregated outputs via GitHub/Zenodo. **Pre-submission action:** the 64 raw `.npz` shards (`254.31 MiB`) are currently local on `JonaAsusROG` and not yet archived on Zenodo; archive them on Zenodo and verify every file against `NPZ_SHA256_MANIFEST.csv` before submission.
   - *(Omit IRB Statement and Informed Consent Statement — no human subjects or animals.)*
 
 ---
@@ -74,8 +70,8 @@ The working title used *"Same accuracy"*; because 1,052 of 1,280 models fall wit
 - **P2.4.3 — Exploratory secondary measures (closed at prespecification):** List the five exploratory measures (AUC spread vs agreement, encoded width $p$ vs agreement, prediction-consensus stratification at threshold 0.5, global importance stability/ANOVA, and dataset collinearity vs seed share).
 
 #### 2.5 Prespecification, Deviation 1, Reproducibility, and AI Tool Disclosure (Level 2 — `Nadpis2`)
-- **P2.5.1 — Prespecification & Deviation 1:** Plan frozen at commit `030db449e` before WP5. Document **Deviation 1** (`d5790324a`, PI-approved 2026-12-29 / 2026-12-30): 31-bit birthday coincidences across distinct `(explainer, instance)` groups caused 3 shards (`ozone_level/mlp`, `pc4/xgb`, `phoneme/xgb`) to fail the overly strict shard-wide uniqueness check and motivated stopping `electricity/rf` early after `compas/rf` finished; narrowing the check to per-`(explainer, instance)` without altering seed derivation had zero effect on values; all 64 shards completed (60 main run + 4 rerun; 45.38 h active wall time vs 16–35 h pilot projection and 96 h ceiling; 0 convergence warnings).
-- **P2.5.2 — Transparent AI tool disclosure (required by AIP Ethics Policy in Methods):** State clearly which AI coding/editing assistants (Antigravity / Gemini) were used for experiment scripting, unit test scaffolding, and manuscript formatting under PI-authored protocol and governance rules, with independent verification of all tests, statistical outputs, and prose by the human author.
+- **P2.5.1 — Prespecification & Deviation 1:** Plan frozen at commit `030db449e` before WP5 (keep body double-blind: omit author-identifying GitHub URLs from the body; place repository URL only in front-matter Data Availability). Document **Deviation 1** (`d5790324a`, PI-approved 2026-12-29 / 2026-12-30): 31-bit birthday coincidences across distinct `(explainer, instance)` groups caused 3 shards (`ozone_level/mlp`, `pc4/xgb`, `phoneme/xgb`) to fail the overly strict shard-wide uniqueness check and motivated stopping `electricity/rf` early after `compas/rf` finished; narrowing the check to per-`(explainer, instance)` without altering seed derivation had zero effect on values; all 64 shards completed (60 main run + 4 rerun; 45.38 h active wall time vs 16–35 h pilot projection and 96 h ceiling; 0 convergence warnings).
+- **P2.5.2 — Transparent AI tool disclosure (required by AIP Ethics Policy in Methods):** State clearly **all** AI tools used and their exact roles: **Antigravity / Gemini** (experiment runner and analysis scripting, invariant unit tests, run orchestration, pilot/full reports, and — if used in Step 2 — manuscript drafting and DOCX/LaTeX formatting assistance) and **Claude** (analysis-plan review, independent analysis rerun, and result verification), all operated under human-author governance with independent human verification of every test, statistical output, citation, and sentence. Must match the front-matter `Statement on the Use of Artificial Intelligence Tools` (which replaces `000037.docx`'s default no-AI sentence).
 
 ### 3. Results (Level 1 — `Nadpis1`)
 
@@ -96,8 +92,8 @@ The working title used *"Same accuracy"*; because 1,052 of 1,280 models fall wit
 - **P3.5.1 — Sensitivity findings & small-$n$ caveat:** Report exact sensitivity results from `full_summary.json` (**Table 3**): H3 stays supported (`5/6` RF, `9/9` XGB), H2 stays significant for RF (`n = 6`, $p_{\text{Holm}} = 0.0313$) and XGB (`n = 9`, $p_{\text{Holm}} = 0.0059$) and positive but non-significant for MLP (`n = 5`, $+0.068$, $p_{\text{Holm}} = 0.219$), H1 retains large positive medians (`+0.559` to `+0.998`) with exact-test power ceilings at `n = 5` and `n = 6` limiting Holm significance to LR (`n = 12`) and XGB KernelSHAP (`n = 9`), and H4 Friedman remains significant (`n = 4`, $\chi^2_F = 6.50$, $p = 0.0388$) while exact two-sided pairwise tests cannot drop below $p = 0.125$ at `n = 4`.
 
 #### 3.6 Exploratory Secondary Analyses (Level 2 — `Nadpis2`, explicitly labelled *Exploratory*)
-- **P3.6.1 — AUC spread and encoded width $p$ (Exploratory):** Strong negative correlation between grid `auc_spread` and between-retraining top-$k$ Jaccard across every family and explainer ($\rho = -0.615$ to $-0.802$, all $p \le 0.0113$), whereas `encoded_p` shows weak, non-significant correlations ($\rho = -0.329$ to $+0.009$, all $p \ge 0.21$). Reference **Figure 4** and **Table 4**.
-- **P3.6.2 — Prediction consensus, global importance, and collinearity (Exploratory):** Report prediction-consensus vs non-consensus Jaccard (consensus higher on MLP [`0.524` vs `0.440` KS], similar or slightly lower on LR/RF/XGB where non-consensus counts are small [4–14.5 median instances]); global importance stability (higher rank stability `0.78–0.90` Spearman for LR/RF/XGB, `0.62–0.80` MLP, with > 98.9% retraining share); and collinearity vs seed share (positive for MLP KernelSHAP [`max |r|` $\rho = +0.636, p = 0.0081$; `cond` $\rho = +0.612, p = 0.0118$], absent for RF/XGB under fixed hyperparameters). Reference **Table 4**.
+- **P3.6.1 — AUC spread and encoded width $p$ (Exploratory; unadjusted $p$ across 44 exploratory correlations):** Explicitly state that none of the **44 exploratory cross-dataset correlations** are multiplicity-adjusted. Report the strong negative correlation between grid `auc_spread` and between-retraining top-$k$ Jaccard across every family and explainer ($\rho = -0.615$ to $-0.802$, all unadjusted $p \le 0.0113$), whereas `encoded_p` shows weak, non-significant correlations ($\rho = -0.329$ to $+0.009$, all unadjusted $p \ge 0.21$). Reference **Figure 4** and **Table 4**.
+- **P3.6.2 — Prediction consensus, global importance, and collinearity (Exploratory; no multiplicity correction):** Report prediction-consensus vs non-consensus Jaccard (consensus higher on MLP [`0.524` vs `0.440` KS], similar or slightly lower on LR/RF/XGB where non-consensus counts are small [4–14.5 median instances]); global importance stability (higher rank stability `0.78–0.90` Spearman for LR/RF/XGB, `0.62–0.80` MLP, with > 98.9% retraining share); and **all three** collinearity relations vs seed share for MLP KernelSHAP — **`median |r|` is negative ($\rho = -0.506$, unadjusted $p = 0.0456$)**, while **`max |r|` ($\rho = +0.636$, $p = 0.0081$) and condition number ($\rho = +0.612$, $p = 0.0118$) are positive** — alongside absent/weak correlations across all three metrics for RF and XGBoost under fixed hyperparameters. Reference **Table 4**.
 
 ### 4. Discussion (Level 1 — `Nadpis1`)
 
@@ -115,7 +111,7 @@ The working title used *"Same accuracy"*; because 1,052 of 1,280 models fall wit
 - **P5.1 — Concise takeaways & future work:** Three concise, evidence-bound takeaways tied directly to H1–H4 and the equal-accuracy caveat, plus concrete next steps (combining retraining variance with background resampling and hyperparameter-tuning multiplicity).
 
 ### References (Level 1 — `Nadpis1`)
-- Alphabetical APA 7 list with DOIs (~21–25 references; ≥ 81% WoS/Scopus-indexed; 2 required project boundary citations; 2 clearly marked concurrent preprints).
+- Alphabetical APA 7 list with DOIs (**22 references** per author decision 2026-12-30: **18 / 22 [81.8%]** from 2024 or later and **18 / 22 [81.8%]** WoS/Scopus-indexed including `lundberg2017unified`, 2 required project boundary citations [Papers E & F], and 2 clearly labelled concurrent preprints [`caraker2026firstmover`, `pant2026calibrating`]; no additional pre-2024 reference added).
 
 ---
 
@@ -128,7 +124,7 @@ The working title used *"Same accuracy"*; because 1,052 of 1,280 models fall wit
 | **Table 1** | Sec. 2.1 / 3.1 | 16-dataset pool (`p`, `k`), median test AUC, AUC spread, and models within `±0.01` per family (summary of the 64 grids; flags the 32 all-within-tolerance grids) | `full_cells.csv` + `experiments/exp_i/full/*/*/meta.json` |
 | **Table 2** | Sec. 3.2–3.4 | Primary confirmatory results for **H1, H2, H3, and H4** (`n = 16`): median differences/counts, test statistics, raw $p$, Holm $p$, 95% CIs, and decisions | `full_summary.json → primary_hypotheses` |
 | **Table 3** | Sec. 3.5 | Within-AUC-tolerance (`±0.01`) **sensitivity analysis** for H1–H4 showing exact `n` datasets retained per arm (`12, 9, 6, 5, 4`), effects, raw $p$, and Holm $p$ | `full_summary.json → sensitivity_within_auc_tolerance` |
-| **Table 4** | Sec. 3.6 | **Exploratory** secondary measures summary (clearly labelled *Exploratory*): median prediction-consensus vs non-consensus Jaccard, global importance Spearman & ANOVA shares, and `auc_spread` / `encoded_p` / collinearity cross-dataset correlations | `full_summary.json → exploratory_secondary` |
+| **Table 4** | Sec. 3.6 | **Exploratory** secondary measures summary (clearly labelled *Exploratory*; explicitly noting **no multiplicity correction across the 44 correlations**): median prediction-consensus vs non-consensus Jaccard, global importance Spearman & ANOVA shares, and `auc_spread`, `encoded_p`, and all three collinearity metrics (`median |r|`, `max |r|`, `cond`) vs `seed_share` | `full_summary.json → exploratory_secondary` |
 
 ### Planned Figures (within 2–4 target; all ≥ 300 DPI, ≥ 1,000 px wide, PNG + PDF vector masters)
 
