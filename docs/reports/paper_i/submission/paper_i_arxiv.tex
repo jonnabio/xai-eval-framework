@@ -412,10 +412,10 @@ cell Jaccard 1.000, projected 13.22 h), and LIME locked at
 The pilot also confirmed TreeSHAP--KernelSHAP parity at
 \texttt{nsamples} = 2,048 (exact on \texttt{phoneme},
 \texttt{max\_abs\_diff} = 0.0000; \texttt{adult} XGBoost
-\texttt{max\_abs\_diff} = 0.0047, RF Spearman 0.79 matching its 0.72
-repeat Spearman). On \texttt{phoneme}, KernelSHAP enumerates all
-\(2^5 = 32\) coalitions exhaustively (zero repeat share). The full run
-generates 80,000 TreeSHAP, 384,000 KernelSHAP, and 384,000 LIME
+\texttt{max\_abs\_diff} = 0.0047, RF Spearman 0.79, above KernelSHAP's
+own repeat Spearman (0.72)). On \texttt{phoneme}, KernelSHAP enumerates
+all \(2^5 = 32\) coalitions exhaustively (zero repeat share). The full
+run generates 80,000 TreeSHAP, 384,000 KernelSHAP, and 384,000 LIME
 explanations.
 
 \subsection{Variance Decomposition, Outcomes, and Confirmatory
@@ -555,7 +555,7 @@ Across individual datasets, 6 of 8 arms are positive on every dataset;
 the only exceptions occur under LIME on 2 wide tables where repeat noise
 exceeds retraining---LIME/XGBoost on \texttt{adult} (repeat share 0.747)
 and LIME/RF on \texttt{adult} and \texttt{amazon\_employee} (repeat
-shares 0.516 and 0.589)---reflecting the LIME budget shortfall on
+shares 0.516 and 0.589)---consistent with the LIME budget shortfall on
 \texttt{adult}.
 
 \begin{table}[htbp]
@@ -698,12 +698,13 @@ Figure S1). Grid AUC spread correlates strongly and negatively with
 top-\(k\) Jaccard across all 10 arms (\(\rho = −0.802\) to −0.615,
 \(p \le 0.0113\)), while encoded width \(p\) shows non-significant
 correlations (\(p \ge 0.21\)). Global importance raises median Spearman
-to 0.78--0.90 for LR/RF/XGBoost (0.62--0.80 MLP; retraining share
-exceeds 98.99\%), and consensus instances stabilize MLP KernelSHAP
-(0.524 vs.~0.440). Collinearity versus seed share is weak for RF/XGBoost
-(\(|\rho| \le 0.376\), \(p \ge 0.1506\)) and mixed for MLP KernelSHAP
-(median \(|r|\): \(\rho = −0.506\), \(p = 0.0456\); max \(|r|\): +0.636,
-\(p = 0.0081\); condition number: +0.612, \(p = 0.0118\)).
+to 0.78--0.90 for LR/RF/XGBoost (0.62--0.80 MLP; global retraining share
+above 98.99\% in every arm), and MLP KernelSHAP is more stable on
+consensus instances (0.524 vs.~0.440). Collinearity versus seed share is
+weak for RF/XGBoost (\(|\rho| \le 0.376\), \(p \ge 0.1506\)) and mixed
+for MLP KernelSHAP (median \(|r|\): \(\rho = −0.506\), \(p = 0.0456\);
+max \(|r|\): +0.636, \(p = 0.0081\); condition number: +0.612,
+\(p = 0.0118\)).
 
 \section{Discussion}\label{discussion}
 
@@ -811,9 +812,9 @@ arms, with LIME exceptions on 2 wide datasets, \texttt{adult} and
 \texttt{amazon\_employee}), and data resampling exceeds algorithmic
 randomness (H2). Eliminating explainer noise via exact TreeSHAP still
 leaves top-\(k\) rankings unstable below \(\tau = 0.8\) (H3), and
-KernelSHAP stability depends on model family (H4). These findings apply
-to models of comparable accuracy; future audits should jointly decompose
-retraining, background resampling, and hyperparameter tuning.
+KernelSHAP stability differs across model families (H4). These findings
+apply to models of comparable accuracy; future audits should jointly
+decompose retraining, background resampling, and hyperparameter tuning.
 
 \section{References}\label{references}
 
