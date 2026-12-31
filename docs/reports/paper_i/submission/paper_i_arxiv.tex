@@ -1,0 +1,613 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+\documentclass[
+  11pt,
+  a4paper,
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  % set entry spacing
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+% Clean arXiv preprint header for Paper I (compiled with Tectonic / XeTeX).
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{newunicodechar}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{±}{\ensuremath{\pm}}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{≥}{\ensuremath{\ge}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{τ}{\ensuremath{\tau}}
+\newunicodechar{ε}{\ensuremath{\varepsilon}}
+\newunicodechar{α}{\ensuremath{\alpha}}
+\newunicodechar{χ}{\ensuremath{\chi}}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={The Model or the Explainer? Sources of Variance in Tabular Feature Attributions},
+  colorlinks=true,
+  linkcolor={Maroon},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+\title{The Model or the Explainer? Sources of Variance in Tabular
+Feature Attributions}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\textbf{{[}PROPOSAL --- Author block, ORCID, affiliation, and university
+email to be confirmed/worded by the Principal Investigator{]}}
+
+Jonathan Herrera-Vásquez\textsuperscript{1*} {[}ORCID:
+0000-0000-0000-0000 --- PROPOSAL: insert verified ORCID{]}
+
+\textsuperscript{1} {[}PROPOSAL: Department, Faculty/School, University,
+City, Country; university-email@university.edu{]}
+
+* Correspondence: Jonathan Herrera-Vásquez ({[}PROPOSAL: corresponding
+author university email per AIP template 000037.docx{]})
+
+\textbf{Abstract}
+
+\textbf{Background:} Post-hoc tabular feature attributions are typically
+audited on a single fitted model, leaving retraining multiplicity across
+models of comparable accuracy unmeasured.
+
+\textbf{Objective:} Separate and quantify feature-attribution variance
+from model retraining against explainer sampling noise across model
+families and tabular datasets.
+
+\textbf{Methods:} A balanced 5 × 5 crossed retraining design across 16
+OpenML binary datasets and 4 model families (1,280 models) pairs exact
+interventional TreeSHAP with 3-repeat KernelSHAP and LIME.
+
+\textbf{Results:} Retraining dominates explainer noise in 8 of 8 arms,
+bootstrap resampling exceeds model-seed variance in 3 of 3 families,
+exact TreeSHAP top-k Jaccard falls below 0.8 on 15 of 16 datasets for
+random forests and 16 of 16 for XGBoost, and model families differ on
+KernelSHAP (Friedman p = 0.0195).
+
+\textbf{Conclusion:} Retraining dominates tabular feature-attribution
+variance over explainer sampling noise, requiring retraining stability
+reporting alongside predictive accuracy.
+
+\textbf{Keywords:} Explainable Artificial Intelligence; Retraining
+Multiplicity; Feature Attribution Stability; SHAP; LIME; Variance
+Decomposition; Tabular Classification.
+
+\textbf{Additional Information and Declarations}
+
+\textbf{Acknowledgments:} {[}PROPOSAL: None. Delete this item before
+submission if no individual acknowledgments apply, per AIP Submission
+Guidelines.{]}
+
+\textbf{Funding:} {[}PROPOSAL: This research received no external
+funding.{]}
+
+\textbf{Conflict of Interests:} {[}PROPOSAL: The author declares no
+conflict of interest.{]}
+
+\textbf{Author Contributions:} {[}PROPOSAL: The author confirms being
+the sole contributor of this work (conceptualization, methodology,
+experimental governance, verification, writing, and final
+accountability).{]}
+
+\textbf{Statement on the Use of Artificial Intelligence Tools:}
+{[}PROPOSAL --- replaces the default no-AI sentence in AIP template
+000037.docx; final wording to be confirmed by the Principal
+Investigator:{]} Two generative artificial intelligence assistants were
+used as software tools under the author's direction and governance:
+Antigravity / Gemini (for experiment runner and analysis scripting,
+invariant unit tests, run orchestration, pilot and full technical
+reports, and initial manuscript drafting and formatting) and Claude (for
+analysis-plan review, independent analysis rerun, result verification,
+and scientific rigor review of the manuscript draft). All research
+questions, prespecified hypotheses, analytical decisions, statistical
+outputs, citations, and final text were verified and are owned solely by
+the human author, who assumes full responsibility for the content of the
+manuscript.
+
+\textbf{Data Availability:} {[}PROPOSAL --- placed only in front matter
+so AIP's Managing Editor strips author-identifying links for
+double-blind review:{]} All 16 benchmark datasets are publicly available
+on OpenML under the following dataset IDs: phoneme (1489), qsar\_biodeg
+(1494), ozone\_level (1487), magic\_telescope (1120), electricity (151),
+credit\_default (42477), german\_credit (31), churn (40701), compas
+(42192), adult (1590), bank\_marketing (1461), amazon\_employee (4135),
+pc4 (1049), pc3 (1050), jm1 (1053), and kc1 (1067). Experiment code,
+configuration, prespecified analysis plan, shard metadata, SHA-256
+checksum manifest, and aggregated analysis outputs are available at
+https://github.com/jonnabio/xai-eval-framework. The 64 raw explanation
+shard archives (254.31 MiB) will be deposited in a versioned Zenodo
+release verified against
+\texttt{experiments/exp\_i/full/NPZ\_SHA256\_MANIFEST.csv} prior to
+journal submission {[}PROPOSAL: insert Zenodo DOI after archival{]}.
+
+\section{Introduction}\label{introduction}
+
+Placeholder introduction text citing peer-reviewed Rashomon and
+multiplicity literature (Apicella et al., 2027; Biecek \& Samek, 2024;
+Cavus et al., 2026; Donnelly et al., 2026; Gao et al., 2026; Gunasekaran
+et al., 2024; Haghighat et al., 2026; Hwang et al., 2025; Hwang et al.,
+2026; Kobylińska et al., 2024; Laberge et al., 2023; Lin \& Wang, 2025;
+Müller et al., 2023; Rudin et al., 2024; Saadallah, 2025; Spieker et
+al., 2026), foundational explainers (Lundberg \& Lee, 2017; Ribeiro et
+al., 2016), project boundaries (Herrera-Vásquez, 2026a, 2026b), and
+concurrent preprints (Caraker et al., 2026; Pant, 2026).
+
+\subsection{Related Work}\label{related-work}
+
+Placeholder related work section.
+
+\section{Methods}\label{methods}
+
+\subsection{Datasets, Preprocessing, and Fixed Evaluation
+Protocol}\label{datasets-preprocessing-and-fixed-evaluation-protocol}
+
+Summary of the 16 datasets appears in
+Table\textasciitilde{}\ref{tbl:datasets}.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the 16 OpenML binary datasets, encoded feature width p, adaptive top-k size k, and per-family median test AUC, AUC spread (max minus min), and models within +/-0.01 of grid median AUC (asterisk marks grids where all models lie within tolerance). Source: Authors.}
+\label{tbl:datasets}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Dataset (OpenML ID)} & \textbf{p} & \textbf{k} & \textbf{LR AUC (spread) [in]} & \textbf{RF AUC (spread) [in]} & \textbf{XGB AUC (spread) [in]} & \textbf{MLP AUC (spread) [in]} \\
+\midrule
+adult (1590) & 84 & 5 & 0.908 (0.001) [5/5*] & 0.900 (0.004) [25/25*] & 0.927 (0.002) [25/25*] & 0.880 (0.011) [25/25*] \\
+amazon\_employee (4135) & 180 & 5 & 0.730 (0.011) [5/5*] & 0.768 (0.028) [15/25] & 0.741 (0.014) [25/25*] & 0.775 (0.021) [18/25] \\
+bank\_marketing (1461) & 51 & 5 & 0.908 (0.003) [5/5*] & 0.925 (0.007) [25/25*] & 0.931 (0.003) [25/25*] & 0.883 (0.020) [24/25] \\
+churn (40701) & 33 & 5 & 0.866 (0.012) [5/5*] & 0.917 (0.022) [22/25] & 0.924 (0.017) [25/25*] & 0.908 (0.019) [24/25] \\
+compas (42192) & 19 & 5 & 0.735 (0.008) [5/5*] & 0.653 (0.035) [17/25] & 0.727 (0.013) [24/25] & 0.726 (0.013) [25/25*] \\
+credit\_default (42477) & 23 & 5 & 0.719 (0.007) [5/5*] & 0.752 (0.021) [22/25] & 0.778 (0.006) [25/25*] & 0.738 (0.030) [20/25] \\
+electricity (151) & 14 & 5 & 0.824 (0.004) [5/5*] & 0.962 (0.003) [25/25*] & 0.923 (0.006) [25/25*] & 0.899 (0.009) [25/25*] \\
+german\_credit (31) & 61 & 5 & 0.797 (0.042) [4/5] & 0.792 (0.109) [10/25] & 0.801 (0.082) [5/25] & 0.762 (0.082) [10/25] \\
+jm1 (1053) & 21 & 5 & 0.701 (0.006) [5/5*] & 0.729 (0.025) [20/25] & 0.734 (0.012) [25/25*] & 0.684 (0.040) [14/25] \\
+kc1 (1067) & 21 & 5 & 0.775 (0.014) [5/5*] & 0.814 (0.046) [15/25] & 0.809 (0.034) [11/25] & 0.769 (0.063) [12/25] \\
+magic\_telescope (1120) & 10 & 5 & 0.845 (0.002) [5/5*] & 0.943 (0.005) [25/25*] & 0.937 (0.008) [25/25*] & 0.938 (0.008) [25/25*] \\
+ozone\_level (1487) & 72 & 5 & 0.889 (0.017) [5/5*] & 0.923 (0.043) [17/25] & 0.925 (0.039) [19/25] & 0.909 (0.037) [14/25] \\
+pc3 (1050) & 37 & 5 & 0.789 (0.025) [2/5] & 0.804 (0.091) [16/25] & 0.808 (0.077) [10/25] & 0.813 (0.102) [11/25] \\
+pc4 (1049) & 37 & 5 & 0.910 (0.015) [4/5] & 0.949 (0.035) [19/25] & 0.948 (0.022) [23/25] & 0.914 (0.025) [22/25] \\
+phoneme (1489) & 5 & 2 & 0.806 (0.002) [5/5*] & 0.955 (0.007) [25/25*] & 0.936 (0.006) [25/25*] & 0.930 (0.015) [25/25*] \\
+qsar\_biodeg (1494) & 41 & 5 & 0.918 (0.029) [4/5] & 0.937 (0.015) [25/25*] & 0.937 (0.022) [23/25] & 0.930 (0.027) [21/25] \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Crossed Retraining Design and Equal-Accuracy
+Protocol}\label{crossed-retraining-design-and-equal-accuracy-protocol}
+
+The balanced 5 × 5 grid fits 1,280 models.
+
+\subsection{Explainers, Output-Space Semantics, and Pilot-Set
+Budgets}\label{explainers-output-space-semantics-and-pilot-set-budgets}
+
+LIME standardized contributions are defined in
+Equation\textasciitilde{}\eqref{eq:lime_contrib}.
+
+\begin{equation}\label{eq:lime_contrib}
+c_j = w_j \frac{x_j - \mu_j}{s_j}
+\end{equation}
+
+\subsection{Variance Decomposition, Outcomes, and Confirmatory
+Inference}\label{variance-decomposition-outcomes-and-confirmatory-inference}
+
+The adaptive top-k rule is defined in
+Equation\textasciitilde{}\eqref{eq:topk_rule}, and the feature-weighted
+variance share in Equation\textasciitilde{}\eqref{eq:var_share}.
+
+\begin{equation}\label{eq:topk_rule}
+k = \min\!\left(5, \left\lfloor \frac{p}{2} \right\rfloor\right)
+\end{equation}
+
+\begin{equation}\label{eq:var_share}
+S_{c,i} = \frac{\sum_{f \in \mathcal{F}_i^+} \bar{w}_{i,f} \, \frac{\hat{\sigma}^2_{c,i,f}}{\hat{\sigma}^2_{\mathrm{tot},i,f}}}{\sum_{f \in \mathcal{F}_i^+} \bar{w}_{i,f}}
+\end{equation}
+
+\subsection{Prespecification, Deviation 1, Reproducibility, and AI Tool
+Disclosure}\label{prespecification-deviation-1-reproducibility-and-ai-tool-disclosure}
+
+Placeholder methods governance paragraph.
+
+\section{Results}\label{results}
+
+\subsection{Run Integrity and Equal-Accuracy
+Diagnostics}\label{run-integrity-and-equal-accuracy-diagnostics}
+
+All 64 shards completed with 0 convergence warnings; 1,052 of 1,280
+models (82.2\%) fell within +/-0.01 AUC.
+
+\subsection{Retraining Variance Dominates Explainer Noise
+(H1)}\label{retraining-variance-dominates-explainer-noise-h1}
+
+Primary confirmatory results appear in
+Table\textasciitilde{}\ref{tbl:primary} and
+Figure\textasciitilde{}\ref{fig:variance}.
+
+\begin{table}[htbp]
+\centering
+\caption{Primary confirmatory hypothesis test results across all n = 16 datasets for H1 (one-sided exact Wilcoxon, Holm over 8 tests), H2 (one-sided exact Wilcoxon, Holm over 3 tests), H3 (count below tau = 0.8 with 2,000-resample 95\% bootstrap CI), and H4 (two-sided Friedman and Holm-adjusted paired Wilcoxon over 3 pairs). Source: Authors.}
+\label{tbl:primary}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Hyp.} & \textbf{Arm / Comparison} & \textbf{Effect / Count} & \textbf{Stat.} & \textbf{Raw p} & \textbf{Holm p} & \textbf{Outcome} \\
+\midrule
+H1 & KernelSHAP / LR & +0.9852 & W = 136.0 & 1.53e−05 & 0.00012 & Supported \\
+H1 & KernelSHAP / RF & +0.9732 & W = 136.0 & 1.53e−05 & 0.00012 & Supported \\
+H1 & KernelSHAP / XGB & +0.9959 & W = 136.0 & 1.53e−05 & 0.00012 & Supported \\
+H1 & KernelSHAP / MLP & +0.9570 & W = 136.0 & 1.53e−05 & 0.00012 & Supported \\
+H1 & LIME / LR & +0.9585 & W = 136.0 & 1.53e−05 & 0.00012 & Supported \\
+H1 & LIME / RF & +0.7221 & W = 133.0 & 7.63e−05 & 0.00015 & Supported \\
+H1 & LIME / XGB & +0.7594 & W = 132.0 & 0.00011 & 0.00015 & Supported \\
+H1 & LIME / MLP & +0.9033 & W = 136.0 & 1.53e−05 & 0.00012 & Supported \\
+H2 & TreeSHAP / RF & +0.4348 & W = 136.0 & 1.53e−05 & 4.58e−05 & Supported \\
+H2 & TreeSHAP / XGB & +0.5456 & W = 136.0 & 1.53e−05 & 4.58e−05 & Supported \\
+H2 & KernelSHAP / MLP & +0.3203 & W = 125.0 & 0.00084 & 0.00084 & Supported \\
+H3 & TreeSHAP / RF & 15/16 (93.8\%); med 0.5285 [0.5020, 0.6541] & — & — & — & Supported \\
+H3 & TreeSHAP / XGB & 16/16 (100.0\%); med 0.5120 [0.4527, 0.6920] & — & — & — & Supported \\
+H4 & KernelSHAP (RF, XGB, MLP) & Omnibus Friedman (two-sided) & chi2 = 7.875 & 0.0195 & — & Supported \\
+H4 & KernelSHAP (RF vs. XGB) & +0.0101 & W = 58.0 & 0.6322 & 0.6322 & Not significant \\
+H4 & KernelSHAP (RF vs. MLP) & +0.0642 & W = 15.0 & 0.0042 & 0.0125 & Significant \\
+H4 & KernelSHAP (XGB vs. MLP) & +0.0526 & W = 25.0 & 0.0250 & 0.0499 & Significant \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../figures/fig1_variance_decomposition.pdf}
+\caption{Median per-instance variance-share decomposition across 16 datasets for all 10 explainer-by-family arms. Panel A stacks exact complementary retraining versus repeat shares (H1; asterisk denotes Holm p < 0.05). Panel B plots unstacked component medians and interquartile ranges for bootstrap, seed-by-bootstrap interaction, and model seed (H2 arms annotated with median bootstrap minus seed difference). Source: Authors.}
+\label{fig:variance}
+\end{figure}
+
+\subsection{Data Resampling Dominates Algorithmic Randomness
+(H2)}\label{data-resampling-dominates-algorithmic-randomness-h2}
+
+Placeholder H2 prose referencing
+Figure\textasciitilde{}\ref{fig:variance}.
+
+\subsection{Attribution Shifts Persist Without Explainer Noise (H3) and
+Vary by Model Family
+(H4)}\label{attribution-shifts-persist-without-explainer-noise-h3-and-vary-by-model-family-h4}
+
+Exact TreeSHAP stability across datasets is shown in
+Figure\textasciitilde{}\ref{fig:h3_treeshap}, and model-family
+comparisons on KernelSHAP in
+Figure\textasciitilde{}\ref{fig:h4_families}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../figures/fig2_h3_treeshap.pdf}
+\caption{Per-dataset median between-retraining top-k Jaccard for exact interventional TreeSHAP across 16 datasets for random forest (circles) and XGBoost (squares) relative to threshold tau = 0.8 (dashed line). Filled markers denote grids where all models lie within +/-0.01 test AUC; open markers denote grids exceeding tolerance. Source: Authors.}
+\label{fig:h3_treeshap}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../figures/fig3_h4_families.pdf}
+\caption{Paired dataset comparison of KernelSHAP between-retraining top-k Jaccard across logistic regression (bootstrap-only reference), random forest, XGBoost, and MLP (n = 16 datasets). Thin lines connect identical datasets across the three H4 families; vertical bars show interquartile ranges and horizontal bars mark dataset medians. Source: Authors.}
+\label{fig:h4_families}
+\end{figure}
+
+\subsection{Within-Tolerance AUC Sensitivity
+Analysis}\label{within-tolerance-auc-sensitivity-analysis}
+
+Sensitivity results on grids where all models lie within +/-0.01 AUC
+appear in Table\textasciitilde{}\ref{tbl:sensitivity}.
+
+\begin{table}[htbp]
+\centering
+\caption{Sensitivity analysis restricted to grids where all models lie within +/-0.01 of their grid median test AUC, showing retained dataset counts n, effects or counts, test statistics, raw p-values, and Holm-adjusted p-values for H1 to H4. Source: Authors.}
+\label{tbl:sensitivity}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Hyp.} & \textbf{Arm / Comparison} & \textbf{n} & \textbf{Effect / Count} & \textbf{Stat.} & \textbf{Raw p} & \textbf{Holm p} \\
+\midrule
+H1 & KernelSHAP / LR & 12 & +0.9865 & W = 78.0 & 0.00024 & 0.0020 \\
+H1 & KernelSHAP / RF & 6 & +0.9654 & W = 21.0 & 0.0156 & 0.0684 \\
+H1 & KernelSHAP / XGB & 9 & +0.9952 & W = 45.0 & 0.0020 & 0.0117 \\
+H1 & KernelSHAP / MLP & 5 & +0.9978 & W = 15.0 & 0.0312 & 0.0938 \\
+H1 & LIME / LR & 12 & +0.9161 & W = 78.0 & 0.00024 & 0.0020 \\
+H1 & LIME / RF & 6 & +0.5593 & W = 20.0 & 0.0312 & 0.0938 \\
+H1 & LIME / XGB & 9 & +0.6612 & W = 41.0 & 0.0137 & 0.0684 \\
+H1 & LIME / MLP & 5 & +0.9041 & W = 15.0 & 0.0312 & 0.0938 \\
+H2 & TreeSHAP / RF & 6 & +0.4242 & W = 21.0 & 0.0156 & 0.0312 \\
+H2 & TreeSHAP / XGB & 9 & +0.4906 & W = 45.0 & 0.0020 & 0.0059 \\
+H2 & KernelSHAP / MLP & 5 & +0.0681 & W = 11.0 & 0.2188 & 0.2188 \\
+H3 & TreeSHAP / RF & 6 & 5/6 (83.3\%); med 0.7834 [0.5403, 0.8031] & — & — & — \\
+H3 & TreeSHAP / XGB & 9 & 9/9 (100.0\%); med 0.6920 [0.4817, 0.7712] & — & — & — \\
+H4 & KernelSHAP (RF, XGB, MLP) & 4 & Omnibus Friedman (two-sided) & chi2 = 6.50 & 0.0388 & — \\
+H4 & KernelSHAP (RF vs. XGB) & 4 & +0.0344 & W = 2.0 & 0.375 & 0.375 \\
+H4 & KernelSHAP (RF vs. MLP) & 4 & +0.1764 & W = 0.0 & 0.125 & 0.375 \\
+H4 & KernelSHAP (XGB vs. MLP) & 4 & +0.1081 & W = 0.0 & 0.125 & 0.375 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Exploratory Secondary
+Analyses}\label{exploratory-secondary-analyses}
+
+Exploratory secondary results appear in
+Table\textasciitilde{}\ref{tbl:exploratory} and
+Figure\textasciitilde{}\ref{fig:exploratory}.
+
+\begin{table}[htbp]
+\centering
+\caption{Exploratory secondary measures across n = 16 datasets (unadjusted p-values across 44 exploratory cross-dataset Spearman correlations; no multiplicity correction applied), summarizing prediction-consensus versus non-consensus top-k Jaccard, global importance rank stability and retraining share, and cross-dataset correlations with grid AUC spread, encoded width p, and three training-feature collinearity metrics. Source: Authors.}
+\label{tbl:exploratory}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Arm} & \textbf{Cons. / Non-c. Jaccard} & \textbf{Global rho (Retr. sh.)} & \textbf{AUC spr. rho (p)} & \textbf{Width p rho (p)} & \textbf{Coll. med|r| / max|r| / cond vs. seed} \\
+\midrule
+TreeSHAP / RF & 0.538 / 0.556 & 0.897 (1.000) & −0.759 (0.0007) & −0.297 (0.263) & −0.115 (0.672) / +0.030 (0.913) / −0.076 (0.778) \\
+TreeSHAP / XGB & 0.521 / 0.578 & 0.803 (1.000) & −0.759 (0.0007) & −0.290 (0.276) & −0.376 (0.151) / +0.021 (0.939) / −0.021 (0.940) \\
+KernelSHAP / LR & 0.545 / 0.504 & 0.787 (1.000) & −0.802 (0.0002) & −0.329 (0.214) & — (seed = 0) \\
+KernelSHAP / RF & 0.536 / 0.552 & 0.897 (0.998) & −0.718 (0.0017) & −0.253 (0.344) & −0.076 (0.778) / +0.024 (0.930) / −0.068 (0.803) \\
+KernelSHAP / XGB & 0.524 / 0.585 & 0.823 (1.000) & −0.735 (0.0012) & −0.278 (0.297) & −0.362 (0.169) / −0.018 (0.948) / −0.053 (0.846) \\
+KernelSHAP / MLP & 0.524 / 0.440 & 0.805 (0.999) & −0.732 (0.0013) & −0.230 (0.392) & −0.506 (0.046) / +0.636 (0.008) / +0.612 (0.012) \\
+LIME / LR & 0.537 / 0.565 & 0.781 (0.999) & −0.725 (0.0015) & −0.288 (0.279) & — (seed = 0) \\
+LIME / RF & 0.646 / 0.701 & 0.879 (0.993) & −0.647 (0.0067) & +0.009 (0.974) & −0.103 (0.704) / +0.063 (0.818) / −0.097 (0.721) \\
+LIME / XGB & 0.579 / 0.621 & 0.840 (0.990) & −0.615 (0.0113) & −0.153 (0.571) & −0.135 (0.617) / +0.242 (0.367) / +0.068 (0.803) \\
+LIME / MLP & 0.537 / 0.509 & 0.616 (0.998) & −0.709 (0.0021) & −0.109 (0.688) & −0.021 (0.940) / +0.182 (0.500) / +0.129 (0.633) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../figures/fig4_exploratory_diagnostics.pdf}
+\caption{Exploratory secondary diagnostics across 16 datasets (unadjusted p-values). Panel A plots grid test AUC spread against dataset median between-retraining top-k Jaccard for KernelSHAP and LIME. Panel B1 compares median local versus global retraining Spearman rank correlation; Panel B2 compares median top-k Jaccard on prediction-consensus versus non-consensus instances across all 10 arms. Source: Authors.}
+\label{fig:exploratory}
+\end{figure}
+
+\section{Discussion}\label{discussion}
+
+Placeholder discussion prose.
+
+\section{Conclusion}\label{conclusion}
+
+Placeholder conclusion prose.
+
+\section{References}\label{references}
+
+\protect\phantomsection\label{refs}
+\begin{CSLReferences}{1}{0}
+\bibitem[\citeproctext]{ref-apicella2027stochasticity}
+Apicella, A., Isgrò, F., Pollastro, A., \& Prevete, R. (2027). {The
+impact of stochasticity on the Rashomon effect in machine learning}.
+\emph{Neurocomputing}, \emph{714}, 135822.
+\url{https://doi.org/10.1016/j.neucom.2026.135822}
+
+\bibitem[\citeproctext]{ref-biecek2024question}
+Biecek, P., \& Samek, W. (2024). {Position: Explain to Question not to
+Justify}. \emph{Proceedings of the 41st International Conference on
+Machine Learning (ICML 2024), PMLR 235}, 3996--4006.
+\url{https://doi.org/10.48550/arXiv.2402.13914}
+
+\bibitem[\citeproctext]{ref-caraker2026firstmover}
+Caraker, D., Arnold, B., \& Rhoads, D. (2026). \emph{{First-Mover Bias
+in Gradient Boosting Explanations: Mechanism, Detection, and
+Resolution}}. arXiv:2603.22346.
+\url{https://doi.org/10.48550/arXiv.2603.22346}
+
+\bibitem[\citeproctext]{ref-cavus2026rashomon}
+Cavus, M., Rijn, J. N. van, \& Biecek, P. (2026). {Quantifying Model
+Uncertainty with AutoML and Rashomon Partial Dependence Profiles:
+Enabling Trustworthy and Human-centered XAI}. \emph{Information Systems
+Frontiers}. \url{https://doi.org/10.1007/s10796-026-10698-3}
+
+\bibitem[\citeproctext]{ref-donnelly2026universe}
+Donnelly, J., Katta, S., Borgonovo, E., \& Rudin, C. (2026). {Doctor
+Rashomon and the UNIVERSE of Madness: Variable Importance with
+Unobserved Confounding and the Rashomon Effect}. \emph{Proceedings of
+the 29th International Conference on Artificial Intelligence and
+Statistics (AISTATS 2026), Proceedings of Machine Learning Research},
+\emph{300}, 802--810. \url{https://doi.org/10.48550/arXiv.2510.12734}
+
+\bibitem[\citeproctext]{ref-gao2026uncertainty}
+Gao, Y., Özyilmaz, Ö., \& Valdenegro-Toro, M. (2026). {Explanation
+Uncertainty in Tabular Data Models}. \emph{Proceedings of the 15th
+International Conference on Pattern Recognition Applications and Methods
+(ICPRAM)}, 435--442. \url{https://doi.org/10.5220/0014435900004067}
+
+\bibitem[\citeproctext]{ref-gunasekaran2024mamcr}
+Gunasekaran, A., Mistry, P., \& Chen, M. (2024). {Which Explanation
+Should be Selected: A Method Agnostic Model Class Reliance Explanation
+for Model and Explanation Multiplicity}. \emph{SN Computer Science},
+\emph{5}(5), 503. \url{https://doi.org/10.1007/s42979-024-02810-8}
+
+\bibitem[\citeproctext]{ref-haghighat2026resolving}
+Haghighat, P., Anahideh, H., \& Rudin, C. (2026). {Resolving Predictive
+Multiplicity for the Rashomon Set}. \emph{Proceedings of the AAAI
+Conference on Artificial Intelligence}, \emph{40}(44), 37435--37442.
+\url{https://doi.org/10.1609/aaai.v40i44.41076}
+
+\bibitem[\citeproctext]{ref-herrera2026agreement}
+Herrera-Vásquez, J. (2026a). {Do Explainers Agree on Which Features
+Matter? Instance-Level Agreement between SHAP and LIME}. \emph{Advances
+in Artificial Intelligence Research}, \emph{6}.
+\url{https://doi.org/10.54569/aair.2067827}
+
+\bibitem[\citeproctext]{ref-herrera2026dataset}
+Herrera-Vásquez, J. (2026b). \emph{{How Dataset-Dependent Are Tabular
+Explainability Benchmarks?}} Zenodo code and data archive v0.15.0.
+\url{https://doi.org/10.5281/zenodo.23325483}
+
+\bibitem[\citeproctext]{ref-hwang2025representation}
+Hwang, H., Bell, A., Fonseca, J., Pliatsika, V., Stoyanovich, J., \&
+Whang, S. E. (2025). {SHAP-based Explanations are Sensitive to Feature
+Representation}. \emph{Proceedings of the 2025 ACM Conference on
+Fairness, Accountability, and Transparency (FAccT)}, 1588--1601.
+\url{https://doi.org/10.1145/3715275.3732105}
+
+\bibitem[\citeproctext]{ref-hwang2026multiplicity}
+Hwang, H., Lee, S., Rosenblatt, L., Whang, S. E., \& Stoyanovich, J.
+(2026). \emph{{Explanation Multiplicity in SHAP: Characterization and
+Assessment}}. arXiv:2601.12654.
+\url{https://doi.org/10.48550/arXiv.2601.12654}
+
+\bibitem[\citeproctext]{ref-kobylinska2024medical}
+Kobylińska, K., Krzyziński, M., Machowicz, R., Adamek, M., \& Biecek, P.
+(2024). {Exploration of the Rashomon Set Assists Trustworthy
+Explanations for Medical Data}. \emph{IEEE Journal of Biomedical and
+Health Informatics}, \emph{28}(11), 6454--6465.
+\url{https://doi.org/10.1109/JBHI.2024.3443069}
+
+\bibitem[\citeproctext]{ref-laberge2023partial}
+Laberge, G., Pequignot, Y., Mathieu, A., Khomh, F., \& Marchand, M.
+(2023). {Partial Order in Chaos: Consensus on Feature Attributions in
+the Rashomon Set}. \emph{Journal of Machine Learning Research},
+\emph{24}(364), 1--50. \url{https://doi.org/10.48550/arXiv.2110.13369}
+
+\bibitem[\citeproctext]{ref-lin2025credit}
+Lin, L., \& Wang, Y. (2025). {SHAP Stability in Credit Risk Management:
+A Case Study in Credit Card Default Model}. \emph{Risks}, \emph{13}(12),
+238. \url{https://doi.org/10.3390/risks13120238}
+
+\bibitem[\citeproctext]{ref-lundberg2017unified}
+Lundberg, S. M., \& Lee, S.-I. (2017). {A Unified Approach to
+Interpreting Model Predictions}. \emph{Advances in Neural Information
+Processing Systems}, \emph{30}.
+\url{https://doi.org/10.48550/arXiv.1705.07874}
+
+\bibitem[\citeproctext]{ref-muller2023empirical}
+Müller, S., Toborek, V., Beckh, K., Jakobs, M., Bauckhage, C., \& Welke,
+P. (2023). {An Empirical Evaluation of the Rashomon Effect in
+Explainable Machine Learning}. In \emph{Machine learning and knowledge
+discovery in databases: Research track (ECML PKDD 2023), lecture notes
+in computer science} (pp. 462--478). Springer Nature Switzerland.
+\url{https://doi.org/10.1007/978-3-031-43418-1_28}
+
+\bibitem[\citeproctext]{ref-pant2026calibrating}
+Pant, B. R. (2026). \emph{{Calibrating Explanation Stability: Input
+Noise Moves SHAP Rankings Far Less Than Retraining Does}}. Zenodo,
+Version 1.0. \url{https://doi.org/10.5281/zenodo.23449898}
+
+\bibitem[\citeproctext]{ref-ribeiro2016why}
+Ribeiro, M. T., Singh, S., \& Guestrin, C. (2016). {{``Why Should I
+Trust You?''}: Explaining the Predictions of Any Classifier}.
+\emph{Proceedings of the 22nd ACM SIGKDD International Conference on
+Knowledge Discovery and Data Mining (KDD '16)}, 1135--1144.
+\url{https://doi.org/10.1145/2939672.2939778}
+
+\bibitem[\citeproctext]{ref-rudin2024amazing}
+Rudin, C., Zhong, C., Semenova, L., Seltzer, M., Parr, R., Liu, J.,
+Katta, S., Donnelly, J., Chen, H., \& Boner, Z. (2024). {Amazing Things
+Come From Having Many Good Models}. \emph{Proceedings of the 41st
+International Conference on Machine Learning (ICML 2024), PMLR 235}.
+\url{https://doi.org/10.48550/arXiv.2407.04846}
+
+\bibitem[\citeproctext]{ref-saadallah2025regularization}
+Saadallah, A. (2025). {SHAP-Guided Regularization in Machine Learning
+Models}. \emph{Joint Proceedings of the xAI 2025 Late-Breaking Work,
+Demos and Doctoral Consortium, CEUR Workshop Proceedings}, \emph{4017},
+9--16. \url{https://doi.org/10.48550/arXiv.2507.23665}
+
+\bibitem[\citeproctext]{ref-spieker2026metamorphic}
+Spieker, H., Betten, J. E., \& Gotlieb, A. (2026). {Metamorphic Testing
+with the Rashomon Set: Explanation Faithfulness in Machine Learning}.
+\emph{2026 IEEE 50th Annual Computers, Software, and Applications
+Conference (COMPSAC)}, 2477--2482.
+\url{https://doi.org/10.1109/COMPSAC69091.2026.00371}
+
+\end{CSLReferences}
+
+\end{document}

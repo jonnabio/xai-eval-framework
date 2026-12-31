@@ -1,0 +1,39 @@
+# Paper I Manuscript Build (`Acta Informatica Pragensia` + arXiv Edition)
+
+**Title:** *The Model or the Explainer? Sources of Variance in Tabular Feature Attributions*  
+**Status:** Draft built from single source (`paper_i_source.md`); front matter contains **PROPOSAL** items awaiting Principal Investigator approval; **not submitted and not posted to arXiv or Zenodo**.
+
+## How to Build
+
+```powershell
+.venv\Scripts\python.exe docs/reports/paper_i/scripts/build_paper_i.py
+```
+
+Requires the local official AIP template `docs/reports/paper_i/journal_files/000037.docx` (not committed; SHA-256 `76c31ed8e1f81c1ab8246bdbb1a97ef8e56982df25bc0cb2ef42825231ccab20`), `pandoc`, `tools/tectonic-portable/tectonic.exe`, and LibreOffice (`soffice`) for DOCX page-count rendering.
+
+## Files
+
+| File | Role |
+| --- | --- |
+| `manuscript/paper_i_source.md` | Single human-edited manuscript source (`<<claim_id>>` placeholders, symbolic labels, APA 7 citation keys) |
+| `manuscript/front_matter.md` | Author block, declarations, AI statement, and Data Availability (**PROPOSAL** items for PI wording) |
+| `scripts/build_paper_i.py` | Orchestrates claim resolution, figure/table generation, all 11 build gates, DOCX + arXiv builds |
+| `manuscript/paper_i_resolved.md` | Generated resolved Markdown (for reading, diffs, and claim registration) |
+| `manuscript/generated/claims_paper_i.toml` | Generated manifest of every printed placeholder value and its source artifact |
+| `figures/` | Generated 300 DPI PNG (>= 1,000 px) and vector PDF figures (4 figures) |
+| `submission/paper_i_aip.docx` | Generated AIP manuscript on official template `000037.docx` (native Word `SEQ`/`REF` fields, 2x1 OMML equations, booktabs tables >= 8 pt) |
+| `submission/paper_i_aip.pdf` | LibreOffice PDF render of `paper_i_aip.docx` for visual inspection and page count |
+| `submission/paper_i_arxiv.tex`, `.pdf` | Generated arXiv preprint built from the same resolved text via Tectonic (**held locally; not posted**) |
+
+## Last Build Verification Summary
+
+| Metric / Check | Result |
+| --- | --- |
+| Build gates (Sec. 6, Gates 1–11 + double-blind + RCA-007) | **ALL PASS** |
+| AIP DOCX page count (LibreOffice render) | **9 pages** (target 12–16) |
+| arXiv PDF page count (Tectonic render) | **8 pages** |
+| Structured abstract word count | **138 words** (limit 300; 5 parts; 0 citations) |
+| Manuscript body word count (resolved prose + captions) | **615 words** |
+| Keywords count | **7** (limit 5–10) |
+| References cited | **22 / 22** (18/22 = **81.8%** from 2024 or later; 100% DOI) |
+| Native Word numbering fields in DOCX | `SEQ` (4 fig, 4 tbl, 3 eq) + **12 `REF` fields**; **3 OMML** equation objects |
