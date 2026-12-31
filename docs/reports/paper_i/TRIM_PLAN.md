@@ -1,7 +1,7 @@
 # Paper I: Plan to Reduce the AIP Manuscript to 14 Pages
 
-**Status:** plan, written 2026-12-31 by Claude (Architect). **The author must approve the decisions in
-Sec. 3 before any work starts.**
+**Status:** plan, written 2026-12-31 by Claude (Architect). **Approved by the author on 2026-12-31:**
+all recommendations accepted; Gemini does the work in two phases (Sec. 3, "Recorded decisions").
 **Request:** the author, 2026-12-31: reduce the paper to 14 pages.
 **Base:** `main` at `3d91195d7` (draft of PR #237, claims registered in PR #241).
 **Lane:** `paper-i`. These instructions are subordinate to `AGENTS.md`, `.aceconfig`,
@@ -72,7 +72,24 @@ Word budgets per section (hard limits; the build reports them, Sec. 6):
 
 ---
 
-## 3. Decisions for the author (STOP until answered)
+## 3. Decisions for the author
+
+### Recorded decisions (author, 2026-12-31)
+
+"Accept all recommendations; Gemini does the work in two phases."
+
+| Decision | Recorded answer | What the agent does |
+| --- | --- | --- |
+| D1 | **(a)** generated supplement S1 | Build `paper_i_supplement_S1.docx` and `.pdf` (Tables S1 to S3, Figure S1). Add one sentence to Data Availability that names S1 and its repository path, and says that S1 goes into the Zenodo release with the raw shards. Do not deposit anything. |
+| D2 | **(a)** narrower Table 1 | Table 1: dataset, OpenML ID, stratum (`stratum` of `paper_i_config.toml`), p, k. AUC, spread and tolerance counts go to Table S3; their range goes in one sentence of 3.1, from placeholders. |
+| D3 | **approved** | In Data Availability, replace the list of the 16 OpenML IDs with "The OpenML IDs are listed in Table 1." |
+| D4 | **no change now** | Do not change the AI statement. The author gives a shorter text later, if any. |
+| D5 | **Gemini**, then Claude review | As Sec. 5. |
+| D6 | **two phases** | Phase A (Developer) and Phase B (Scientific Editor) in separate sessions and separate commits. |
+
+The D1 and D3 edits are the only approved changes to `front_matter.md`.
+
+### The options as proposed
 
 **D1. Supplement.** AIP says nothing on supplementary files, and an appendix counts in the pages.
 - **(a) Recommended:** the build generates `submission/paper_i_supplement_S1.docx` and `.pdf`
@@ -125,7 +142,7 @@ from round 2.
 7. **Cross-references** stay symbolic (`<<ref:...>>`); a moved float gets its own S-numbering in
    the supplement and the main text refers to it as "Table S1" through a placeholder, never typed.
 8. **Impersonal style**, APA 7, no first person (build gate).
-9. **Front matter:** no edit unless the author approves D3 or gives new text for D4.
+9. **Front matter:** only the D1 and D3 edits recorded in Sec. 3. No other edit.
 
 ---
 
@@ -196,13 +213,29 @@ Push the branch, release the lane, and stop. Do not merge. Report in plain words
 
 ---
 
-## Appendix: kickoff message (after the author's approval)
+## Appendix: kickoff messages (two sessions, D6)
 
-> You are the editing agent for Paper I in `xai-eval-framework`. Read
-> `docs/reports/paper_i/TRIM_PLAN.md` in full and follow it, with the decisions the author recorded
-> in its Sec. 3. It is subordinate to `AGENTS.md`, `.aceconfig`, ADR-0025, `ANALYSIS_PLAN.md`,
+**Session 1, Phase A (Developer):**
+
+> You are the build agent for Paper I in `xai-eval-framework`, in the Developer role. Read
+> `docs/reports/paper_i/TRIM_PLAN.md` in full, with the decisions the author recorded in its Sec. 3.
+> It is subordinate to `AGENTS.md`, `.aceconfig`, ADR-0025, `ANALYSIS_PLAN.md`,
 > `DRAFT_INSTRUCTIONS.md` and `REVIEW_FIXES_INSTRUCTIONS.md`. Start on `main`, create
-> `paper/i-trim`, claim the lane, then do Phase A (Developer) and Phase B (Scientific Editor) of
-> Sec. 5, in separate commits. Do not edit `front_matter.md` unless Sec. 3 records the author's
-> approval. Do not post anything to arXiv, Zenodo or the journal. Stop at every **STOP** and report
-> as Sec. 7 says.
+> `paper/i-trim`, claim the lane (`check_lane.py claim --owner gemini-<date>-paper-i-trim-a`), and do
+> Phase A of Sec. 5 only: supplement S1, the split of Table 1 (D2a), the page gate. Do not edit
+> `paper_i_source.md` or `front_matter.md` in this session. Run the gates of Sec. 6, commit, push,
+> release the lane and stop. Report what you changed, the gates with command and result, and the
+> page counts. Do not post anything to arXiv, Zenodo or the journal.
+
+**Session 2, Phase B (Scientific Editor), a new session after Phase A:**
+
+> You are the editing agent for Paper I in `xai-eval-framework`, in the Scientific Editor role.
+> Read `docs/reports/paper_i/TRIM_PLAN.md` in full, with the decisions the author recorded in its
+> Sec. 3. It is subordinate to `AGENTS.md`, `.aceconfig`, ADR-0025, `ANALYSIS_PLAN.md`,
+> `DRAFT_INSTRUCTIONS.md` and `REVIEW_FIXES_INSTRUCTIONS.md`. Check out `paper/i-trim` and pull it,
+> take `main` into it, claim the lane (`check_lane.py claim --owner gemini-<date>-paper-i-trim-b`),
+> and do Phase B of Sec. 5: move the floats to S1, cut each section to its budget in Sec. 2, shorten
+> the captions, and make only the D1 and D3 edits to `front_matter.md`. Keep every item of Sec. 4,
+> rule 2. Build after each section. Do not change `scripts/` in this session. Commit, push, release
+> the lane, do not merge, and report as Sec. 7 says. If the AIP DOCX still has more than 14 pages,
+> STOP and report. Do not post anything to arXiv, Zenodo or the journal.
