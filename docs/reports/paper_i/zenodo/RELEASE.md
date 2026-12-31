@@ -6,6 +6,9 @@ file 20.9 MB) and they are committed under `experiments/exp_i/full/`, so the Zen
 next GitHub release (0.20.0, concept DOI 10.5281/zenodo.19297723) archives them with the code, the
 pilot shards, the meta files and S1. One record, no manual upload.
 
+**Done 2026-12-31:** release `paper-i-aip-2026-12-31`, Zenodo 0.20.0, DOI
+**10.5281/zenodo.25853673** (record 1,427.92 MiB; 0.19.0 was 1,169.33 MiB); DOI in Data Availability.
+
 Order: commit the shards; bump `.zenodo.json` and `CITATION.cff` to 0.20.0; tag and release; read
 the version DOI from `https://zenodo.org/api/records?q=conceptrecid:19297723&all_versions=true`;
 put it into Data Availability (step 3 below; text approved); rebuild; register. As for Paper J, the
