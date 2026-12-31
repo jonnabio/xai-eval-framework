@@ -3,6 +3,7 @@
 Date: 2026-12-20
 Status: Accepted by the author (2026-12-20) for points 1 to 4. Point 5 (thesis placement) is
 accepted by the author; the tutor's agreement is not yet recorded. Open: point 6.
+Point 8 (venue) accepted by the author on 2026-12-30.
 
 ## Context
 
@@ -54,6 +55,18 @@ three claims made for it overstated:
    2026-12-05) produced no valid candidate. A bounded calibration run was proposed and judged not
    worth its cost. Paper I is carried out under ACE only. The interactive Gemini agent works from
    `docs/reports/paper_i/AGENT_BRIEF_GEMINI.md`. ADR-0024 is unchanged for other studies.
+8. **Venue: *Acta Informatica Pragensia*** (author, 2026-12-30), Prague University of Economics
+   and Business, eISSN 1805-4951. Reasons, from the journal's site on 2026-12-30: no submission
+   or publication fee; accepted articles published online with a DOI before the issue; AI tools
+   allowed if their use is declared (Methods and an AI statement); no length limit; Scopus and
+   Web of Science indexing (the journal states SJR 0.454, Q2, and JIF 1.5, Q2, for 2025; not
+   checked on SCImago). Scopus was preferred, not required. Rules that bind the manuscript:
+   DOCX template, APA 7, structured abstract of at most 300 words, and a corresponding author
+   with a university email address. Candidates assessed and set aside: *Inteligencia
+   Artificial* (kept as the alternative), JAIDA (not indexed), *Applied Computer Science*
+   (500 EUR fee), RCSI (closed to submissions), *Computer Science* (AGH; generated text not
+   allowed), RCTA (no Scopus; preprints only after acceptance). The preprint policy is not
+   stated: an arXiv mirror is prepared, and posted only after the editor confirms in writing.
 
 ## Consequences
 
