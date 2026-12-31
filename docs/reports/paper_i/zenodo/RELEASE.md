@@ -1,19 +1,19 @@
 # Paper I: Zenodo release of the raw shards and Supplementary Material S1
 
-Status: **staged, not uploaded** (2026-12-31). The agent prepares; the author uploads and publishes.
+Status: **route changed by the author on 2026-12-31: the GitHub release route, as for the other
+papers.** The author lifted the PI WP5 size rule for the 64 full-run shards (254.31 MiB; largest
+file 20.9 MB) and they are committed under `experiments/exp_i/full/`, so the Zenodo snapshot of the
+next GitHub release (0.20.0, concept DOI 10.5281/zenodo.19297723) archives them with the code, the
+pilot shards, the meta files and S1. One record, no manual upload.
 
-## Why a separate record
+Order: commit the shards; bump `.zenodo.json` and `CITATION.cff` to 0.20.0; tag and release; read
+the version DOI from `https://zenodo.org/api/records?q=conceptrecid:19297723&all_versions=true`;
+put it into Data Availability (step 3 below; text approved); rebuild; register. As for Paper J, the
+snapshot holds the manuscript before the DOI is printed in it.
 
-The software record of the repository (concept DOI 10.5281/zenodo.19297723) is made by the
-Zenodo–GitHub integration from a tagged release. It archives the files that git tracks. The 64
-full-run shards (254.31 MiB) are not tracked (PI WP5 size rule, 2026-12-28; only their SHA-256
-manifest is), so they need a dataset record of their own. The pilot shards (8 files, 0.8 MiB),
-the meta files, the code and S1 are tracked and go into the software record too.
-
-| Record | Content | Made by |
-| --- | --- | --- |
-| Dataset, new (version 1.0.0) | `paper_i_full_shards.zip`, `NPZ_SHA256_MANIFEST.csv`, S1 (PDF and DOCX), `README.md`, `SHA256SUMS.txt` | Author, web upload |
-| Software, next version (0.20.0) | Repository snapshot with the final Paper I manuscript | Release route of the repository (tag, `gh release`) |
+The sections below are the first plan (a separate dataset record uploaded by the author). They are
+kept as the fallback; `stage_zenodo_paper_i.py --check` still verifies the shards against the
+manifest.
 
 ## 1. Stage the files (agent)
 
