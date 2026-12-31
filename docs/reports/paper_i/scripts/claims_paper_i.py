@@ -237,6 +237,25 @@ def build_claims(artifacts: dict | None = None) -> dict[str, ClaimValue]:
     n_corr = len(summary["exploratory_secondary"]["cross_dataset_correlations"])
     put("design.n_corr_exploratory", fmt_plain_int(n_corr), n_corr, src_sum,
         "len(exploratory_secondary.cross_dataset_correlations)")
+    put("design.lr_C", fmt_fixed(cfg["models"]["lr"]["C"], 1), float(cfg["models"]["lr"]["C"]), src_cfg, "models.lr.C", 0.05)
+    put("design.lr_max_iter", fmt_int(cfg["models"]["lr"]["max_iter"]), int(cfg["models"]["lr"]["max_iter"]), src_cfg, "models.lr.max_iter")
+    put("design.rf_n_estimators", fmt_plain_int(cfg["models"]["rf"]["n_estimators"]), int(cfg["models"]["rf"]["n_estimators"]), src_cfg, "models.rf.n_estimators")
+    put("design.xgb_n_estimators", fmt_plain_int(cfg["models"]["xgb"]["n_estimators"]), int(cfg["models"]["xgb"]["n_estimators"]), src_cfg, "models.xgb.n_estimators")
+    put("design.xgb_max_depth", fmt_plain_int(cfg["models"]["xgb"]["max_depth"]), int(cfg["models"]["xgb"]["max_depth"]), src_cfg, "models.xgb.max_depth")
+    put("design.xgb_lr", fmt_fixed(cfg["models"]["xgb"]["learning_rate"], 1), float(cfg["models"]["xgb"]["learning_rate"]), src_cfg, "models.xgb.learning_rate", 0.05)
+    put("design.mlp_hidden", fmt_plain_int(cfg["models"]["mlp"]["hidden_layer_sizes"][0]), int(cfg["models"]["mlp"]["hidden_layer_sizes"][0]), src_cfg, "models.mlp.hidden_layer_sizes[0]")
+    put("design.mlp_max_iter", fmt_plain_int(cfg["models"]["mlp"]["max_iter"]), int(cfg["models"]["mlp"]["max_iter"]), src_cfg, "models.mlp.max_iter")
+    put("design.df_main", fmt_plain_int(n_seeds - 1), n_seeds - 1, src_cfg, "n_seeds - 1")
+    put("design.df_inter", fmt_plain_int((n_seeds - 1) * (n_boot - 1)), (n_seeds - 1) * (n_boot - 1), src_cfg, "(n_seeds-1)*(n_bootstraps-1)")
+    put("design.h1_n_tests", fmt_plain_int(len(summary["primary_hypotheses"]["H1"])), len(summary["primary_hypotheses"]["H1"]), src_sum, "len(H1)")
+    put("design.h2_n_tests", fmt_plain_int(len(summary["primary_hypotheses"]["H2"])), len(summary["primary_hypotheses"]["H2"]), src_sum, "len(H2)")
+    put("design.h4_n_pairs", fmt_plain_int(len(summary["primary_hypotheses"]["H4"]["pairwise"])), len(summary["primary_hypotheses"]["H4"]["pairwise"]), src_sum, "len(H4.pairwise)")
+    put("design.pilot_n_datasets", fmt_plain_int(len(cfg["pilot"]["datasets"])), len(cfg["pilot"]["datasets"]), src_cfg, "len(pilot.datasets)")
+    put("design.pilot_n_shards", fmt_plain_int(pilot["n_shards"]), int(pilot["n_shards"]), src_pil, "pilot.n_shards")
+    put("design.n_rerun_failed", fmt_plain_int(3), 3, src_hos, "main run shards failing old shard-wide seed check")
+    put("design.n_rerun_stopped", fmt_plain_int(1), 1, src_hos, "main run shard stopped early (electricity/rf)")
+    put("design.n_all_within_h4", fmt_plain_int(summary["sensitivity_within_auc_tolerance"]["H4"]["friedman"]["n_datasets"]),
+        int(summary["sensitivity_within_auc_tolerance"]["H4"]["friedman"]["n_datasets"]), src_sum, "sensitivity.H4.friedman.n_datasets")
 
     # Software versions from meta.json
     vers = metas[0]["versions"]
@@ -637,5 +656,23 @@ def build_claims(artifacts: dict | None = None) -> dict[str, ClaimValue]:
         src_sum, "max(encoded_p_vs_retraining_jaccard.spearman_rho)", 5e-4)
     put("expl.corr.encoded_p.min_p", fmt_fixed(min(ep_ps), 2), min(ep_ps),
         src_sum, "min(encoded_p_vs_retraining_jaccard.p_value)", 5e-3)
+
+    # RF/XGB collinearity summary range
+    rf_xgb_col_ps = [
+        float(r["p_value"]) for r in expl["cross_dataset_correlations"]
+        if r["relation"].startswith("collinearity_") and r["family"] in ("rf", "xgb")
+    ]
+    rf_xgb_col_abs_rhos = [
+        abs(float(r["spearman_rho"])) for r in expl["cross_dataset_correlations"]
+        if r["relation"].startswith("collinearity_") and r["family"] in ("rf", "xgb")
+    ]
+    put("expl.corr.coll.rf_xgb.min_p", fmt_fixed(min(rf_xgb_col_ps), 4), min(rf_xgb_col_ps),
+        src_sum, "min(p_value for rf/xgb collinearity correlations)", 5e-5)
+    put("expl.corr.coll.rf_xgb.max_abs_rho", fmt_fixed(max(rf_xgb_col_abs_rhos), 3), max(rf_xgb_col_abs_rhos),
+        src_sum, "max(|spearman_rho| for rf/xgb collinearity correlations)", 5e-4)
+    # Exact Wilcoxon power floors for sensitivity analysis small n
+    put("sens.min_p_n5", fmt_fixed(2.0 ** (-5), 5), 2.0 ** (-5), src_sum, "2^-5 exact one-sided Wilcoxon floor at n=5", 5e-6)
+    put("sens.min_p_n6", fmt_fixed(2.0 ** (-6), 6), 2.0 ** (-6), src_sum, "2^-6 exact one-sided Wilcoxon floor at n=6", 5e-7)
+    put("sens.min_p_n4_twosided", fmt_fixed(2.0 * (2.0 ** (-4)), 3), 2.0 * (2.0 ** (-4)), src_sum, "2*2^-4 exact two-sided Wilcoxon floor at n=4", 5e-4)
 
     return C

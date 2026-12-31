@@ -2,10 +2,22 @@
 # Every resolved placeholder printed in docs/reports/paper_i/manuscript/paper_i_resolved.md.
 
 [[claim]]
+id = "paper_i.design.adult_p"
+value = "84"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "dataset[adult].encoded_p"
+
+[[claim]]
 id = "paper_i.design.auc_tolerance"
 value = "0.01"
 source = "docs/reports/paper_i/paper_i_config.toml"
 expression = "grid.auc_tolerance"
+
+[[claim]]
+id = "paper_i.design.background_size"
+value = "100"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "explainers.background_size"
 
 [[claim]]
 id = "paper_i.design.bootstrap_resamples"
@@ -14,16 +26,130 @@ source = "docs/reports/paper_i/paper_i_config.toml"
 expression = "hypotheses.bootstrap_resamples"
 
 [[claim]]
+id = "paper_i.design.ceiling_days"
+value = "4"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "pilot.compute_ceiling_days"
+
+[[claim]]
+id = "paper_i.design.ceiling_hours"
+value = "96"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "pilot.compute_ceiling_days*24"
+
+[[claim]]
+id = "paper_i.design.default_k"
+value = "5"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "max(dataset.top_k)"
+
+[[claim]]
+id = "paper_i.design.df_inter"
+value = "16"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "(n_seeds-1)*(n_bootstraps-1)"
+
+[[claim]]
+id = "paper_i.design.df_main"
+value = "4"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "n_seeds - 1"
+
+[[claim]]
+id = "paper_i.design.h1_n_tests"
+value = "8"
+source = "outputs/analysis/paper_i/full/full_summary.json"
+expression = "len(H1)"
+
+[[claim]]
+id = "paper_i.design.h2_n_tests"
+value = "3"
+source = "outputs/analysis/paper_i/full/full_summary.json"
+expression = "len(H2)"
+
+[[claim]]
 id = "paper_i.design.h3_tau"
 value = "0.8"
 source = "docs/reports/paper_i/paper_i_config.toml"
 expression = "hypotheses.h3_tau"
 
 [[claim]]
+id = "paper_i.design.h4_n_pairs"
+value = "3"
+source = "outputs/analysis/paper_i/full/full_summary.json"
+expression = "len(H4.pairwise)"
+
+[[claim]]
+id = "paper_i.design.kernelshap_nsamples"
+value = "4,096"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "explainers.kernelshap_nsamples"
+
+[[claim]]
 id = "paper_i.design.kernelshap_repeats"
 value = "3"
 source = "docs/reports/paper_i/paper_i_config.toml"
 expression = "explainers.kernelshap_repeats"
+
+[[claim]]
+id = "paper_i.design.lime_kernel_width"
+value = "3.0"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "explainers.lime_kernel_width"
+
+[[claim]]
+id = "paper_i.design.lime_num_samples"
+value = "10,000"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "explainers.lime_num_samples"
+
+[[claim]]
+id = "paper_i.design.lime_repeats"
+value = "3"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "explainers.lime_repeats"
+
+[[claim]]
+id = "paper_i.design.lr_C"
+value = "1.0"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "models.lr.C"
+
+[[claim]]
+id = "paper_i.design.lr_max_iter"
+value = "1,000"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "models.lr.max_iter"
+
+[[claim]]
+id = "paper_i.design.max_categories"
+value = "20"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "preprocessing.max_categories"
+
+[[claim]]
+id = "paper_i.design.max_p"
+value = "180"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "max(dataset.encoded_p)"
+
+[[claim]]
+id = "paper_i.design.min_p"
+value = "5"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "min(dataset.encoded_p)"
+
+[[claim]]
+id = "paper_i.design.mlp_hidden"
+value = "100"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "models.mlp.hidden_layer_sizes[0]"
+
+[[claim]]
+id = "paper_i.design.mlp_max_iter"
+value = "500"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "models.mlp.max_iter"
 
 [[claim]]
 id = "paper_i.design.n_bootstraps"
@@ -50,16 +176,160 @@ source = "docs/reports/paper_i/paper_i_config.toml"
 expression = "len(families)"
 
 [[claim]]
+id = "paper_i.design.n_grids"
+value = "64"
+source = "experiments/exp_i/full/*/*/meta.json"
+expression = "len(metas)"
+
+[[claim]]
+id = "paper_i.design.n_instances"
+value = "100"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "n_instances"
+
+[[claim]]
+id = "paper_i.design.n_kernelshap_total"
+value = "384,000"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "1280*100*3"
+
+[[claim]]
+id = "paper_i.design.n_lime_total"
+value = "384,000"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "1280*100*3"
+
+[[claim]]
+id = "paper_i.design.n_models_grid"
+value = "25"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "n_seeds * n_bootstraps"
+
+[[claim]]
 id = "paper_i.design.n_models_total"
 value = "1,280"
 source = "experiments/exp_i/full/*/*/meta.json"
 expression = "sum(n_models)"
 
 [[claim]]
+id = "paper_i.design.n_rerun_failed"
+value = "3"
+source = "experiments/exp_i/full/HOST.md"
+expression = "main run shards failing old shard-wide seed check"
+
+[[claim]]
+id = "paper_i.design.n_rerun_stopped"
+value = "1"
+source = "experiments/exp_i/full/HOST.md"
+expression = "main run shard stopped early (electricity/rf)"
+
+[[claim]]
 id = "paper_i.design.n_seeds"
 value = "5"
 source = "docs/reports/paper_i/paper_i_config.toml"
 expression = "grid.n_seeds"
+
+[[claim]]
+id = "paper_i.design.n_treeshap_total"
+value = "80,000"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "16*2*25*100"
+
+[[claim]]
+id = "paper_i.design.phoneme_coalitions"
+value = "32"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "2**dataset[phoneme].encoded_p"
+
+[[claim]]
+id = "paper_i.design.phoneme_k"
+value = "2"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "dataset[phoneme].top_k"
+
+[[claim]]
+id = "paper_i.design.phoneme_p"
+value = "5"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "dataset[phoneme].encoded_p"
+
+[[claim]]
+id = "paper_i.design.pilot_n_datasets"
+value = "2"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "len(pilot.datasets)"
+
+[[claim]]
+id = "paper_i.design.pilot_n_shards"
+value = "8"
+source = "experiments/exp_i/pilot/analysis/pilot_summary.json"
+expression = "pilot.n_shards"
+
+[[claim]]
+id = "paper_i.design.rf_n_estimators"
+value = "100"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "models.rf.n_estimators"
+
+[[claim]]
+id = "paper_i.design.split_seed"
+value = "20261220"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "split_seed"
+
+[[claim]]
+id = "paper_i.design.test_pct"
+value = "20"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "100*test_size"
+
+[[claim]]
+id = "paper_i.design.train_pct"
+value = "80"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "100*(1-test_size)"
+
+[[claim]]
+id = "paper_i.design.treeshap_repeats"
+value = "1"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "explainers.treeshap_repeats"
+
+[[claim]]
+id = "paper_i.design.workers"
+value = "7"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "run.workers"
+
+[[claim]]
+id = "paper_i.design.xgb_colsample"
+value = "0.8"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "models.xgb.colsample_bytree"
+
+[[claim]]
+id = "paper_i.design.xgb_lr"
+value = "0.1"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "models.xgb.learning_rate"
+
+[[claim]]
+id = "paper_i.design.xgb_max_depth"
+value = "4"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "models.xgb.max_depth"
+
+[[claim]]
+id = "paper_i.design.xgb_n_estimators"
+value = "100"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "models.xgb.n_estimators"
+
+[[claim]]
+id = "paper_i.design.xgb_subsample"
+value = "0.8"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "models.xgb.subsample"
 
 [[claim]]
 id = "paper_i.h1.n_sig"
@@ -104,10 +374,154 @@ source = "outputs/analysis/paper_i/full/full_summary.json"
 expression = "primary_hypotheses.H4.friedman.p_value"
 
 [[claim]]
+id = "paper_i.pilot.adult_lr_lime10000.rep_jaccard"
+value = "1.000"
+source = "experiments/exp_i/pilot/analysis/pilot_summary.json"
+expression = "budget_sweep[adult,lr,lime,10000].median_repeat_jaccard"
+
+[[claim]]
+id = "paper_i.pilot.adult_mlp_ks2048.rep_jaccard"
+value = "0.889"
+source = "experiments/exp_i/pilot/analysis/pilot_summary.json"
+expression = "budget_sweep[adult,mlp,ks,2048].median_repeat_jaccard"
+
+[[claim]]
+id = "paper_i.pilot.adult_rf_ks2048.rep_spearman"
+value = "0.72"
+source = "experiments/exp_i/pilot/analysis/pilot_summary.json"
+expression = "budget_sweep[adult,rf,ks,2048].median_repeat_spearman"
+
+[[claim]]
+id = "paper_i.pilot.ks4096.min_jaccard"
+value = "1.000"
+source = "experiments/exp_i/pilot/analysis/pilot_summary.json"
+expression = "budget_selection.kernelshap[4096].min_cell_repeat_jaccard"
+
+[[claim]]
+id = "paper_i.pilot.ks4096.proj_7jobs_h"
+value = "13.22"
+source = "experiments/exp_i/pilot/analysis/pilot_summary.json"
+expression = "budget_selection.kernelshap[4096].projected_full_7jobs_hours"
+
+[[claim]]
+id = "paper_i.pilot.lime10000.min_jaccard"
+value = "0.778"
+source = "experiments/exp_i/pilot/analysis/pilot_summary.json"
+expression = "budget_selection.lime[10000].min_cell_repeat_jaccard"
+
+[[claim]]
+id = "paper_i.pilot.lime10000.proj_7jobs_h"
+value = "1.66"
+source = "experiments/exp_i/pilot/analysis/pilot_summary.json"
+expression = "budget_selection.lime[10000].projected_full_7jobs_hours"
+
+[[claim]]
+id = "paper_i.pilot.n_instances"
+value = "10"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "pilot.n_instances"
+
+[[claim]]
+id = "paper_i.pilot.n_models"
+value = "160"
+source = "experiments/exp_i/pilot/analysis/pilot_summary.json"
+expression = "sum(auc_summary.n_models)"
+
+[[claim]]
+id = "paper_i.pilot.n_within_tol"
+value = "160"
+source = "experiments/exp_i/pilot/analysis/pilot_summary.json"
+expression = "sum(auc_summary.n_within_tolerance)"
+
+[[claim]]
+id = "paper_i.pilot.sem.adult.rf.max_abs_diff"
+value = "0.0106"
+source = "experiments/exp_i/pilot/analysis/pilot_summary.json"
+expression = "semantics_check[adult,rf].max_abs_diff"
+
+[[claim]]
+id = "paper_i.pilot.sem.adult.rf.spearman_2d"
+value = "0.79"
+source = "experiments/exp_i/pilot/analysis/pilot_summary.json"
+expression = "semantics_check[adult,rf].median_spearman"
+
+[[claim]]
+id = "paper_i.pilot.sem.adult.xgb.max_abs_diff"
+value = "0.0047"
+source = "experiments/exp_i/pilot/analysis/pilot_summary.json"
+expression = "semantics_check[adult,xgb].max_abs_diff"
+
+[[claim]]
+id = "paper_i.pilot.sem.adult.xgb.nmae"
+value = "0.018"
+source = "experiments/exp_i/pilot/analysis/pilot_summary.json"
+expression = "semantics_check[adult,xgb].nmae"
+
+[[claim]]
+id = "paper_i.pilot.sem.adult.xgb.spearman"
+value = "0.930"
+source = "experiments/exp_i/pilot/analysis/pilot_summary.json"
+expression = "semantics_check[adult,xgb].median_spearman"
+
+[[claim]]
+id = "paper_i.pilot.sem.phoneme.rf.max_abs_diff"
+value = "0.0000"
+source = "experiments/exp_i/pilot/analysis/pilot_summary.json"
+expression = "semantics_check[phoneme,rf].max_abs_diff"
+
+[[claim]]
+id = "paper_i.pilot.sem.phoneme.rf.spearman"
+value = "1.000"
+source = "experiments/exp_i/pilot/analysis/pilot_summary.json"
+expression = "semantics_check[phoneme,rf].median_spearman"
+
+[[claim]]
+id = "paper_i.pilot.sem_nsamples"
+value = "2,048"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "pilot.semantics_check_nsamples"
+
+[[claim]]
+id = "paper_i.pilot.target_jaccard"
+value = "0.9"
+source = "experiments/exp_i/pilot/analysis/pilot_summary.json"
+expression = "target_repeat_jaccard"
+
+[[claim]]
+id = "paper_i.run.active_wall_hours"
+value = "45.38"
+source = "experiments/exp_i/full/HOST.md"
+expression = "(main_s+rerun_s)/3600"
+
+[[claim]]
+id = "paper_i.run.ceiling_pct"
+value = "47.3"
+source = "experiments/exp_i/full/HOST.md"
+expression = "100*active_h/96"
+
+[[claim]]
+id = "paper_i.run.main_wall_hours"
+value = "37.39"
+source = "experiments/exp_i/full/HOST.md"
+expression = "main_wall_s/3600"
+
+[[claim]]
 id = "paper_i.run.n_shards_done"
 value = "64"
 source = "experiments/exp_i/full/*/*/meta.json"
 expression = "len(metas)"
+
+[[claim]]
+id = "paper_i.run.n_shards_main"
+value = "60"
+source = "experiments/exp_i/full/*/*/meta.json"
+expression = "count(coincidences==0)"
+
+[[claim]]
+id = "paper_i.run.n_shards_rerun"
+value = "4"
+source = "experiments/exp_i/full/*/*/meta.json"
+expression = "count(coincidences>0)"
 
 [[claim]]
 id = "paper_i.run.n_within_tol_models"
@@ -128,7 +542,49 @@ source = "experiments/exp_i/full/*/*/meta.json"
 expression = "100*sum(n_within_tolerance)/sum(n_models)"
 
 [[claim]]
+id = "paper_i.run.rerun_wall_hours"
+value = "7.98"
+source = "experiments/exp_i/full/HOST.md"
+expression = "rerun_wall_s/3600"
+
+[[claim]]
 id = "paper_i.run.total_conv_warnings"
 value = "0"
 source = "experiments/exp_i/full/*/*/meta.json"
 expression = "sum(n_convergence_warnings)"
+
+[[claim]]
+id = "paper_i.run.total_cpu_hours"
+value = "249.05"
+source = "experiments/exp_i/full/*/*/meta.json"
+expression = "sum(timings.total_wall_seconds)/3600"
+
+[[claim]]
+id = "paper_i.ver.lime"
+value = "0.2.0.1"
+source = "experiments/exp_i/full/*/*/meta.json"
+expression = "versions.lime"
+
+[[claim]]
+id = "paper_i.ver.python"
+value = "3.11.11"
+source = "experiments/exp_i/full/*/*/meta.json"
+expression = "versions.python"
+
+[[claim]]
+id = "paper_i.ver.shap"
+value = "0.50.0"
+source = "experiments/exp_i/full/*/*/meta.json"
+expression = "versions.shap"
+
+[[claim]]
+id = "paper_i.ver.sklearn"
+value = "1.7.1"
+source = "experiments/exp_i/full/*/*/meta.json"
+expression = "versions.scikit_learn"
+
+[[claim]]
+id = "paper_i.ver.xgboost"
+value = "3.1.2"
+source = "experiments/exp_i/full/*/*/meta.json"
+expression = "versions.xgboost"
