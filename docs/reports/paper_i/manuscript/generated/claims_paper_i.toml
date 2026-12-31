@@ -398,6 +398,18 @@ source = "experiments/exp_i/full/*/*/meta.json"
 expression = "sum(n_models)"
 
 [[claim]]
+id = "paper_i.design.n_pairs_grid"
+value = "300"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "C(n_seeds*n_bootstraps, 2)"
+
+[[claim]]
+id = "paper_i.design.n_pairs_lr"
+value = "10"
+source = "docs/reports/paper_i/paper_i_config.toml"
+expression = "C(grid.n_bootstraps, 2)"
+
+[[claim]]
 id = "paper_i.design.n_rerun_failed"
 value = "3"
 source = "experiments/exp_i/full/HOST.md"
@@ -668,6 +680,54 @@ source = "outputs/analysis/paper_i/full/full_summary.json"
 expression = "min(median global_spearman for MLP)"
 
 [[claim]]
+id = "paper_i.h1.exc.distinct_datasets"
+value = "`adult` and `amazon_employee`"
+source = "outputs/analysis/paper_i/full/full_cells.csv"
+expression = "distinct datasets with h1_diff <= 0 across H1 arms"
+
+[[claim]]
+id = "paper_i.h1.exc.lime.rf.adult.repeat_share"
+value = "0.516"
+source = "outputs/analysis/paper_i/full/full_cells.csv"
+expression = "cells[adult,rf,lime].repeat_share"
+
+[[claim]]
+id = "paper_i.h1.exc.lime.rf.amazon_employee.repeat_share"
+value = "0.589"
+source = "outputs/analysis/paper_i/full/full_cells.csv"
+expression = "cells[amazon_employee,rf,lime].repeat_share"
+
+[[claim]]
+id = "paper_i.h1.exc.lime.rf.datasets"
+value = "`adult` and `amazon_employee`"
+source = "outputs/analysis/paper_i/full/full_cells.csv"
+expression = "datasets with h1_diff <= 0 for lime/rf"
+
+[[claim]]
+id = "paper_i.h1.exc.lime.xgb.adult.repeat_share"
+value = "0.747"
+source = "outputs/analysis/paper_i/full/full_cells.csv"
+expression = "cells[adult,xgb,lime].repeat_share"
+
+[[claim]]
+id = "paper_i.h1.exc.lime.xgb.datasets"
+value = "`adult`"
+source = "outputs/analysis/paper_i/full/full_cells.csv"
+expression = "datasets with h1_diff <= 0 for lime/xgb"
+
+[[claim]]
+id = "paper_i.h1.exc.n_arms_clean"
+value = "6"
+source = "outputs/analysis/paper_i/full/full_cells.csv"
+expression = "count of H1 arms with no h1_diff <= 0 exception"
+
+[[claim]]
+id = "paper_i.h1.exc.n_distinct_datasets"
+value = "2"
+source = "outputs/analysis/paper_i/full/full_cells.csv"
+expression = "distinct datasets with h1_diff <= 0 across H1 arms"
+
+[[claim]]
 id = "paper_i.h1.kernelshap.mlp.p_holm"
 value = "0.00012"
 source = "outputs/analysis/paper_i/full/full_summary.json"
@@ -756,6 +816,24 @@ id = "paper_i.h1.n_total"
 value = "8"
 source = "outputs/analysis/paper_i/full/full_summary.json"
 expression = "len(primary_hypotheses.H1)"
+
+[[claim]]
+id = "paper_i.h2.exc.mlp.kernelshap.datasets"
+value = "`adult`, `bank_marketing`, and `electricity`"
+source = "outputs/analysis/paper_i/full/full_cells.csv"
+expression = "datasets with h2_diff <= 0 for mlp/kernelshap"
+
+[[claim]]
+id = "paper_i.h2.exc.mlp.kernelshap.n"
+value = "3"
+source = "outputs/analysis/paper_i/full/full_cells.csv"
+expression = "count(h2_diff <= 0 for mlp/kernelshap)"
+
+[[claim]]
+id = "paper_i.h2.exc.rf.treeshap.n"
+value = "0"
+source = "outputs/analysis/paper_i/full/full_cells.csv"
+expression = "count(h2_diff <= 0 for rf/treeshap)"
 
 [[claim]]
 id = "paper_i.h2.max_diff"
@@ -938,6 +1016,12 @@ source = "outputs/analysis/paper_i/full/full_summary.json"
 expression = "primary_hypotheses.H4.pairwise[1].median_diff"
 
 [[claim]]
+id = "paper_i.h4.pair.rf_vs_mlp.median_diff_2d"
+value = "+0.06"
+source = "outputs/analysis/paper_i/full/full_summary.json"
+expression = "primary_hypotheses.H4.pairwise[1].median_diff"
+
+[[claim]]
 id = "paper_i.h4.pair.rf_vs_mlp.p_holm"
 value = "0.0125"
 source = "outputs/analysis/paper_i/full/full_summary.json"
@@ -976,6 +1060,12 @@ expression = "primary_hypotheses.H4.pairwise[0].statistic"
 [[claim]]
 id = "paper_i.h4.pair.xgb_vs_mlp.median_diff"
 value = "+0.0526"
+source = "outputs/analysis/paper_i/full/full_summary.json"
+expression = "primary_hypotheses.H4.pairwise[2].median_diff"
+
+[[claim]]
+id = "paper_i.h4.pair.xgb_vs_mlp.median_diff_2d"
+value = "+0.05"
 source = "outputs/analysis/paper_i/full/full_summary.json"
 expression = "primary_hypotheses.H4.pairwise[2].median_diff"
 
@@ -1238,6 +1328,30 @@ source = "experiments/exp_i/full/*/*/meta.json"
 expression = "sum(timings.total_wall_seconds)/3600"
 
 [[claim]]
+id = "paper_i.sens.h1.exc.lime.rf.datasets"
+value = "`adult`"
+source = "outputs/analysis/paper_i/full/full_cells.csv"
+expression = "within-tolerance datasets with h1_diff <= 0 for lime/rf"
+
+[[claim]]
+id = "paper_i.sens.h1.exc.lime.rf.n"
+value = "1"
+source = "outputs/analysis/paper_i/full/full_cells.csv"
+expression = "within-tolerance count(h1_diff <= 0 for lime/rf)"
+
+[[claim]]
+id = "paper_i.sens.h1.exc.lime.xgb.datasets"
+value = "`adult`"
+source = "outputs/analysis/paper_i/full/full_cells.csv"
+expression = "within-tolerance datasets with h1_diff <= 0 for lime/xgb"
+
+[[claim]]
+id = "paper_i.sens.h1.exc.lime.xgb.n"
+value = "1"
+source = "outputs/analysis/paper_i/full/full_cells.csv"
+expression = "within-tolerance count(h1_diff <= 0 for lime/xgb)"
+
+[[claim]]
 id = "paper_i.sens.h1.kernelshap.lr.n"
 value = "12"
 source = "outputs/analysis/paper_i/full/full_summary.json"
@@ -1286,6 +1400,18 @@ source = "outputs/analysis/paper_i/full/full_summary.json"
 expression = "sensitivity.H1[4].p_holm"
 
 [[claim]]
+id = "paper_i.sens.h1.lime.rf.n"
+value = "6"
+source = "outputs/analysis/paper_i/full/full_summary.json"
+expression = "sensitivity.H1[5].n"
+
+[[claim]]
+id = "paper_i.sens.h1.lime.xgb.n"
+value = "9"
+source = "outputs/analysis/paper_i/full/full_summary.json"
+expression = "sensitivity.H1[6].n"
+
+[[claim]]
 id = "paper_i.sens.h1.max_diff"
 value = "+0.998"
 source = "outputs/analysis/paper_i/full/full_summary.json"
@@ -1302,6 +1428,18 @@ id = "paper_i.sens.h1.n_sig"
 value = "3"
 source = "outputs/analysis/paper_i/full/full_summary.json"
 expression = "count(sensitivity.H1.p_holm < 0.05)"
+
+[[claim]]
+id = "paper_i.sens.h1.pos_small_n.arms_list"
+value = "KernelSHAP/RF (n = 6), KernelSHAP/MLP (n = 5), and LIME/MLP (n = 5)"
+source = "outputs/analysis/paper_i/full/full_cells.csv"
+expression = "within-tolerance H1 arms with no exception and n <= 6"
+
+[[claim]]
+id = "paper_i.sens.h1.pos_small_n.n_arms"
+value = "3"
+source = "outputs/analysis/paper_i/full/full_cells.csv"
+expression = "count of within-tolerance H1 arms with no exception and n <= 6"
 
 [[claim]]
 id = "paper_i.sens.h2.mlp.kernelshap.median_diff"

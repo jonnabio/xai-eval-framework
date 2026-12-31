@@ -161,10 +161,11 @@ multilayer perceptron H2 is non-significant (Holm p = 0.219), 3 of 8 H1
 arms stay Holm-significant, and omnibus H4 holds (n = 4, p = 0.0388)
 without Holm-significant pairs.
 
-\textbf{Conclusion:} Retraining---primarily data resampling---dominates
-tabular attribution variance over explainer noise even under exact
-TreeSHAP; explanation audits must report retraining stability alongside
-predictive accuracy.
+\textbf{Conclusion:} At calibrated explainer budgets, retraining
+dominates explainer noise in the cross-dataset medians, and data
+resampling is its largest single component; under exact TreeSHAP, top-k
+feature sets still change across retrained models. Explanation audits
+should report retraining stability alongside predictive accuracy.
 
 \textbf{Keywords:} Explainable Artificial Intelligence; Retraining
 Multiplicity; Feature Attribution Stability; SHAP; LIME; Variance
@@ -748,7 +749,13 @@ median retraining minus repeat shares range from +0.722 (RF;
 documented pilot budget shortfall on wide tables, LIME exhibits larger
 median repeat shares on RF (0.1389) and XGBoost (0.1203) than
 KernelSHAP; even so, retraining accounts for 0.8611 (RF) to 0.9792 (LR)
-of per-instance attribution variance.
+of per-instance attribution variance. Across individual datasets, 6 of 8
+arms show a positive retraining-minus-repeat difference on every
+dataset. The only exceptions occur under LIME on 2 wide tables where
+repeat noise exceeds retraining variance---LIME/XGBoost on
+\texttt{adult} (repeat share 0.747) and LIME/RF on \texttt{adult} and
+\texttt{amazon\_employee} (repeat shares 0.516 and 0.589)---consistent
+with the LIME budget shortfall on \texttt{adult} reported in Methods.
 
 \begin{table}[htbp]
 \centering
@@ -804,7 +811,11 @@ shares reach +0.435 for RF under exact TreeSHAP (\(W = 136.0\),
 \(p_{\mathrm{Holm}} = 4.58 \times 10^{-5}\)), +0.546 for XGBoost under
 exact TreeSHAP (\(W = 136.0\),
 \(p_{\mathrm{Holm}} = 4.58 \times 10^{-5}\)), and +0.320 for MLP under
-KernelSHAP (\(W = 125.0\), \(p_{\mathrm{Holm}} = 0.00084\)).
+KernelSHAP (\(W = 125.0\), \(p_{\mathrm{Holm}} = 0.00084\)). Across
+individual datasets, TreeSHAP/RF and TreeSHAP/XGBoost show positive
+differences on all 16 datasets (0 exceptions each), whereas
+KernelSHAP/MLP shows 3 datasets where the difference is not positive
+(\texttt{adult}, \texttt{bank\_marketing}, and \texttt{electricity}).
 
 Inspecting all three retraining components clarifies the mechanism
 (Figure~\ref{fig:variance}, Panel B). Pure model-seed main effects are
@@ -863,7 +874,9 @@ than MLP (+0.0526, \(W = 25.0\), raw \(p = 0.0250\),
 \(p_{\mathrm{Holm}} = 0.0499\)), whereas RF and XGBoost do not differ
 (+0.0101, \(W = 58.0\), \(p_{\mathrm{Holm}} = 0.6322\)). For reference,
 bootstrap-only LR achieves a cross-dataset median KernelSHAP top-\(k\)
-Jaccard of 0.5479, consistent with its deterministic convex fit.
+Jaccard of 0.5479; because LR averages 10 model pairs per instance
+whereas the three stochastic families average 300, this value is not
+directly comparable to the H4 family medians.
 
 \begin{figure}[htbp]
 \centering
@@ -898,15 +911,21 @@ positive in all 8 arms (+0.559 to +0.998), yet Holm-adjusted
 significance holds in only 3 of 8 arms: LR KernelSHAP (\(n = 12\),
 \(p_{\mathrm{Holm}} = 0.0020\)), LR LIME (\(n = 12\),
 \(p_{\mathrm{Holm}} = 0.0020\)), and XGBoost KernelSHAP (\(n = 9\),
-\(p_{\mathrm{Holm}} = 0.0117\)). This loss of Holm significance reflects
-a hard exact-test power ceiling rather than a sign reversal: one-sided
-exact Wilcoxon tests cannot yield raw \(p < 0.03125\) at \(n = 5\) or
-\(p < 0.015625\) at \(n = 6\), making \(p_{\mathrm{Holm}} < 0.05\)
-across 8 tests algebraically unattainable even when every dataset is
-positive. Likewise, for H4 on the \(n = 4\) jointly within-tolerance
-datasets, the omnibus two-sided Friedman test remains significant
-(\(\chi^2_F = 6.50\), \(p = 0.0388\)), while exact two-sided pairwise
-Wilcoxon tests cannot drop below raw \(p = 0.125\) (yielding
+\(p_{\mathrm{Holm}} = 0.0117\)). The five non-significant arms arise
+from two distinct causes. For the 3 arms where every retained dataset is
+positive and \(n \le 6\)---KernelSHAP/RF (n = 6), KernelSHAP/MLP (n =
+5), and LIME/MLP (n = 5)---the smallest attainable one-sided exact
+Wilcoxon \(p\)-values (0.03125 at \(n = 5\) and 0.015625 at \(n = 6\))
+cannot pass Holm adjustment at \(\alpha = 0.05\) given that 3 arms
+achieve smaller \(p\)-values and rank ahead of them. By contrast,
+LIME/RF (\(n = 6\), 1 negative dataset: \texttt{adult}) and LIME/XGBoost
+(\(n = 9\), 1 negative dataset: \texttt{adult}) each include a negative
+within-tolerance dataset, so sample-size power alone does not explain
+those two arms; in particular, LIME/XGBoost retains \(n = 9\) datasets
+and is not limited by power. Likewise, for H4 on the \(n = 4\) jointly
+within-tolerance datasets, the omnibus two-sided Friedman test remains
+significant (\(\chi^2_F = 6.50\), \(p = 0.0388\)), while exact two-sided
+pairwise Wilcoxon tests cannot drop below raw \(p = 0.125\) (yielding
 \(p_{\mathrm{Holm}} = 0.375\) for all three pairs despite positive
 differences of +0.1764 for RF vs.~MLP and +0.1081 for XGBoost vs.~MLP).
 
@@ -1034,19 +1053,22 @@ Findings}\label{synthesis-of-main-findings}
 The four prespecified tests converge on a clear diagnosis for tabular
 explainability audits: at calibrated explainer budgets,
 feature-attribution instability is primarily a property of \textbf{model
-retraining} rather than explainer Monte Carlo sampling noise. Across all
-16 OpenML benchmarks and all four model families, retraining accounts
-for 0.86 to 1.00 of per-instance variance (H1), and data resampling
-accounts for far more variance than pure algorithmic randomness on fixed
-data (H2). Most tellingly, removing explainer noise entirely via exact
-interventional TreeSHAP leaves top-\(k\) feature sets unstable below
-\(\tau = 0.8\) on 15 of 16 datasets for RF and 16 of 16 for XGBoost
-(H3). At the same time, high top-\(k\) sign agreement (0.9821 RF; 0.9544
-XGBoost) indicates that retrained models generally preserve feature
-direction while reshuffling which competing features enter the top-\(k\)
-shortlist. Finally, architecture choice matters on a shared explainer:
-RF and XGBoost yield significantly more stable KernelSHAP explanations
-than MLP, whereas RF and XGBoost do not differ from each other (H4).
+retraining} rather than explainer Monte Carlo sampling noise. Across the
+16 OpenML benchmarks and four model families, cross-dataset median
+retraining shares range from 0.86 to 1.00 of per-instance variance (H1;
+with LIME exceptions where repeat noise exceeds retraining on 2 wide
+datasets, \texttt{adult} and \texttt{amazon\_employee}), and data
+resampling accounts for far more variance than pure algorithmic
+randomness on fixed data (H2). Most tellingly, removing explainer noise
+entirely via exact interventional TreeSHAP leaves top-\(k\) feature sets
+unstable below \(\tau = 0.8\) on 15 of 16 datasets for RF and 16 of 16
+for XGBoost (H3). At the same time, high top-\(k\) sign agreement
+(0.9821 RF; 0.9544 XGBoost) indicates that retrained models generally
+preserve feature direction while reshuffling which competing features
+enter the top-\(k\) shortlist. Finally, architecture choice matters on a
+shared explainer: RF and XGBoost yield significantly more stable
+KernelSHAP explanations than MLP, whereas RF and XGBoost do not differ
+from each other (H4).
 
 \subsection{Comparison with Prior and Concurrent
 Literature}\label{comparison-with-prior-and-concurrent-literature}
@@ -1064,8 +1086,8 @@ and LIME. Second, the persistence of rank churn under noise-free
 TreeSHAP reinforces Rashomon-set findings that single-model explanations
 overstate certainty (Biecek \& Samek, 2024; Cavus et al., 2026;
 Kobylińska et al., 2024; Laberge et al., 2023; Müller et al., 2023;
-Rudin et al., 2024) and aligns with neural-network stochasticity
-analyses showing higher attribution multiplicity in MLPs (Apicella et
+Rudin et al., 2024) and agrees with evidence that training stochasticity
+alone produces explanation multiplicity in neural networks (Apicella et
 al., 2027). Third, comparison with two concurrent unreviewed preprints
 highlights the role of hyperparameter tuning and perturbation sources
 (no claim of this study rests on either preprint). Whereas the synthetic
@@ -1077,12 +1099,12 @@ hyperparameters fixed here yields a small XGBoost main seed share
 interaction (0.3546) shares. Under fixed hyperparameters, tree
 subsampling alone does not reproduce strong collinearity-driven seed
 instability on real tables (\(|\rho| \le 0.376\), exploratory unadjusted
-\(p \ge 0.1506\)), suggesting that hyperparameter selection amplifies
-first-mover bias beyond subsampling randomness. Similarly, the
-bootstrap-dominance pattern in H2 aligns with Pant (2026, preprint), who
-calibrated Gaussian input noise against bootstrap retraining on exact
-SHAP, while extending inference to explainer sampling repeats, crossed
-algorithmic seeds, LIME, and MLPs.
+\(p \ge 0.1506\)); this study did not test whether hyperparameter
+re-tuning explains that difference, which remains a question for future
+work. Similarly, the bootstrap-dominance pattern in H2 aligns with Pant
+(2026, preprint), who calibrated Gaussian input noise against bootstrap
+retraining on exact SHAP, while extending inference to explainer
+sampling repeats, crossed algorithmic seeds, LIME, and MLPs.
 
 \subsection{Practical Implications for Tabular XAI
 Auditing}\label{practical-implications-for-tabular-xai-auditing}
@@ -1092,7 +1114,7 @@ deploying post-hoc explanations in high-stakes tabular domains such as
 credit risk or clinical decision support (Kobylińska et al., 2024; Lin
 \& Wang, 2025). First, increasing explainer sample budgets beyond pilot
 adequacy cannot stabilize attributions against retraining; exact
-TreeSHAP proves that zero explainer variance still leaves median
+TreeSHAP shows that zero explainer variance still leaves median
 top-\(k\) Jaccard near 0.51--0.53 across real datasets. Second,
 single-model explanations should be accompanied by retraining-stability
 intervals---at minimum across bootstrap resamples of the training
@@ -1100,9 +1122,12 @@ pipeline---so stakeholders distinguish task-level feature reliance from
 fit-specific artifacts (Biecek \& Samek, 2024; Saadallah, 2025). Third,
 when top-\(k\) rankings churn across models of comparable accuracy,
 audits should report directional sign stability or global rank summaries
-alongside local rankings, and consider tree ensembles or
-stability-regularized pipelines over standard MLPs when explanation
-reproducibility is an explicit requirement.
+alongside local rankings, while noting that the observed KernelSHAP
+stability advantage of RF and XGBoost over standard MLPs is modest
+(+0.05 to +0.06 top-\(k\) Jaccard) and its pairwise tests are not
+significant in the strict within-tolerance sensitivity analysis, so any
+preference for tree ensembles on stability grounds remains conditional
+on those bounds.
 
 \subsection{Limitations and Threats to
 Validity}\label{limitations-and-threats-to-validity}
@@ -1137,12 +1162,14 @@ Four bounded limitations govern interpretation of these findings:
   \emph{Explainer, background, and dataset scope.} LIME experienced a
   documented pilot budget shortfall on \texttt{adult} (plateauing at
   0.778 at 10,000 samples), inflating its repeat share on RF and XGBoost
-  relative to KernelSHAP; on \texttt{phoneme} (\(p = 5\)), exhaustive
-  32-coalition KernelSHAP yields zero repeat share. Holding one
-  \(K = 100\) background set fixed intentionally excludes
-  background-resampling variance (Hwang et al., 2026). Empirical
-  findings apply strictly to these 16 binary OpenML tabular benchmarks,
-  four model families, fixed hyperparameters, and one background set.
+  relative to KernelSHAP and making repeat noise larger than retraining
+  variance for both RF (0.516) and XGBoost (0.747) on that dataset; on
+  \texttt{phoneme} (\(p = 5\)), exhaustive 32-coalition KernelSHAP
+  yields zero repeat share. Holding one \(K = 100\) background set fixed
+  intentionally excludes background-resampling variance (Hwang et al.,
+  2026). Empirical findings apply strictly to these 16 binary OpenML
+  tabular benchmarks, four model families, fixed hyperparameters, and
+  one background set.
 \item
   \emph{Post-prespecification Deviation 1.} Narrowing the runtime 31-bit
   explainer-seed uniqueness check from shard-wide to
@@ -1158,26 +1185,28 @@ Across 16 binary OpenML benchmarks, four model families, and 1,280
 fitted models under a prespecified balanced retraining design, this
 study establishes three bounded empirical conclusions. First,
 \textbf{model retraining---not explainer sampling noise---dominates
-local feature-attribution variance} at calibrated budgets: retraining
-accounts for 0.86 to 1.00 of per-instance attribution variance across
-KernelSHAP and LIME (H1 supported in 8 of 8 arms), and bootstrap data
-resampling dominates pure algorithmic randomness across RF, XGBoost, and
-MLP (H2 supported in 3 of 3 families). Second, \textbf{eliminating
-explainer variance does not stabilize top-feature rankings}: noise-free
-exact interventional TreeSHAP falls below the prespecified
-\(\tau = 0.8\) top-\(k\) Jaccard threshold on 15 of 16 datasets for RF
-(median 0.5285) and 16 of 16 for XGBoost (median 0.5120), even though
-top-feature signs remain largely consistent. Third, \textbf{model family
-and predictive spread shape stability}: RF and XGBoost yield more stable
-KernelSHAP attributions than MLP (H4 Friedman \(p = 0.0195\)), while
-wider bootstrap test-AUC spreads strongly accompany lower attribution
-agreement (exploratory). Because 1,052 of 1,280 models (82.2\%) lie
-within ±0.01 test AUC and strict within-tolerance grids narrow sample
-sizes, these findings apply to models of comparable accuracy rather than
-exact predictive equivalence. Future work should jointly decompose
-retraining variance alongside background-set resampling and
-hyperparameter-tuning multiplicity to build complete uncertainty budgets
-for tabular explanation audits.
+local feature-attribution variance} at calibrated budgets: cross-dataset
+median retraining shares range from 0.86 to 1.00 of per-instance
+attribution variance across KernelSHAP and LIME (H1 supported in 8 of 8
+arms, with LIME exceptions on 2 wide datasets, \texttt{adult} and
+\texttt{amazon\_employee}), and bootstrap data resampling dominates pure
+algorithmic randomness across RF, XGBoost, and MLP (H2 supported in 3 of
+3 families). Second, \textbf{eliminating explainer variance does not
+stabilize top-feature rankings}: noise-free exact interventional
+TreeSHAP falls below the prespecified \(\tau = 0.8\) top-\(k\) Jaccard
+threshold on 15 of 16 datasets for RF (median 0.5285) and 16 of 16 for
+XGBoost (median 0.5120), even though top-feature signs remain largely
+consistent. Third, \textbf{model family and predictive spread shape
+stability}: RF and XGBoost yield more stable KernelSHAP attributions
+than MLP (H4 Friedman \(p = 0.0195\)), while wider bootstrap test-AUC
+spreads strongly accompany lower attribution agreement (exploratory).
+Because 1,052 of 1,280 models (82.2\%) lie within ±0.01 test AUC and
+strict within-tolerance grids narrow sample sizes, these findings apply
+to models of comparable accuracy rather than exact predictive
+equivalence. Future work should jointly decompose retraining variance
+alongside background-set resampling and hyperparameter-tuning
+multiplicity to build complete uncertainty budgets for tabular
+explanation audits.
 
 \section{References}\label{references}
 
