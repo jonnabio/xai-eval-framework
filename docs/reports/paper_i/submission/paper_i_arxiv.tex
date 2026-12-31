@@ -1041,7 +1041,7 @@ LIME / MLP & 0.537 / 0.509 & 0.616 (0.998) & −0.709 (0.0021) & −0.109 (0.688
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{../figures/fig4_exploratory_diagnostics.pdf}
-\caption{Exploratory secondary diagnostics across 16 datasets (unadjusted p-values). Panel A plots grid test AUC spread against dataset median between-retraining top-k Jaccard for KernelSHAP and LIME. Panel B1 compares median local versus global retraining Spearman rank correlation; Panel B2 compares median top-k Jaccard on prediction-consensus versus non-consensus instances across all 10 arms. Source: Authors.}
+\caption{Exploratory secondary diagnostics across 16 datasets (unadjusted p-values). Panel A plots grid test AUC spread against dataset median between-retraining top-k Jaccard for all 10 explainer-by-family arms (TreeSHAP, KernelSHAP, and LIME). Panel B1 compares median local versus global retraining Spearman rank correlation; Panel B2 compares median top-k Jaccard on prediction-consensus versus non-consensus instances across all 10 arms. Source: Authors.}
 \label{fig:exploratory}
 \end{figure}
 
@@ -1081,9 +1081,10 @@ across four tabular datasets, finding dataset-dependent dominance
 without formal variance-dominance tests. Holding one \(K = 100\)
 background fixed and crossing seed with bootstrap resampling separates
 pure explainer sampling variance from retraining variance, demonstrating
-consistent retraining dominance across 16 datasets for both KernelSHAP
-and LIME. Second, the persistence of rank churn under noise-free
-TreeSHAP reinforces Rashomon-set findings that single-model explanations
+retraining dominance on all 16 datasets for KernelSHAP and in the
+cross-dataset medians for LIME, with LIME exceptions on 2 wide datasets.
+Second, the persistence of rank churn under noise-free TreeSHAP
+reinforces Rashomon-set findings that single-model explanations
 overstate certainty (Biecek \& Samek, 2024; Cavus et al., 2026;
 Kobylińska et al., 2024; Laberge et al., 2023; Müller et al., 2023;
 Rudin et al., 2024) and agrees with evidence that training stochasticity
