@@ -248,3 +248,83 @@ def test_full_stage_shard_order_deterministic_complete_and_seed_invariant():
         idx_unsorted = unsorted_full.index(target)
         assert idx_sorted != idx_unsorted
         assert _seeds_for_shard(full_a[idx_sorted]) == _seeds_for_shard(unsorted_full[idx_unsorted])
+
+
+def test_deviation_1_explainer_seed_check_refuses_within_group_duplicate():
+    """Deviation 1 (PI-approved 2026-12-29) test (a): a repeated seed within one
+    (explainer, instance) group across (s, r, repeat) is still refused.
+    """
+    calls = [
+        {"s": 0, "r": 0, "explainer": "kernelshap", "repeat": 0, "instance": 7, "seed": 12345},
+        {"s": 1, "r": 2, "explainer": "kernelshap", "repeat": 1, "instance": 7, "seed": 12345},
+    ]
+    with pytest.raises(RuntimeError, match="duplicate explainer seed within"):
+        runner.check_explainer_seed_uniqueness(calls, "dummy/rf")
+
+
+def test_deviation_1_explainer_seed_check_allows_and_records_cross_group_coincidence():
+    """Deviation 1 (PI-approved 2026-12-29) test (b): a seed shared across different
+    (explainer, instance) groups is accepted and recorded in `explainer_seed_coincidences`.
+    """
+    calls = [
+        {"s": 2, "r": 1, "explainer": "kernelshap", "repeat": 2, "instance": 7, "seed": 1945181096},
+        {"s": 4, "r": 4, "explainer": "lime", "repeat": 0, "instance": 0, "seed": 1945181096},
+        {"s": 0, "r": 0, "explainer": "lime", "repeat": 0, "instance": 1, "seed": 999999},
+    ]
+    coinc = runner.check_explainer_seed_uniqueness(calls, "ozone_level/mlp")
+    assert coinc["count"] == 1
+    assert len(coinc["pairs"]) == 1
+    a, b = coinc["pairs"][0]
+    assert (a["s"], a["r"], a["explainer"], a["repeat"], a["instance"], a["seed"]) == (
+        2, 1, "kernelshap", 2, 7, 1945181096
+    )
+    assert (b["s"], b["r"], b["explainer"], b["repeat"], b["instance"], b["seed"]) == (
+        4, 4, "lime", 0, 0, 1945181096
+    )
+
+
+def test_deviation_1_full_run_seed_audit_exact_four_shards_and_all_pass():
+    """Deviation 1 (PI-approved 2026-12-29) test (c): recomputing all 64 full-run shards'
+    explainer seeds from config finds exactly the 4 cross-group coinciding shards, and all
+    64 shards (including those 4) pass the per-(explainer, instance) uniqueness check.
+    """
+    cfg = lib.load_config()
+    split_seed = int(cfg["split_seed"])
+    n_seeds = int(cfg["grid"]["n_seeds"])
+    n_boot = int(cfg["grid"]["n_bootstraps"])
+    n_inst = int(cfg["n_instances"])
+    J_ks = int(cfg["explainers"]["kernelshap_repeats"])
+    J_lm = int(cfg["explainers"]["lime_repeats"])
+    ks_ns = int(cfg["explainers"]["kernelshap_nsamples"])
+    lm_ns = int(cfg["explainers"]["lime_num_samples"])
+
+    coinciding_shards: set[str] = set()
+    for d in cfg["dataset"]:
+        ds_key, ds_id = d["key"], int(d["id"])
+        for fam in cfg["families"]:
+            S_eff = lib.family_seed_count(fam, n_seeds)
+            calls = []
+            for s in range(S_eff):
+                for r in range(n_boot):
+                    for exp, J, b in (("kernelshap", J_ks, ks_ns), ("lime", J_lm, lm_ns)):
+                        for j in range(J):
+                            for i in range(n_inst):
+                                sd = lib.explainer_seed_for(split_seed, ds_id, fam, s, r, exp, j, b, i)
+                                calls.append(
+                                    {"s": s, "r": r, "explainer": exp, "repeat": j, "instance": i, "seed": sd}
+                                )
+            res = runner.check_explainer_seed_uniqueness(calls, f"{ds_key}/{fam}")
+            if res["count"] > 0:
+                coinciding_shards.add(f"{ds_key}/{fam}")
+
+    assert coinciding_shards == {"ozone_level/mlp", "pc4/xgb", "phoneme/xgb", "electricity/rf"}
+
+
+def test_deviation_1_explainer_seed_for_regression_fixed_inputs():
+    """Deviation 1 (PI-approved 2026-12-29) test (d): `explainer_seed_for` is unchanged and
+    returns the exact same integer seeds for fixed inputs.
+    """
+    assert lib.explainer_seed_for(20261220, 1487, "mlp", 2, 1, "kernelshap", 2, 4096, 7) == 1945181096
+    assert lib.explainer_seed_for(20261220, 1049, "xgb", 3, 4, "kernelshap", 2, 4096, 69) == 783274960
+    assert lib.explainer_seed_for(20261220, 1489, "xgb", 2, 3, "lime", 2, 10000, 66) == 328252347
+    assert lib.explainer_seed_for(20261220, 151, "rf", 0, 3, "lime", 1, 10000, 1) == 1989784175
