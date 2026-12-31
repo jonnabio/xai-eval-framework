@@ -30,12 +30,13 @@ plain words with their thresholds and the commit hashes left the body (PRs #189,
 The author completed the final read. PR #201 merged. The editor replied on 2026-12-28 with a
 publication timeline (end of Q1 2027 at the earliest, more likely end of Q2); await the reviews.
 
-**Paper I** (*Same accuracy, different explanation?*, RI-002 / G3, lane `paper-i`): **prespecified, not run.**
+**Paper I** (*Same accuracy, different explanation?*, RI-002 / G3, lane `paper-i`): **results in; venue chosen; writing next.**
 Attribution stability under retraining. Decided by the author on 2026-12-20 (ADR-0025, PR #197):
 both retraining factors crossed (model seed; bootstrap of the training data), reported in the
-thesis follow-up chapter (proposed name *Estudio de Estabilidad ante el Reentrenamiento*), venue
-later. Analysis plan **prespecified on 2026-12-28** (commit `030db449e`, PR #216), explainer budgets
-fixed from the pilot. No Sakana module (author, 2026-12-21; ADR-0025, point 7). The work is handed to the
+thesis follow-up chapter (proposed name *Estudio de Estabilidad ante el Reentrenamiento*). Venue:
+*Acta Informatica Pragensia* (author, 2026-12-30; ADR-0025, point 8). Analysis plan **prespecified on 2026-12-28** (commit `030db449e`, PR #216), explainer budgets
+fixed from the pilot. Confirmatory run done (PR #228, 2026-12-30): 64 of 64 parts, H1 to H4
+supported; Deviation 1 narrowed the seed check to the plan's rule. No Sakana module (author, 2026-12-21; ADR-0025, point 7). The work is handed to the
 Gemini agent through `docs/reports/paper_i/AGENT_BRIEF_GEMINI.md` (work packages WP1 to WP6, stop
 points for the author, kickoff message). Plan and brief: PR #198 (branch `paper/i-analysis-plan`).
 WP1 literature review merged in PR #203; WP2 code, tests and smoke run in PR #207;
@@ -199,7 +200,9 @@ Standing task **Task 3 / RCA-001 Phase 2**:
 13. **Paper I:** (a) design decisions: **closed** (all proposals accepted,
     2026-12-21); (b) WP1 literature review merged (PR #203); (c) `paper_i_*` code and tests (WP2): merged (PR #207);
     (d) pilot (WP3): done (PR #212); (e) WP4: plan prespecified
-    (PR #216); **open: (f) WP5**, the confirmatory run, which needs the author's approval. Done by
+    (PR #216); (f) WP5 confirmatory run: merged (PR #228); (g) venue: *Acta Informatica Pragensia*
+    (2026-12-30). **Open: (h) WP6**, writing, starting with the journal's rules and an outline; the
+    author asks the editor about arXiv before any preprint is posted. Done by
     the Gemini agent from `docs/reports/paper_i/AGENT_BRIEF_GEMINI.md` (PR #198 merged). Also
     for the author: report the fourth follow-up study to the tutor (ADR-0023 was agreed for three), and
     decide whether Papers G and H enter the thesis too (ADR-0025, point 6).
