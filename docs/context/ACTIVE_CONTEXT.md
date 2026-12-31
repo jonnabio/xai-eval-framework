@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-30, by `claude-2026-12-30-handoff2`: session handoff; Paper I outline merged, references final, drafting approved and instructed.
+**Last updated:** 2026-12-30, by `gemini-2026-12-30-session-end`: full Gemini Paper I session flush (WP1 through WP6 Step 1 merged on `main`; ready for WP6 Step 2 drafting from `DRAFT_INSTRUCTIONS.md`).
 
 ## Current objective
 
@@ -257,37 +257,40 @@ The full list as it stood, with the reason for each: archive `undated-state-sect
   URL and at least 80% date from 2024 or later (`.aceconfig`).
 - **Permissions.** Pushing or merging `main` may be refused to the assistant: try once; if refused, leave it to the author.
 
-## Latest handoff - 2026-12-30, SESSION END (Paper I: outline merged, references final, draft instructed)
+## Latest handoff - 2026-12-30, SESSION END (Gemini Paper I flush: WP1-WP6 Step 1 merged; ready for Step 2)
 
-Session of 2026-12-30 (experiment laptop JonaAsusROG; Claude reviews, Gemini does the Paper I work packages). Every
-lock released. Previous handoffs of the day: archive `2026-12-30.md`.
+Session of 2026-12-22 to 2026-12-30 on `JonaAsusROG` (Gemini executing Paper I; Claude reviewing). Prior
+2026-12-30 handoffs archived in `docs/context/archive/2026-12-30.md`.
 
 - **Completed**
-  - **PR #230 reviewed, fixed and merged.** Every number in `OUTLINE.md` and `CLAIMS_INVENTORY.md` re-derived from
-    the artifacts: all match. Gemini applied review fixes 2 to 4 (`29094b71c`), checked by Claude.
-  - **Title** (author): *The Model or the Explainer? Sources of Variance in Tabular Feature Attributions*.
-  - **References final** (author decisions): `lundberg2017unified` added, with no pages (the official NeurIPS
-    BibTeX gives none; `71d1e2f2b`); `donnelly2023rid` out of the AIP list and `ribeiro2016why` (LIME, DOI checked
-    against Crossref) in (PR #233). 22 references, 18 from 2024 or later (81.8%). TreeSHAP, random forest and
-    XGBoost are named by software and version only.
-  - **Drafting approved** (author, 2026-12-30). `docs/reports/paper_i/DRAFT_INSTRUCTIONS.md` (PR #234): decisions,
-    files, rules for the text, 11 build gates, claim registration, two stop points, kickoff message.
-  - **Public repository** (author): the draft source, figures, DOCX and arXiv PDF are committed. The arXiv PDF is
-    not posted until the AIP editor answers.
+  - **WP1–WP4 (PRs #203, #206, #207, #212, #216, merged):** DOI-verified literature review; Plan Draft 2; WP2
+    code (`scripts/paper_i_*.py`), 29 invariant tests, smoke run, 7 PI decisions; WP3 pilot (`PILOT_REPORT.md`,
+    28m 25s, locked budgets `KS = 4096` / `LIME = 10000` with LIME shortfall); WP4 prespecification (`030db449e`,
+    merged at `fca3bc473`) with deterministic largest-cost-first full-run shard order.
+  - **WP5 confirmatory run (PR #228, merged):** 64/64 shards, 1,280 models, 0 convergence warnings, 45.38 h
+    active wall time (`--jobs 7`, 249.05 CPU-h). **Deviation 1** (`d5790324a`): narrowed 31-bit seed check to
+    per-`(explainer, instance)` (seed derivation unchanged); 4 shards rerun (`electricity/rf` stopped early after
+    `compas/rf`). Results (`RESULTS_FULL.md`): H1 8/8, H2 3/3, H3 RF 15/16 & XGB 16/16 < 0.8, H4 Friedman
+    p = 0.0195 (RF & XGB > MLP); 1,052/1,280 models within ±0.01 AUC. Raw `.npz` (254.31 MiB) local on
+    `JonaAsusROG` with `NPZ_SHA256_MANIFEST.csv` and `HOST.md`.
+  - **WP6 Step 1 (PR #230 + PRs #233, #234, merged):** AIP venue rules (`VENUE_AIP.md`), dummy-tested Pandoc
+    DOCX + Tectonic arXiv build plan (Word `SEQ`/`REF` numbering), `OUTLINE.md`, `CLAIMS_INVENTORY.md`, decided
+    title (*The Model or the Explainer? Sources of Variance in Tabular Feature Attributions*), review fixes 1–4 +
+    5 small fixes, final 22-ref list (18/22 = 81.8% from 2024+, `lundberg2017unified` & `ribeiro2016why`).
 - **Current State**
-  - Paper I: no manuscript text yet. Gemini starts from the kickoff message in `DRAFT_INSTRUCTIONS.md`.
-  - Papers A to H and J: unchanged.
+  - `main` clean (`f6c071d87` + this handoff); zero open PRs; zero lane locks. Paper I WP1–WP6 Step 1 merged;
+    no manuscript prose yet; `DRAFT_INSTRUCTIONS.md` (PR #234) governs Step 2. Papers A–H and J unchanged.
 - **Next Steps**
-  1. Author: start the Gemini session with the kickoff message of `DRAFT_INSTRUCTIONS.md`.
-  2. At Gemini's first stop: the author words the front matter (author block, funding, AI statement).
-  3. At Gemini's second stop: Scientific Advisor review of the draft (a Claude session).
-  4. Author: the AIP editor about the arXiv preprint (the author handles it).
-  5. Before submission: archive the raw shard files on Zenodo and check them against the manifest.
-  6. Paper J: the author's steps of item 14, then submit (unchanged).
+  1. Start new Gemini session with kickoff message in `docs/reports/paper_i/DRAFT_INSTRUCTIONS.md` (WP6 Step 2).
+  2. Stop 1: author supplies front-matter text (author block, university email, funding, AI statement).
+  3. Stop 2: Claude Scientific Advisor review of the draft.
+  4. Author: ask AIP editor about arXiv preprint before posting; archive local `.npz` shards (254.31 MiB) to
+     Zenodo and check against `NPZ_SHA256_MANIFEST.csv`; complete Paper J item 14 and submit.
 - **Blockers/Issues**
-  - The repository is public: each committed draft is visible before the AIP editor answers (author's choice).
-  - Carried over: raw Paper I files have one copy; fourth follow-up study not yet reported to the tutor; ADR-0025
-    point 6; section 3.5 of Paper J; `claude/compassionate-bell-cdm2q7` not merged.
+  - Raw Paper I `.npz` shards have one copy (`JonaAsusROG`) until Zenodo archival; AIP preprint policy unstated
+    (repo drafts are public on GitHub). Carried over: tutor report for fourth study, ADR-0025 point 6, Paper J
+    Sec. 3.5 (item 14), unmerged `claude/compassionate-bell-cdm2q7`.
 - **Notes**
-  - The substrate lane can be claimed only in the main folder, not in a worktree.
-  - `paper/i-wp6-venue` is merged and can be deleted.
+  - Use `.venv\Scripts\python.exe` for pytest (`29 passed` for `test_paper_i_*.py`); `pandoc 3.9.0.2` and
+    `tools/tectonic-portable/tectonic.exe` verified. Keep `ACTIVE_CONTEXT.md` ≤ 300 lines; substrate lane claims
+    only in main folder. Local merged branch `paper/i-wp6-venue` deleted.
