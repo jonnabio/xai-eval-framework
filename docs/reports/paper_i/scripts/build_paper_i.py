@@ -270,10 +270,10 @@ def resolve_placeholders(
                 return f"ZZPI_REF_{kind}_{ident}ZZ"
             if ref_mode == "latex":
                 if kind == "fig":
-                    return f"Figure~\\ref{{fig:{ident}}}"
+                    return f"`Figure~\\ref{{fig:{ident}}}`{{=latex}}"
                 if kind == "tbl":
-                    return f"Table~\\ref{{tbl:{ident}}}"
-                return f"Equation~\\eqref{{eq:{ident}}}"
+                    return f"`Table~\\ref{{tbl:{ident}}}`{{=latex}}"
+                return f"`Equation~\\eqref{{eq:{ident}}}`{{=latex}}"
             fail(f"Unknown ref_mode {ref_mode}")
         if tok not in claims:
             fail(f"Gate 1: unresolved claim placeholder <<{tok}>>")

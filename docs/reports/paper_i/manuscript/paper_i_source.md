@@ -1,17 +1,17 @@
-% Step 1 (Build first): headings, placeholders, tables, figures, equations, and 22 allowed citation keys.
+% Single-source Paper I manuscript (AIP DOCX + arXiv PDF). Edit this file only.
 @title: The Model or the Explainer? Sources of Variance in Tabular Feature Attributions
 @keywords: Explainable Artificial Intelligence; Retraining Multiplicity; Feature Attribution Stability; SHAP; LIME; Variance Decomposition; Tabular Classification.
 
 @abstract
-**Background:** Post-hoc tabular feature attributions are typically audited on a single fitted model, leaving retraining multiplicity across models of comparable accuracy unmeasured.
+**Background:** Post-hoc tabular feature attributions are typically audited on one fitted model; retraining multiplicity across models of comparable accuracy threatens whether an attribution reflects the task or one fit.
 
-**Objective:** Separate and quantify feature-attribution variance from model retraining against explainer sampling noise across model families and tabular datasets.
+**Objective:** Separate and quantify feature-attribution variance from model retraining (algorithmic seed, bootstrap data resampling, and their interaction) against explainer sampling noise across tabular model families and datasets.
 
-**Methods:** A balanced <<design.n_seeds>> × <<design.n_bootstraps>> crossed retraining design across <<design.n_datasets>> OpenML binary datasets and <<design.n_families>> model families (<<design.n_models_total>> models) pairs exact interventional TreeSHAP with <<design.kernelshap_repeats>>-repeat KernelSHAP and LIME.
+**Methods:** A prespecified balanced <<design.n_seeds>> × <<design.n_bootstraps>> crossed retraining design (<<design.n_models_total>> models across <<design.n_datasets>> OpenML binary tables and <<design.n_families>> families: logistic regression, random forest, XGBoost, and multilayer perceptron) pairs fixed encoding, <<design.n_instances>> fixed test instances, and a fixed K = <<design.background_size>> background with exact TreeSHAP and <<design.kernelshap_repeats>>-repeat KernelSHAP (`nsamples` = <<design.kernelshap_nsamples>>, `l1_reg=False`) and LIME (`num_samples` = <<design.lime_num_samples>>, standardized contributions), evaluated via per-instance L1-normalized ANOVA and dataset-level exact Wilcoxon and Friedman tests with Holm adjustment.
 
-**Results:** Retraining dominates explainer noise in <<h1.n_sig>> of <<h1.n_total>> arms, bootstrap resampling exceeds model-seed variance in <<h2.n_sig>> of <<h2.n_total>> families, exact TreeSHAP top-k Jaccard falls below <<design.h3_tau>> on <<h3.rf.treeshap.n_below_tau>> of <<design.n_datasets>> datasets for random forests and <<h3.xgb.treeshap.n_below_tau>> of <<design.n_datasets>> for XGBoost, and model families differ on KernelSHAP (Friedman p = <<h4.friedman.p_value>>).
+**Results:** Retraining dominates explainer noise in <<h1.n_sig>> of <<h1.n_total>> arms (median share <<desc.h1.min_retraining_share_2d>>–<<desc.h1.max_retraining_share_2d>> vs. repeat <<desc.h1.min_repeat_share_2d>>–<<desc.h1.max_repeat_share_2d>>, Holm p ≤ <<h1.max_p_holm>>), and bootstrap exceeds seed variance in <<h2.n_sig>> of <<h2.n_total>> families (<<h2.min_diff>> to <<h2.max_diff>>, Holm p ≤ <<h2.max_p_holm>>). Exact TreeSHAP top-k Jaccard falls below <<design.h3_tau>> on <<h3.rf.treeshap.n_below_tau>> of <<design.n_datasets>> datasets for random forests (median <<h3.rf.treeshap.median_2d>>) and <<h3.xgb.treeshap.n_below_tau>> of <<design.n_datasets>> for XGBoost (<<h3.xgb.treeshap.median_2d>>). KernelSHAP stability differs across families (Friedman p = <<h4.friedman.p_value>>; random forests and XGBoost exceed multilayer perceptrons, Holm p = <<h4.pair.rf_vs_mlp.p_holm>>, <<h4.pair.xgb_vs_mlp.p_holm>>). Overall, <<run.n_within_tol_models>> of <<design.n_models_total>> models (<<run.pct_within_tol_models>>%) lie within ±<<design.auc_tolerance>> AUC; on all-within-tolerance grids, H3 and tree-ensemble H2 hold, multilayer perceptron H2 is non-significant (Holm p = <<sens.h2.mlp.kernelshap.p_holm_3d>>), <<sens.h1.n_sig>> of <<design.h1_n_tests>> H1 arms stay Holm-significant, and omnibus H4 holds (n = <<sens.h4.n>>, p = <<sens.h4.friedman.p_value>>) without Holm-significant pairs.
 
-**Conclusion:** Retraining dominates tabular feature-attribution variance over explainer sampling noise, requiring retraining stability reporting alongside predictive accuracy.
+**Conclusion:** Retraining—primarily data resampling—dominates tabular attribution variance over explainer noise even under exact TreeSHAP; explanation audits must report retraining stability alongside predictive accuracy.
 @end
 
 # Introduction

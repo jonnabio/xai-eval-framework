@@ -31,8 +31,8 @@ Requires the local official AIP template `docs/reports/paper_i/journal_files/000
 | --- | --- |
 | Build gates (Sec. 6, Gates 1–11 + double-blind + RCA-007) | **ALL PASS** |
 | AIP DOCX page count (LibreOffice render) | **19 pages** (target 12–16) |
-| arXiv PDF page count (Tectonic render) | **17 pages** |
-| Structured abstract word count | **138 words** (limit 300; 5 parts; 0 citations) |
+| arXiv PDF page count (Tectonic render) | **18 pages** |
+| Structured abstract word count | **282 words** (limit 300; 5 parts; 0 citations) |
 | Manuscript body word count (resolved prose + captions) | **6406 words** |
 | Keywords count | **7** (limit 5–10) |
 | References cited | **22 / 22** (18/22 = **81.8%** from 2024 or later; 100% DOI) |

@@ -12,15 +12,15 @@ Jonathan Herrera-Vásquez^1*^ [ORCID: 0000-0000-0000-0000 — PROPOSAL: insert v
 
 **Abstract:**
 
-**Background:** Post-hoc tabular feature attributions are typically audited on a single fitted model, leaving retraining multiplicity across models of comparable accuracy unmeasured.
+**Background:** Post-hoc tabular feature attributions are typically audited on one fitted model; retraining multiplicity across models of comparable accuracy threatens whether an attribution reflects the task or one fit.
 
-**Objective:** Separate and quantify feature-attribution variance from model retraining against explainer sampling noise across model families and tabular datasets.
+**Objective:** Separate and quantify feature-attribution variance from model retraining (algorithmic seed, bootstrap data resampling, and their interaction) against explainer sampling noise across tabular model families and datasets.
 
-**Methods:** A balanced 5 × 5 crossed retraining design across 16 OpenML binary datasets and 4 model families (1,280 models) pairs exact interventional TreeSHAP with 3-repeat KernelSHAP and LIME.
+**Methods:** A prespecified balanced 5 × 5 crossed retraining design (1,280 models across 16 OpenML binary tables and 4 families: logistic regression, random forest, XGBoost, and multilayer perceptron) pairs fixed encoding, 100 fixed test instances, and a fixed K = 100 background with exact TreeSHAP and 3-repeat KernelSHAP (`nsamples` = 4,096, `l1_reg=False`) and LIME (`num_samples` = 10,000, standardized contributions), evaluated via per-instance L1-normalized ANOVA and dataset-level exact Wilcoxon and Friedman tests with Holm adjustment.
 
-**Results:** Retraining dominates explainer noise in 8 of 8 arms, bootstrap resampling exceeds model-seed variance in 3 of 3 families, exact TreeSHAP top-k Jaccard falls below 0.8 on 15 of 16 datasets for random forests and 16 of 16 for XGBoost, and model families differ on KernelSHAP (Friedman p = 0.0195).
+**Results:** Retraining dominates explainer noise in 8 of 8 arms (median share 0.86–1.00 vs. repeat 0.00–0.14, Holm p ≤ 0.00015), and bootstrap exceeds seed variance in 3 of 3 families (+0.32 to +0.55, Holm p ≤ 0.00084). Exact TreeSHAP top-k Jaccard falls below 0.8 on 15 of 16 datasets for random forests (median 0.53) and 16 of 16 for XGBoost (0.51). KernelSHAP stability differs across families (Friedman p = 0.0195; random forests and XGBoost exceed multilayer perceptrons, Holm p = 0.0125, 0.0499). Overall, 1,052 of 1,280 models (82.2%) lie within ±0.01 AUC; on all-within-tolerance grids, H3 and tree-ensemble H2 hold, multilayer perceptron H2 is non-significant (Holm p = 0.219), 3 of 8 H1 arms stay Holm-significant, and omnibus H4 holds (n = 4, p = 0.0388) without Holm-significant pairs.
 
-**Conclusion:** Retraining dominates tabular feature-attribution variance over explainer sampling noise, requiring retraining stability reporting alongside predictive accuracy.
+**Conclusion:** Retraining—primarily data resampling—dominates tabular attribution variance over explainer noise even under exact TreeSHAP; explanation audits must report retraining stability alongside predictive accuracy.
 
 **Keywords:** Explainable Artificial Intelligence; Retraining Multiplicity; Feature Attribution Stability; SHAP; LIME; Variance Decomposition; Tabular Classification.
 

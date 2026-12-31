@@ -2,10 +2,22 @@
 # Every resolved placeholder printed in docs/reports/paper_i/manuscript/paper_i_resolved.md.
 
 [[claim]]
+id = "paper_i.desc.h1.max_repeat_share_2d"
+value = "0.14"
+source = "outputs/analysis/paper_i/full/full_cells.csv"
+expression = "max(median repeat_share across KS/LIME)"
+
+[[claim]]
 id = "paper_i.desc.h1.max_retraining_share_2d"
 value = "1.00"
 source = "outputs/analysis/paper_i/full/full_cells.csv"
 expression = "max(median retraining_share across KS/LIME)"
+
+[[claim]]
+id = "paper_i.desc.h1.min_repeat_share_2d"
+value = "0.00"
+source = "outputs/analysis/paper_i/full/full_cells.csv"
+expression = "min(median repeat_share across KS/LIME)"
 
 [[claim]]
 id = "paper_i.desc.h1.min_retraining_share_2d"
@@ -746,10 +758,22 @@ source = "outputs/analysis/paper_i/full/full_summary.json"
 expression = "len(primary_hypotheses.H1)"
 
 [[claim]]
+id = "paper_i.h2.max_diff"
+value = "+0.55"
+source = "outputs/analysis/paper_i/full/full_summary.json"
+expression = "max(H2.median_diff)"
+
+[[claim]]
 id = "paper_i.h2.max_p_holm"
 value = "0.00084"
 source = "outputs/analysis/paper_i/full/full_summary.json"
 expression = "max(H2.p_holm)"
+
+[[claim]]
+id = "paper_i.h2.min_diff"
+value = "+0.32"
+source = "outputs/analysis/paper_i/full/full_summary.json"
+expression = "min(H2.median_diff)"
 
 [[claim]]
 id = "paper_i.h2.mlp.kernelshap.median_diff_signed"
@@ -1294,6 +1318,12 @@ expression = "sensitivity.H2[2].n"
 [[claim]]
 id = "paper_i.sens.h2.mlp.kernelshap.p_holm"
 value = "0.2188"
+source = "outputs/analysis/paper_i/full/full_summary.json"
+expression = "sensitivity.H2[2].p_holm"
+
+[[claim]]
+id = "paper_i.sens.h2.mlp.kernelshap.p_holm_3d"
+value = "0.219"
 source = "outputs/analysis/paper_i/full/full_summary.json"
 expression = "sensitivity.H2[2].p_holm"
 
