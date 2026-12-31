@@ -51,7 +51,7 @@ file it copies has an uncommitted change. The same commit always gives the same 
 ## 3. Put the DOI in the manuscript (agent)
 
 On a `paper/i-*` branch, `front_matter.md`, Data Availability: replace the last sentence with the
-reserved DOI. Proposed text, for the author's approval:
+reserved DOI. Text approved by the author (2026-12-31); only the DOI is to fill in:
 
 > Supplementary Material S1 and the 64 raw explanation shard archives (254.31 MiB), verified
 > against `experiments/exp_i/full/NPZ_SHA256_MANIFEST.csv`, are archived on Zenodo
