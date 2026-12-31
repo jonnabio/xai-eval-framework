@@ -42,35 +42,35 @@ Requires the local official AIP template `docs/reports/paper_i/journal_files/000
 | Metric / Check | Result |
 | --- | --- |
 | Content build gates (Sec. 6, Gates 1–11 + double-blind + RCA-007 + S1) | **ALL PASS** |
-| AIP DOCX page count (LibreOffice render) | **20 pages** (limit 14; **OVER (+6 vs 14)**) |
+| AIP DOCX page count (LibreOffice render) | **13 pages** (limit 14; **PASS**) |
 | Supplement S1 page count (LibreOffice render) | **3 pages** (`SEQ` (1 fig, 3 tbl) + **8 `REF` fields**) |
-| arXiv PDF page count (Tectonic render) | **18 pages** |
+| arXiv PDF page count (Tectonic render) | **13 pages** |
 | Structured abstract word count | **300 words** (limit 300; 5 parts; 0 citations) |
-| Manuscript body word count (resolved prose + captions) | **6703 words** |
+| Manuscript body word count (resolved prose + captions) | **3556 words** |
 | Keywords count | **7** (limit 5–10) |
 | References cited | **22 / 22** (18/22 = **81.8%** from 2024 or later; 100% DOI) |
-| Native Word numbering fields in AIP DOCX | `SEQ` (4 fig, 4 tbl, 3 eq) + **22 `REF` fields**; **188 OMML** equation objects |
+| Native Word numbering fields in AIP DOCX | `SEQ` (3 fig, 2 tbl, 3 eq) + **13 `REF` fields**; **135 OMML** equation objects |
 
 ## Section Word Budgets (`TRIM_PLAN.md` Sec. 2)
 
 | Section | Words | Target | Status |
 | --- | ---: | ---: | --- |
-| 1 Introduction | 703 | 420 | OVER (+283) |
-| 1.1 Related Work | 279 | 230 | OVER (+49) |
-| 2.1 Datasets | 232 | 200 | OVER (+32) |
-| 2.2 Crossed design | 368 | 280 | OVER (+88) |
-| 2.3 Explainers | 540 | 330 | OVER (+210) |
-| 2.4 Variance decomposition | 795 | 450 | OVER (+345) |
-| 2.5 Prespecification, Deviation 1 | 373 | 190 | OVER (+183) |
-| 3.1 Run integrity | 196 | 120 | OVER (+76) |
-| 3.2 H1 | 260 | 280 | OK |
-| 3.3 H2 | 266 | 200 | OVER (+66) |
-| 3.4 H3 and H4 | 312 | 320 | OK |
-| 3.5 Sensitivity | 404 | 180 | OVER (+224) |
-| 3.6 Exploratory | 359 | 120 | OVER (+239) |
-| 4.1 Synthesis | 180 | 140 | OVER (+40) |
-| 4.2 Comparison | 273 | 170 | OVER (+103) |
-| 4.3 Practical implications | 154 | 120 | OVER (+34) |
-| 4.4 Limitations | 310 | 220 | OVER (+90) |
-| 5 Conclusion | 229 | 110 | OVER (+119) |
-| Captions (8 floats) | 373 | 120 | OVER (+253) |
+| 1 Introduction | 348 | 420 | OK |
+| 1.1 Related Work | 161 | 230 | OK |
+| 2.1 Datasets | 149 | 200 | OK |
+| 2.2 Crossed design | 218 | 280 | OK |
+| 2.3 Explainers | 270 | 330 | OK |
+| 2.4 Variance decomposition | 367 | 450 | OK |
+| 2.5 Prespecification, Deviation 1 | 181 | 190 | OK |
+| 3.1 Run integrity | 115 | 120 | OK |
+| 3.2 H1 | 196 | 280 | OK |
+| 3.3 H2 | 170 | 200 | OK |
+| 3.4 H3 and H4 | 201 | 320 | OK |
+| 3.5 Sensitivity | 177 | 180 | OK |
+| 3.6 Exploratory | 118 | 120 | OK |
+| 4.1 Synthesis | 132 | 140 | OK |
+| 4.2 Comparison | 161 | 170 | OK |
+| 4.3 Practical implications | 99 | 120 | OK |
+| 4.4 Limitations | 197 | 220 | OK |
+| 5 Conclusion | 98 | 110 | OK |
+| Captions (5 floats) | 101 | 120 | OK |

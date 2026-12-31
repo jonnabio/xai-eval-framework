@@ -28,7 +28,10 @@ def bundle():
         sym_id: (bpi.FIGURES_DIR / f"{stem}.png", bpi.FIGURES_DIR / f"{stem}.pdf")
         for sym_id, (stem, _) in bpi.FIGURES.items()
     }
-    res = bpi.assemble_documents(meta, blocks, fm_raw, claims, artifacts)
+    supp_meta, supp_blocks = bpi.parse_source(bpi.SUPP_SOURCE_PATH.read_text(encoding="utf-8"))
+    supp_res = bpi.assemble_supplement(supp_meta, supp_blocks, claims, artifacts)
+    supp_numbers = supp_res[2]
+    res = bpi.assemble_documents(meta, blocks, fm_raw, claims, artifacts, supp_numbers=supp_numbers)
     return {
         "artifacts": artifacts,
         "claims": claims,
@@ -38,6 +41,7 @@ def bundle():
         "blocks": blocks,
         "fig_paths": fig_paths,
         "numbers": res[3],
+        "supp_numbers": supp_numbers,
         "used_refs": res[6],
         "resolved_body_md": res[7],
         "resolved_abstract": res[8],
@@ -237,7 +241,7 @@ def test_supplement_s1_assembly_and_gates(bundle):
 
 def test_section_word_counts_and_page_gate(bundle):
     sec_words, cap_words = bpi.compute_section_word_counts(
-        bundle["blocks"], bundle["claims"], bundle["numbers"]
+        bundle["blocks"], bundle["claims"], bundle["numbers"], supp_numbers=bundle["supp_numbers"]
     )
     for sec_id, _, _ in bpi.SECTION_WORD_BUDGETS:
         assert sec_id in sec_words and sec_words[sec_id] > 0
