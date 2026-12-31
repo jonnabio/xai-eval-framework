@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-30, by `gemini-2026-12-30-session-end`: full Gemini Paper I session flush (WP1 through WP6 Step 1 merged on `main`; ready for WP6 Step 2 drafting from `DRAFT_INSTRUCTIONS.md`).
+**Last updated:** 2026-12-31, by `claude-2026-12-31-handoff`: Paper I draft written (PR #237, open), Scientific Advisor review posted, author block and declarations set, round-2 fixes instructed.
 
 ## Current objective
 
@@ -30,7 +30,7 @@ plain words with their thresholds and the commit hashes left the body (PRs #189,
 The author completed the final read. PR #201 merged. The editor replied on 2026-12-28 with a
 publication timeline (end of Q1 2027 at the earliest, more likely end of Q2); await the reviews.
 
-**Paper I** (*The Model or the Explainer? Sources of Variance in Tabular Feature Attributions*, title decided by the author 2026-12-30; RI-002 / G3, lane `paper-i`): **results in; venue chosen; outline merged; drafting approved (instructions in `DRAFT_INSTRUCTIONS.md`).**
+**Paper I** (*The Model or the Explainer? Sources of Variance in Tabular Feature Attributions*, title decided by the author 2026-12-30; RI-002 / G3, lane `paper-i`): **results in; venue chosen; full draft written (PR #237, open); review fixes round 2 instructed (`REVIEW_FIXES_INSTRUCTIONS.md`).**
 Attribution stability under retraining. Decided by the author on 2026-12-20 (ADR-0025, PR #197):
 both retraining factors crossed (model seed; bootstrap of the training data), reported in the
 thesis follow-up chapter (proposed name *Estudio de Estabilidad ante el Reentrenamiento*). Venue:
@@ -109,7 +109,7 @@ Standing task **Task 3 / RCA-001 Phase 2**:
 | **F** | *How Dataset-Dependent Are Tabular Explainability Benchmarks?* | *Journal of Computer Sciences Institute* | **Accepted by the reviewer; final version submitted 2026-10-25** (editor's request of the same day); to be published in Vol. 41 (2026) | Submitted 2026-10-12; submission 10503; 8 pages. Format corrections sent to the editor 2026-10-13. Zenodo 0.15.0, [10.5281/zenodo.23325483](https://doi.org/10.5281/zenodo.23325483). To be published in Vol. 41 (2026) (author, 2026-11-25). Final files: `herrera-vasquez-final.pdf` (no. 47982) and `.docx` (no. 47981), in `submission/final_2026-10-25/`. Review and what was done: `docs/reports/paper_f/README.md`, sections 9 and 10 |
 | **G** | *Do faithfulness metrics agree? Metric-dependent rankings of post-hoc explanations on tabular data* | *Informática y Sistemas* (UTM) | **In review**: revision 1 submitted; editor proceeding to review, similarity screening cleared 2026-12-10 (author, 2026-12-14); first submitted 2026-11-17 (submission 8895) | `docs/reports/paper_g/` (README, `review/BULLETPROOF_REVIEW_2026-11-17.md`); submitted files `submission/paper_g_blind.docx` (16 pp) and `Figure_1..5.png`, from PR #144 (`db0be47da`). Run: PR #123; analysis: #126-#140 |
 | **H** | *How Many Samples Are Enough? Compute Budget Against Explanation Quality in Post-Hoc Tabular Explainability* | *Journal of Computer Sciences Institute* | **Submitted 2026-12-26**, JCSI 11066. Editor 2026-12-28: subject to positive reviews, published end of Q1 2027 at the earliest, more likely end of Q2; author confirmed by reply. No review decision | `docs/reports/paper_h/` (RESULTS_L1OFF_2026-12-13, ANALYSIS_PLAN section 6 deviations 1-9; review `review/DEEP_REVISION_2026-12-12.md`); 8 pp; 225 claims registered (RCA-001). Runs: first (capped) `experiments/exp_h/full/`, re-run `experiments/exp_h/l1off/full/` (160 shards, `1d6f458ca`). Zenodo 0.18.0, [10.5281/zenodo.25207271](https://doi.org/10.5281/zenodo.25207271), both runs (0.17.0, 10.5281/zenodo.25124538, holds only the capped run) |
-| **I** | *The Model or the Explainer? Sources of Variance in Tabular Feature Attributions* (author, 2026-12-30) | *Acta Informatica Pragensia* (AIP; ADR-0025 point 8) | **Results in (PR #228); not written, not submitted.** WP6 step 1 (venue rules, build plan, outline, claims list) merged (PR #230); references final (PR #233); drafting approved, instructions PR #234 | `docs/reports/paper_i/`; ADR-0025; lane `paper-i`. `RESULTS_FULL.md`, `VENUE_AIP.md`, `OUTLINE.md`, `CLAIMS_INVENTORY.md`, `DRAFT_INSTRUCTIONS.md`. Raw shards only on JonaAsusROG (SHA-256 manifest committed) |
+| **I** | *The Model or the Explainer? Sources of Variance in Tabular Feature Attributions* (author, 2026-12-30) | *Acta Informatica Pragensia* (AIP; ADR-0025 point 8) | **Full draft in review (PR #237, open); not submitted.** WP6 step 1 merged (PR #230); references final (PR #233); draft by Gemini (AIP DOCX 19 pp, arXiv PDF 17 pp, held locally); Scientific Advisor review 2026-12-31 (6 required fixes); author block and declarations set by the author | `docs/reports/paper_i/`; ADR-0025; lane `paper-i`. `RESULTS_FULL.md`, `VENUE_AIP.md`, `OUTLINE.md`, `CLAIMS_INVENTORY.md`, `DRAFT_INSTRUCTIONS.md`, `REVIEW_FIXES_INSTRUCTIONS.md`, `manuscript/`, `submission/`. Raw shards only on JonaAsusROG (SHA-256 manifest committed) |
 | **J** | *Which evaluation metric answers which question? A four-axis taxonomy of evaluation metrics for post-hoc explanations* | *Advances in Artificial Intelligence Research* (AAIR, DergiPark) | **Manuscript complete, not submitted** (2026-12-29) | `docs/reports/paper_j/`; ADR-0026; lane `paper-j`. Files in `aair/submission/` (12 pp). 40 claims registered (RCA-001). No corpus search. Zenodo 0.19.0, [10.5281/zenodo.25737870](https://doi.org/10.5281/zenodo.25737870) (archived before the DOI was printed in the manuscript) |
 
 - **No submitted paper is rebuilt, edited or re-analysed unless its journal asks for a
@@ -135,7 +135,7 @@ Standing task **Task 3 / RCA-001 Phase 2**:
 - `paper/b-rev1-runs` (raw cohort B2 rows and logs, 6,716 files, about 169 MB; merges cleanly) is
   ahead of `main`, **not merged**, and kept on GitHub only (author, 2026-12-01; protected); the
   analyses it feeds are on `main` (`outputs/analysis/paper_b_rev1/`, `revision_1/results/`).
-- **Branches on GitHub (2026-12-30):** `main`, `paper/i-wp6-venue` (PR #230, merged), `paper/j-taxonomy`,
+- **Branches on GitHub (2026-12-31):** `main`, `paper/i-wp6-draft` (PR #237, open), `paper/i-wp6-venue` (PR #230, merged; can be deleted), `paper/j-taxonomy`,
   `paper/b-rev1-runs`, `paper/g-runs` (present again; not checked), `pubs/research-ideas-backlog`,
   `pubs/paper-j-author-review` (not recorded before; not checked),
   `pubs/publication-status-table-2026-12-16` and `pubs/h-submission-2026-12-26` (both merged), and
@@ -203,9 +203,12 @@ Standing task **Task 3 / RCA-001 Phase 2**:
     (d) pilot (WP3): done (PR #212); (e) WP4: plan prespecified
     (PR #216); (f) WP5 confirmatory run: merged (PR #228); (g) venue: *Acta Informatica Pragensia*
     (2026-12-30). **(h) WP6 step 1** (rules, build plan, outline, claims list): PR #230, reviewed by Claude and
-    fixed by Gemini, merged; title decided (2026-12-30); references final (PR #233). **Open: (i)** WP6 step 2,
-    drafting, approved 2026-12-30, by Gemini from `docs/reports/paper_i/DRAFT_INSTRUCTIONS.md` (PR #234); the
-    author asks the editor about arXiv before any preprint is posted. Done by
+    fixed by Gemini, merged; title decided (2026-12-30); references final (PR #233). (i) WP6 step 2 draft:
+    PR #237 (Gemini), reviewed by Claude 2026-12-31. **Open: (j)** round-2 fixes by Gemini from
+    `docs/reports/paper_i/REVIEW_FIXES_INSTRUCTIONS.md` (Phase A Developer, Phase B Scientific Editor), then
+    Claude re-review; (k) author: AI statement wording, page length (19 pp; advice 16 to 17), accept or not the
+    one-session roles of the draft; (l) claim registration after the fixes; (m) the author asks the editor
+    about arXiv before any preprint is posted. Done by
     the Gemini agent from `docs/reports/paper_i/AGENT_BRIEF_GEMINI.md` (PR #198 merged). Also
     for the author: report the fourth follow-up study to the tutor (ADR-0023 was agreed for three), and
     decide whether Papers G and H enter the thesis too (ADR-0025, point 6).
@@ -257,40 +260,39 @@ The full list as it stood, with the reason for each: archive `undated-state-sect
   URL and at least 80% date from 2024 or later (`.aceconfig`).
 - **Permissions.** Pushing or merging `main` may be refused to the assistant: try once; if refused, leave it to the author.
 
-## Latest handoff - 2026-12-30, SESSION END (Gemini Paper I flush: WP1-WP6 Step 1 merged; ready for Step 2)
+## Latest handoff - 2026-12-31, SESSION END (Paper I: draft reviewed; declarations set; round-2 fixes instructed)
 
-Session of 2026-12-22 to 2026-12-30 on `JonaAsusROG` (Gemini executing Paper I; Claude reviewing). Prior
-2026-12-30 handoffs archived in `docs/context/archive/2026-12-30.md`.
+Session of 2026-12-31 on `JonaAsusROG` (Claude, Scientific Advisor and editor of the front matter). The four
+2026-12-30 handoffs are in `docs/context/archive/2026-12-30.md` (index row now lists all four).
 
 - **Completed**
-  - **WP1–WP4 (PRs #203, #206, #207, #212, #216, merged):** DOI-verified literature review; Plan Draft 2; WP2
-    code (`scripts/paper_i_*.py`), 29 invariant tests, smoke run, 7 PI decisions; WP3 pilot (`PILOT_REPORT.md`,
-    28m 25s, locked budgets `KS = 4096` / `LIME = 10000` with LIME shortfall); WP4 prespecification (`030db449e`,
-    merged at `fca3bc473`) with deterministic largest-cost-first full-run shard order.
-  - **WP5 confirmatory run (PR #228, merged):** 64/64 shards, 1,280 models, 0 convergence warnings, 45.38 h
-    active wall time (`--jobs 7`, 249.05 CPU-h). **Deviation 1** (`d5790324a`): narrowed 31-bit seed check to
-    per-`(explainer, instance)` (seed derivation unchanged); 4 shards rerun (`electricity/rf` stopped early after
-    `compas/rf`). Results (`RESULTS_FULL.md`): H1 8/8, H2 3/3, H3 RF 15/16 & XGB 16/16 < 0.8, H4 Friedman
-    p = 0.0195 (RF & XGB > MLP); 1,052/1,280 models within ±0.01 AUC. Raw `.npz` (254.31 MiB) local on
-    `JonaAsusROG` with `NPZ_SHA256_MANIFEST.csv` and `HOST.md`.
-  - **WP6 Step 1 (PR #230 + PRs #233, #234, merged):** AIP venue rules (`VENUE_AIP.md`), dummy-tested Pandoc
-    DOCX + Tectonic arXiv build plan (Word `SEQ`/`REF` numbering), `OUTLINE.md`, `CLAIMS_INVENTORY.md`, decided
-    title (*The Model or the Explainer? Sources of Variance in Tabular Feature Attributions*), review fixes 1–4 +
-    5 small fixes, final 22-ref list (18/22 = 81.8% from 2024+, `lundberg2017unified` & `ribeiro2016why`).
+  - **Draft (Gemini, PR #237, branch `paper/i-wp6-draft`, open):** single-source build (`build_paper_i.py`,
+    253 generated claims, 4 tables, 4 figures, Word `SEQ`/`REF` fields), full IMRaD text, AIP DOCX 19 pp,
+    arXiv PDF 17 pp (built, not posted). CI passes.
+  - **Scientific Advisor review** posted on PR #237 (comment 8255120170): values recalculated and correct;
+    6 required fixes. Main one: H1/H2 exceptions not reported (LIME repeat > retraining on `adult` for RF and
+    XGB and on `amazon_employee` for RF; MLP H2 not positive on 3 datasets); also the power-ceiling sentence,
+    abstract conclusion, an untested cause, the Apicella citation, the practical advice; small format and
+    figure fixes.
+  - **Front matter (author, 2026-12-31):** ORCID, UNADE affiliation and institutional email (`8065ce041`);
+    Acknowledgments removed (AIP: omit if none); Funding, Conflict of Interests, Author Contributions as worded
+    by the author; all PROPOSAL tags removed (`b0932e6a0`). Open items are listed in the generated
+    `manuscript/README.md`, never as tags.
+  - **Round-2 instructions** `REVIEW_FIXES_INSTRUCTIONS.md` (`e749e2ff9`): Phase A Developer, Phase B
+    Scientific Editor, two kickoff messages.
 - **Current State**
-  - `main` clean (`f6c071d87` + this handoff); zero open PRs; zero lane locks. Paper I WP1–WP6 Step 1 merged;
-    no manuscript prose yet; `DRAFT_INSTRUCTIONS.md` (PR #234) governs Step 2. Papers A–H and J unchanged.
+  - `main` clean; PR #237 open; lane locks free. Papers A to H and J unchanged.
 - **Next Steps**
-  1. Start new Gemini session with kickoff message in `docs/reports/paper_i/DRAFT_INSTRUCTIONS.md` (WP6 Step 2).
-  2. Stop 1: author supplies front-matter text (author block, university email, funding, AI statement).
-  3. Stop 2: Claude Scientific Advisor review of the draft.
-  4. Author: ask AIP editor about arXiv preprint before posting; archive local `.npz` shards (254.31 MiB) to
-     Zenodo and check against `NPZ_SHA256_MANIFEST.csv`; complete Paper J item 14 and submit.
+  1. Author: start Gemini Phase A with its kickoff message, then Phase B in a new session.
+  2. Claude: re-review the round-2 fixes on PR #237.
+  3. Author: AI statement wording; page length; roles question; then claim registration (`pubs/*`).
+  4. Author: AIP editor about arXiv; Zenodo archive of the raw shards (then DOI into Data Availability);
+     Paper J item 14.
 - **Blockers/Issues**
-  - Raw Paper I `.npz` shards have one copy (`JonaAsusROG`) until Zenodo archival; AIP preprint policy unstated
-    (repo drafts are public on GitHub). Carried over: tutor report for fourth study, ADR-0025 point 6, Paper J
-    Sec. 3.5 (item 14), unmerged `claude/compassionate-bell-cdm2q7`.
+  - Raw Paper I shards have one copy until Zenodo. The repository is public: the draft, the author block and
+    the institutional email are visible. Carried over: tutor report for the fourth study, ADR-0025 point 6,
+    unmerged `claude/compassionate-bell-cdm2q7`.
 - **Notes**
-  - Use `.venv\Scripts\python.exe` for pytest (`29 passed` for `test_paper_i_*.py`); `pandoc 3.9.0.2` and
-    `tools/tectonic-portable/tectonic.exe` verified. Keep `ACTIVE_CONTEXT.md` ≤ 300 lines; substrate lane claims
-    only in main folder. Local merged branch `paper/i-wp6-venue` deleted.
+  - Rebuild with `.venv\Scripts\python.exe docs/reports/paper_i/scripts/build_paper_i.py`; do not commit
+    figure PDFs that change only in metadata. Kickoff messages for other agents are printed in the chat reply
+    too (author, 2026-12-31).
