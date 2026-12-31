@@ -7,6 +7,7 @@ Read this index, pick the file by date and title, and read only that file
 
 | File | Sections |
 |---|---|
+| [2026-12-31.md](2026-12-31.md) | Latest handoff - 2026-12-31, SESSION END (Paper I: draft reviewed; declarations set; round-2 fixes instructed) |
 | [2026-12-30.md](2026-12-30.md) | Latest handoff - 2026-12-30, SESSION END (Paper I results merged; venue Acta Informatica Pragensia)<br>Latest handoff - 2026-12-30, SESSION END (Paper I: title decided; PR #230 reviewed and fixed)<br>Latest handoff - 2026-12-30, SESSION END (Paper I: outline merged, references final, draft instructed)<br>Latest handoff - 2026-12-30, SESSION END (Gemini Paper I flush: WP1-WP6 Step 1 merged; ready for Step 2) |
 | [2026-12-29.md](2026-12-29.md) | Latest handoff - 2026-12-29, SESSION END (Paper J manuscript complete, archived and registered) |
 | [2026-12-26.md](2026-12-26.md) | Latest handoff - 2026-12-26, Paper H submitted to JCSI |
