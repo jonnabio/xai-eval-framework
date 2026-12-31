@@ -46,7 +46,7 @@ Requires the local official AIP template `docs/reports/paper_i/journal_files/000
 | Supplement S1 page count (LibreOffice render) | **3 pages** (`SEQ` (1 fig, 3 tbl) + **8 `REF` fields**) |
 | arXiv PDF page count (Tectonic render) | **13 pages** |
 | Structured abstract word count | **300 words** (limit 300; 5 parts; 0 citations) |
-| Manuscript body word count (resolved prose + captions) | **3556 words** |
+| Manuscript body word count (resolved prose + captions) | **3565 words** |
 | Keywords count | **7** (limit 5–10) |
 | References cited | **22 / 22** (18/22 = **81.8%** from 2024 or later; 100% DOI) |
 | Native Word numbering fields in AIP DOCX | `SEQ` (3 fig, 2 tbl, 3 eq) + **13 `REF` fields**; **135 OMML** equation objects |
@@ -59,15 +59,15 @@ Requires the local official AIP template `docs/reports/paper_i/journal_files/000
 | 1.1 Related Work | 161 | 230 | OK |
 | 2.1 Datasets | 149 | 200 | OK |
 | 2.2 Crossed design | 218 | 280 | OK |
-| 2.3 Explainers | 270 | 330 | OK |
+| 2.3 Explainers | 271 | 330 | OK |
 | 2.4 Variance decomposition | 367 | 450 | OK |
 | 2.5 Prespecification, Deviation 1 | 181 | 190 | OK |
 | 3.1 Run integrity | 115 | 120 | OK |
-| 3.2 H1 | 196 | 280 | OK |
+| 3.2 H1 | 197 | 280 | OK |
 | 3.3 H2 | 170 | 200 | OK |
 | 3.4 H3 and H4 | 201 | 320 | OK |
 | 3.5 Sensitivity | 177 | 180 | OK |
-| 3.6 Exploratory | 118 | 120 | OK |
+| 3.6 Exploratory | 125 | 120 | OVER (+5) |
 | 4.1 Synthesis | 132 | 140 | OK |
 | 4.2 Comparison | 161 | 170 | OK |
 | 4.3 Practical implications | 99 | 120 | OK |
