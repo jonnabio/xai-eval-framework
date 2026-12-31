@@ -291,7 +291,7 @@ Four bounded limitations govern interpretation of these findings:
 
 # Conclusion
 
-Placeholder conclusion prose.
+Across 16 binary OpenML benchmarks, four model families, and 1,280 fitted models under a prespecified balanced retraining design, this study establishes three bounded empirical conclusions. First, **model retraining—not explainer sampling noise—dominates local feature-attribution variance** at calibrated budgets: retraining accounts for 0.86 to 1.00 of per-instance attribution variance across KernelSHAP and LIME (H1 supported in 8 of 8 arms), and bootstrap data resampling dominates pure algorithmic randomness across RF, XGBoost, and MLP (H2 supported in 3 of 3 families). Second, **eliminating explainer variance does not stabilize top-feature rankings**: noise-free exact interventional TreeSHAP falls below the prespecified $\tau = 0.8$ top-$k$ Jaccard threshold on 15 of 16 datasets for RF (median 0.5285) and 16 of 16 for XGBoost (median 0.5120), even though top-feature signs remain largely consistent. Third, **model family and predictive spread shape stability**: RF and XGBoost yield more stable KernelSHAP attributions than MLP (H4 Friedman $p = 0.0195$), while wider bootstrap test-AUC spreads strongly accompany lower attribution agreement (exploratory). Because 1,052 of 1,280 models (82.2%) lie within ±0.01 test AUC and strict within-tolerance grids narrow sample sizes, these findings apply to models of comparable accuracy rather than exact predictive equivalence. Future work should jointly decompose retraining variance alongside background-set resampling and hyperparameter-tuning multiplicity to build complete uncertainty budgets for tabular explanation audits.
 
 # References
 
