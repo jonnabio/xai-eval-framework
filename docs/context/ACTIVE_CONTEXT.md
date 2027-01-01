@@ -6,7 +6,7 @@
 > rule CTX-3 of [`.ace/standards/context.md`](../../.ace/standards/context.md).
 > Limit: 300 lines, checked in CI by `scripts/pubs/check_active_context.py`.
 
-**Last updated:** 2026-12-31, by `claude-2026-12-31-handoff3`: session end. Paper I registered (PRs #240, #241), trimmed to 13 AIP pages with Supplement S1 (PRs #242, #243) and reviewed; wording fixes registered (PR #244); archived as Zenodo 0.20.0, 10.5281/zenodo.25853673, with the 64 shards (PRs #245 to #249).
+**Last updated:** 2026-12-31, by `claude-2026-12-31-handoff-final`: session end. Paper I registered (PRs #240, #241), trimmed to 13 AIP pages with Supplement S1 and reviewed (PRs #242 to #244), archived as Zenodo 0.20.0, 10.5281/zenodo.25853673, with the 64 shards (PRs #245 to #251). Ready for submission after the arXiv question.
 
 ## Current objective
 
@@ -254,38 +254,47 @@ The full list as it stood, with the reason for each: archive `undated-state-sect
   applied after the render by `scripts/enforce_docx_thesis_format.py` (CRLF file) from
   `thesis/cover.txt` and the `.qmd` sources: never type section numbers into headings,
   never hand-format Dedicatoria or Agradecimientos, keep `number-sections: true`. Check
-  layout claims in `word/document.xml`, not by a green render. The author ## Latest handoff - 2026-12-31, SESSION END (Paper I: registered, trimmed to 13 pages, reviewed)
+  layout claims in `word/document.xml`, not by a green render. The author ## Latest handoff - 2026-12-31, SESSION END (Paper I: registered, trimmed to 13 pages, reviewed, archived on Zenodo)
 
-Session of 2026-12-31 on `JonaAsusROG` (Claude: Developer for registration, Architect for the trim plan,
-Scientific Advisor for the review; Gemini: Developer and Scientific Editor phases). The earlier 2026-12-31
-handoffs are in `docs/context/archive/2026-12-31.md`.
+Session of 2026-12-31 on `JonaAsusROG` (Claude: Developer for registration and release, Architect for the
+trim plan, Scientific Advisor for the review; Gemini: Developer and Scientific Editor phases). The earlier
+2026-12-31 handoffs are in `docs/context/archive/2026-12-31.md`.
 
 - **Completed**
   - **Registration:** typed `15,000` replaced by a claim (lane PR #240); `scripts/pubs/register_paper_i.py`,
     `paper_i` resolver in `claim_sources.py`, CI step, `paper_i_resolved.md` under coverage and exclusivity
     (PR #241).
   - **Trim plan** `docs/reports/paper_i/TRIM_PLAN.md` (PR #242); author accepted all recommendations (D1a
-    Supplement S1, D2a narrow Table 1, D3, D4 no change, D5 Gemini then Claude, D6 two phases).
+    Supplement S1, D2a narrow Table 1, D3, D4 AI statement unchanged, D5 Gemini then Claude, D6 two phases).
   - **Trim (PR #243):** Gemini Phase A `7e5e7819a` (S1 build, page gate, word budgets) and Phase B
-    `3014ad628` (text cut, Tables 3-4 and Figure 4 to S1). Gemini did both phases in one session on the
-    author's instruction. Claude Phase C: the script reads S1; `paper_i_supplement_resolved.md` under coverage
-    and exclusivity; 542 claims. AIP DOCX 13 pp, arXiv PDF 13 pp, S1 3 pp.
-  - **Review (Phase D):** all items that must stay are present; abstract identical; 5 wording fixes (causal
-    or lost qualifiers), made by Gemini (`2dbbdda31`) and registered (PR #244).
-  - **Zenodo:** staging script and deposit README (PRs #245, #246); the author chose the GitHub release
-    route and lifted the WP5 size rule: 64 shards committed (PR #247), 0.20.0 metadata (PR #248), release
-    `paper-i-aip-2026-12-31`, DOI 10.5281/zenodo.25853673 (1,427.92 MiB), in Data Availability (PR #249).
+    `3014ad628` (text cut, Tables 3-4 and Figure 4 to S1); Gemini did both in one session on the author's
+    instruction. Claude Phase C: the script reads S1; `paper_i_supplement_resolved.md` under coverage and
+    exclusivity; 542 claims. AIP DOCX 13 pp, arXiv PDF 13 pp, S1 3 pp; abstract unchanged (300 words).
+  - **Review (Phase D):** all items that must stay present; 5 wording fixes (causal verbs, lost qualifiers)
+    made by Gemini (`2dbbdda31`) and registered (PR #244).
+  - **Zenodo:** staging script `docs/reports/paper_i/scripts/stage_zenodo_paper_i.py`, deposit README and
+    `zenodo/RELEASE.md` (PRs #245, #246). The author chose the GitHub release route and lifted the WP5 size
+    rule: 64 full-run shards committed (PR #247, 254.31 MiB, not LFS), 0.20.0 metadata (PR #248), release
+    `paper-i-aip-2026-12-31`, **Zenodo 0.20.0, DOI 10.5281/zenodo.25853673** (published; 1,427.92 MiB; 64
+    shards, manifest and S1 inside; two shards downloaded from the record match the manifest). DOI in Data
+    Availability with the author-approved sentence (PR #249); context (PR #250); licence line of
+    `README_DEPOSIT.md` set to MIT, the record's licence (PR #251).
+  - Header "Manuscript for peer review in Acta Informatica Pragensia" is from the official template; kept.
 - **Current State**
-  - `main` clean; lane locks free. Paper I complete on `main`, registered, not submitted. Papers A to H and J
-    unchanged.
+  - `main` clean; no open PR; locks free. Paper I complete, registered, archived, not submitted
+    (`submission/paper_i_aip.docx`, 13 pp; S1 `.docx`/`.pdf`). Papers A to H and J unchanged.
 - **Next Steps**
-  1. Author: ask the AIP editor about arXiv; then submit Paper I; Paper J item 14.
-  2. After a Paper I text edit: rebuild, then `python scripts/pubs/register_paper_i.py` on a `pubs/*` branch.
+  1. Author: ask the AIP editor about arXiv; then submit Paper I (AIP DOCX + S1). 2. Paper J item 14.
+  3. After any Paper I text edit: rebuild, then `python scripts/pubs/register_paper_i.py` on a `pubs/*`
+     branch; a new Zenodo version only if code, data or S1 change.
 - **Blockers/Issues**
-  - Claims about Hwang 2026 and Lin 2025 not checked against
-    the papers. Carried over: tutor report for the fourth study, ADR-0025 point 6, unmerged
-    `claude/compassionate-bell-cdm2q7`.
+  - 0.20.0 holds the manuscript before the DOI was printed, and its `README_DEPOSIT.md` says CC BY 4.0
+    (record licence: MIT; fixed on `main`). The repository is 254 MiB larger for good (shards in history).
+  - Claims about Hwang 2026 and Lin 2025 not checked against the papers. Carried over: tutor report for the
+    fourth study, ADR-0025 point 6, unmerged `claude/compassionate-bell-cdm2q7`.
 - **Notes**
-  - Rebuild: `.venv\Scripts\python.exe docs/reports/paper_i/scripts/build_paper_i.py` (page gate: 14 AIP
-    pages; `--no-page-gate` only for drafts); do not commit figure PDFs that change only in metadata.
+  - Rebuild: `.venv\Scripts\python.exe docs/reports/paper_i/scripts/build_paper_i.py` (page gate 14 AIP
+    pages); do not commit figure PDFs or S1 files that change only in metadata.
+  - Zenodo DOIs of GitHub releases: `https://zenodo.org/api/records?q=conceptrecid:19297723&all_versions=true`
+    (public, no token). A reserved DOI of a manual upload is visible only in the author's account.
   - Kickoff messages for other agents are printed in the chat reply too (author, 2026-12-31).
