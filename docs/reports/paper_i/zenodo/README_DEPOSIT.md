@@ -75,4 +75,6 @@ attributions for public OpenML datasets; each dataset keeps its own OpenML licen
 
 ## Licence and citation
 
-Creative Commons Attribution 4.0 International (CC BY 4.0). Cite the article and this record.
+MIT License, the licence of the repository (`LICENSE`) and of its Zenodo record: the shards and S1 are
+archived in the XAI Evaluation Framework 0.20.0 record (10.5281/zenodo.25853673, release
+`paper-i-aip-2026-12-31`), made from the GitHub release. Cite the article and that record.
